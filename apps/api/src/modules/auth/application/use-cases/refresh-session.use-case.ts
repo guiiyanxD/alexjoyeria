@@ -63,7 +63,14 @@ export class RefreshSessionUseCase extends RefreshSessionUseCasePort {
       );
     }
 
-    await this.refreshTokenRepo.revokeById(existing.id, now);
+    const claimed = await this.refreshTokenRepo.revokeById(existing.id, now);
+    if (!claimed) {
+      await this.refreshTokenRepo.revokeFamily(existing.familyId, now);
+      throw new UnauthorizedDomainException(
+        'Se detectó reutilización de sesión. Inicia sesión nuevamente.',
+        'REFRESH_TOKEN_REUSED',
+      );
+    }
     return this.sessionIssuer.issueBundle(user, existing.familyId);
   }
 }

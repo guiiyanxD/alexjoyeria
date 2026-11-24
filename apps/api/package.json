@@ -5,6 +5,7 @@
   "description": "Backend Hexagonal NestJS + Drizzle ORM para ALEX JOYERÍA",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "build:scripts": "tsc -p tsconfig.scripts.json",
     "start": "node dist/main.js",
     "dev": "nest start --watch",
     "typecheck": "tsc --noEmit",

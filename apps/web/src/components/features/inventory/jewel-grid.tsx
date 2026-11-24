@@ -45,6 +45,7 @@ export function JewelGrid({
             <button
               type="button"
               onClick={() => onSelectDetail(jewel)}
+              aria-label={`Ver detalle de ${jewel.name}`}
               className="relative aspect-[4/3] w-full overflow-hidden bg-surface-subtle text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
             >
               {imgUrl ? (
@@ -126,7 +127,7 @@ export function JewelGrid({
                     type="button"
                     variant="secondary"
                     size="sm"
-                    className="flex-1"
+                    className="flex-1 min-h-[44px] sm:min-h-[36px]"
                     onClick={() => onSelectDetail(jewel)}
                   >
                     <Eye className="h-3.5 w-3.5" />
@@ -136,6 +137,7 @@ export function JewelGrid({
                     type="button"
                     variant="ghost"
                     size="sm"
+                    className="min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px]"
                     onClick={() => onEdit(jewel)}
                     aria-label={`Editar ${jewel.name}`}
                   >

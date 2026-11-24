@@ -307,7 +307,7 @@ export function JewelFormSheet({
               )}
             </div>
             <div className="flex-1 space-y-1.5">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-medium text-foreground shadow-subtle hover:bg-surface-subtle">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-medium text-foreground shadow-subtle hover:bg-surface-subtle focus-within:outline-none focus-within:ring-2 focus-within:ring-brand-gold focus-within:ring-offset-2 focus-within:ring-offset-background">
                 <ImagePlus className="h-4 w-4 text-primary" />
                 <span>{imagePreview ? 'Cambiar foto' : 'Subir fotografía'}</span>
                 <input
@@ -419,7 +419,7 @@ export function JewelFormSheet({
               <button
                 type="button"
                 onClick={applySuggestedPrice}
-                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 Sugerir (+

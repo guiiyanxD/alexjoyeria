@@ -36,7 +36,7 @@ export function JewelTable({
         <table className="w-full min-w-[760px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-border bg-surface-subtle text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              <th className="px-4 py-3">Joya</th>
+              <th className="sticky left-0 z-10 bg-surface-subtle px-4 py-3">Joya</th>
               <th className="px-4 py-3">SKU</th>
               <th className="px-4 py-3">Categoría / Material</th>
               <th className="px-4 py-3 text-right">Peso</th>
@@ -58,7 +58,7 @@ export function JewelTable({
                   key={jewel.id}
                   className="transition-colors hover:bg-surface-subtle/60"
                 >
-                  <td className="px-4 py-3">
+                  <td className="sticky left-0 z-10 bg-card px-4 py-3">
                     <button
                       type="button"
                       onClick={() => onSelectDetail(jewel)}

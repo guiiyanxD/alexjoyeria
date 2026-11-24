@@ -7,6 +7,12 @@ import {
   ToggleStaffStatusInput,
   UpdateOwnProfileInput,
 } from '@alex-joyeria/shared-schemas';
+import { AuthTokenBundle } from '../../../../auth/application/ports/in/auth.use-cases.port';
+
+export interface UpdateOwnProfileResult {
+  profile: StaffMemberDto;
+  rotatedSession?: AuthTokenBundle;
+}
 
 export interface StaffListResult {
   items: StaffMemberDto[];
@@ -44,7 +50,7 @@ export abstract class UpdateOwnProfileUseCasePort {
   abstract execute(
     userId: string,
     input: UpdateOwnProfileInput,
-  ): Promise<StaffMemberDto>;
+  ): Promise<UpdateOwnProfileResult>;
 }
 
 export abstract class UpdateOwnAvatarUseCasePort {

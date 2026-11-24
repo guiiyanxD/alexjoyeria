@@ -114,7 +114,7 @@ export default function ChangePasswordPage() {
                 aria-label={
                   showPasswords ? 'Ocultar contraseñas' : 'Ver contraseñas'
                 }
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground hover:text-foreground"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
               >
                 {showPasswords ? (
                   <EyeOff className="h-4 w-4" />

@@ -47,11 +47,14 @@ export class DrizzleRefreshTokenRepository extends RefreshTokenRepositoryPort {
     });
   }
 
-  async revokeById(id: string, revokedAt: Date): Promise<void> {
-    await this.drizzle.db
+  async revokeById(id: string, revokedAt: Date): Promise<boolean> {
+    const updated = await this.drizzle.db
       .update(refreshTokens)
       .set({ revokedAt })
-      .where(and(eq(refreshTokens.id, id), isNull(refreshTokens.revokedAt)));
+      .where(and(eq(refreshTokens.id, id), isNull(refreshTokens.revokedAt)))
+      .returning({ id: refreshTokens.id });
+
+    return updated.length > 0;
   }
 
   async revokeFamily(familyId: string, revokedAt: Date): Promise<void> {

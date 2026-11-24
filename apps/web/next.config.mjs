@@ -24,7 +24,9 @@ const internalApiUrl = (
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'standalone',
+  ...(process.env.NEXT_OUTPUT_STANDALONE === 'true'
+    ? { output: 'standalone' }
+    : {}),
   images: {
     unoptimized: true,
   },

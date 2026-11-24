@@ -9,9 +9,12 @@ import {
   NotFoundDomainException,
   UnauthorizedDomainException,
 } from '../../../../common/domain/domain.exception';
+import { AuthTokenBundle } from '../../../auth/application/ports/in/auth.use-cases.port';
+import { SessionRevocationPort } from '../../../auth/application/ports/in/session-revocation.port';
 import {
   GetOwnProfileUseCasePort,
   UpdateOwnAvatarUseCasePort,
+  UpdateOwnProfileResult,
   UpdateOwnProfileUseCasePort,
 } from '../ports/in/staff.use-cases.port';
 import { StaffRepositoryPort } from '../ports/out/staff-repository.port';
@@ -36,6 +39,7 @@ export class UpdateOwnProfileUseCase extends UpdateOwnProfileUseCasePort {
   constructor(
     private readonly staffRepo: StaffRepositoryPort,
     private readonly passwordHasher: PasswordHasherPort,
+    private readonly sessionRevocation: SessionRevocationPort,
   ) {
     super();
   }
@@ -43,7 +47,7 @@ export class UpdateOwnProfileUseCase extends UpdateOwnProfileUseCasePort {
   async execute(
     userId: string,
     input: UpdateOwnProfileInput,
-  ): Promise<StaffMemberDto> {
+  ): Promise<UpdateOwnProfileResult> {
     const existing = await this.staffRepo.findById(userId);
     if (!existing) {
       throw new NotFoundDomainException('Perfil no encontrado');
@@ -71,7 +75,16 @@ export class UpdateOwnProfileUseCase extends UpdateOwnProfileUseCasePort {
       newPasswordHash,
     });
 
-    return updated.toDto();
+    let rotatedSession: AuthTokenBundle | undefined;
+    if (newPasswordHash) {
+      rotatedSession =
+        await this.sessionRevocation.rotateAllUserSessions(userId);
+    }
+
+    return {
+      profile: updated.toDto(),
+      rotatedSession,
+    };
   }
 }
 
