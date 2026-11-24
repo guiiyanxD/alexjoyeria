@@ -1,0 +1,73 @@
+import {
+  AdjustStockInput,
+  AdminUpdateJewelInput,
+  CreateJewelInput,
+  InventoryMovementDto,
+  JewelDto,
+  JewelQueryInput,
+  PaginationMeta,
+  SellerUpdateJewelInput,
+  UserRole,
+} from '@alex-joyeria/shared-schemas';
+
+export interface JewelListResult {
+  items: JewelDto[];
+  meta: PaginationMeta;
+}
+
+export interface AdjustStockResult {
+  jewel: JewelDto;
+  movement: InventoryMovementDto;
+}
+
+export abstract class ListJewelsUseCasePort {
+  abstract execute(
+    role: UserRole,
+    query: JewelQueryInput,
+  ): Promise<JewelListResult>;
+}
+
+export abstract class GetJewelByIdUseCasePort {
+  abstract execute(role: UserRole, jewelId: string): Promise<JewelDto>;
+}
+
+export abstract class CreateJewelUseCasePort {
+  abstract execute(
+    actorId: string,
+    role: UserRole,
+    input: CreateJewelInput,
+  ): Promise<JewelDto>;
+}
+
+export abstract class UpdateJewelUseCasePort {
+  abstract execute(
+    role: UserRole,
+    jewelId: string,
+    input: AdminUpdateJewelInput | SellerUpdateJewelInput,
+  ): Promise<JewelDto>;
+}
+
+export abstract class UploadJewelImageUseCasePort {
+  abstract execute(
+    role: UserRole,
+    jewelId: string,
+    fileBuffer: Buffer,
+  ): Promise<JewelDto>;
+}
+
+export abstract class AdjustStockUseCasePort {
+  abstract execute(
+    actorId: string,
+    role: UserRole,
+    jewelId: string,
+    input: AdjustStockInput,
+  ): Promise<AdjustStockResult>;
+}
+
+export abstract class ListJewelMovementsUseCasePort {
+  abstract execute(jewelId: string): Promise<InventoryMovementDto[]>;
+}
+
+export abstract class SoftDeleteJewelUseCasePort {
+  abstract execute(jewelId: string): Promise<{ deleted: true }>;
+}

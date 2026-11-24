@@ -1,0 +1,75 @@
+import { Module } from '@nestjs/common';
+import { CatalogConfigModule } from '../catalog-config/catalog-config.module';
+import { SettingsModule } from '../settings/settings.module';
+import { StaffModule } from '../staff/staff.module';
+import {
+  AdjustStockUseCasePort,
+  CreateJewelUseCasePort,
+  GetJewelByIdUseCasePort,
+  ListJewelMovementsUseCasePort,
+  ListJewelsUseCasePort,
+  SoftDeleteJewelUseCasePort,
+  UpdateJewelUseCasePort,
+  UploadJewelImageUseCasePort,
+} from './application/ports/in/inventory.use-cases.port';
+import { InventoryRepositoryPort } from './application/ports/out/inventory-repository.port';
+import { CreateJewelUseCase } from './application/use-cases/create-jewel.use-case';
+import {
+  GetJewelByIdUseCase,
+  ListJewelsUseCase,
+} from './application/use-cases/query-jewels.use-case';
+import {
+  AdjustStockUseCase,
+  ListJewelMovementsUseCase,
+} from './application/use-cases/stock-movements.use-case';
+import { UpdateJewelUseCase } from './application/use-cases/update-jewel.use-case';
+import {
+  SoftDeleteJewelUseCase,
+  UploadJewelImageUseCase,
+} from './application/use-cases/upload-and-delete-jewel.use-case';
+import { InventoryController } from './infrastructure/http/inventory.controller';
+import { DrizzleInventoryRepository } from './infrastructure/persistence/drizzle-inventory.repository';
+
+@Module({
+  imports: [CatalogConfigModule, SettingsModule, StaffModule],
+  controllers: [InventoryController],
+  providers: [
+    {
+      provide: InventoryRepositoryPort,
+      useClass: DrizzleInventoryRepository,
+    },
+    {
+      provide: ListJewelsUseCasePort,
+      useClass: ListJewelsUseCase,
+    },
+    {
+      provide: GetJewelByIdUseCasePort,
+      useClass: GetJewelByIdUseCase,
+    },
+    {
+      provide: CreateJewelUseCasePort,
+      useClass: CreateJewelUseCase,
+    },
+    {
+      provide: UpdateJewelUseCasePort,
+      useClass: UpdateJewelUseCase,
+    },
+    {
+      provide: UploadJewelImageUseCasePort,
+      useClass: UploadJewelImageUseCase,
+    },
+    {
+      provide: AdjustStockUseCasePort,
+      useClass: AdjustStockUseCase,
+    },
+    {
+      provide: ListJewelMovementsUseCasePort,
+      useClass: ListJewelMovementsUseCase,
+    },
+    {
+      provide: SoftDeleteJewelUseCasePort,
+      useClass: SoftDeleteJewelUseCase,
+    },
+  ],
+})
+export class InventoryModule {}

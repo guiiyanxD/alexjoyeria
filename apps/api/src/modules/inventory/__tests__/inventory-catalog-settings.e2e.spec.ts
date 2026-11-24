@@ -1,0 +1,225 @@
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import cookieParser from 'cookie-parser';
+import { eq, sql } from 'drizzle-orm';
+import sharp from 'sharp';
+import request from 'supertest';
+import { AppModule } from '../../../app.module';
+import { MediaStoragePort } from '../../../common/application/ports/media-storage.port';
+import { DomainExceptionFilter } from '../../../common/infrastructure/http/domain-exception.filter';
+import { ResponseInterceptor } from '../../../common/infrastructure/http/response.interceptor';
+import { DrizzleService } from '../../../infrastructure/database/drizzle.service';
+import {
+  branchInventory,
+  inventoryMovements,
+  jewels,
+  users,
+} from '../../../infrastructure/database/schema';
+
+describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
+  let app: INestApplication;
+  let drizzle: DrizzleService;
+  let mediaStorage: MediaStoragePort;
+  const testSellerEmail = `seller.inv.e2e.${Date.now()}@alexjoyeria.com`;
+  let createdJewelId: string | null = null;
+  let uploadedImagePath: string | null = null;
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleRef.createNestApplication();
+    app.setGlobalPrefix('api/v1');
+    app.use(cookieParser());
+    app.useGlobalFilters(new DomainExceptionFilter());
+    app.useGlobalInterceptors(new ResponseInterceptor());
+    await app.init();
+
+    drizzle = app.get(DrizzleService);
+    mediaStorage = app.get(MediaStoragePort);
+  });
+
+  afterAll(async () => {
+    if (uploadedImagePath) {
+      await mediaStorage.deleteImage(uploadedImagePath);
+    }
+    if (drizzle) {
+      if (createdJewelId) {
+        await drizzle.db
+          .delete(inventoryMovements)
+          .where(eq(inventoryMovements.jewelId, createdJewelId));
+        await drizzle.db
+          .delete(branchInventory)
+          .where(eq(branchInventory.jewelId, createdJewelId));
+        await drizzle.db
+          .delete(jewels)
+          .where(eq(jewels.id, createdJewelId));
+      }
+      await drizzle.db
+        .delete(users)
+        .where(sql`LOWER(${users.email}) = ${testSellerEmail}`);
+    }
+    if (app) {
+      await app.close();
+    }
+  });
+
+  it('enforces blind-cost writes, role projection, WebP image upload and atomic stock movements', async () => {
+    const adminAgent = request.agent(app.getHttpServer());
+    const sellerAgent = request.agent(app.getHttpServer());
+
+    await adminAgent
+      .post('/api/v1/auth/login')
+      .send({
+        email: process.env.ADMIN_EMAIL ?? 'admin@alexjoyeria.com',
+        password: process.env.ADMIN_INITIAL_PASSWORD ?? 'AdminJoyeria2026!',
+      })
+      .expect(200);
+
+    // 1. Create active seller for this E2E flow
+    await adminAgent
+      .post('/api/v1/staff')
+      .send({
+        email: testSellerEmail,
+        fullName: 'Vendedor Inventario E2E',
+        role: 'SELLER',
+        initialPassword: 'SellerInvPass1',
+      })
+      .expect(201);
+
+    await sellerAgent
+      .post('/api/v1/auth/login')
+      .send({
+        email: testSellerEmail,
+        password: 'SellerInvPass1',
+      })
+      .expect(200);
+
+    await sellerAgent
+      .post('/api/v1/auth/change-initial-password')
+      .send({
+        newPassword: 'SellerInvPass2',
+        confirmPassword: 'SellerInvPass2',
+      })
+      .expect(200);
+
+    // 2. Settings access control
+    await sellerAgent.get('/api/v1/settings').expect(403);
+    const opSettings = await sellerAgent
+      .get('/api/v1/settings/operational')
+      .expect(200);
+    expect(opSettings.body.data.defaultProfitAmount).toBe(150);
+
+    const adminSettings = await adminAgent.get('/api/v1/settings').expect(200);
+    expect(adminSettings.body.data.currencyCode).toBe('USD');
+
+    // 3. Catalog config lookup & RBAC
+    const categoriesRes = await sellerAgent
+      .get('/api/v1/catalog-config/categories?activeOnly=true')
+      .expect(200);
+    const materialsRes = await sellerAgent
+      .get('/api/v1/catalog-config/materials?activeOnly=true')
+      .expect(200);
+    const categoryId = categoriesRes.body.data[0].id as string;
+    const materialId = materialsRes.body.data[0].id as string;
+
+    await sellerAgent
+      .post('/api/v1/catalog-config/categories')
+      .send({ name: 'Bloqueada' })
+      .expect(403);
+
+    // 4. Seller creates jewel (blind-cost write: response hides arrivalPrice & profit)
+    const createJewelRes = await sellerAgent
+      .post('/api/v1/jewels')
+      .send({
+        name: 'Anillo Compromiso E2E',
+        description: 'Acabado espejo',
+        categoryId,
+        materialId,
+        weightGrams: 4.5,
+        arrivalPrice: 250,
+        salePrice: 400,
+        initialStock: 3,
+      })
+      .expect(201);
+
+    createdJewelId = createJewelRes.body.data.id as string;
+    expect(createJewelRes.body.data.arrivalPrice).toBeUndefined();
+    expect(createJewelRes.body.data.profit).toBeUndefined();
+    expect(createJewelRes.body.data.salePrice).toBe(400);
+
+    // 5. Admin inspects same jewel -> sees arrivalPrice=250 & profit=150
+    const adminDetail = await adminAgent
+      .get(`/api/v1/jewels/${createdJewelId}`)
+      .expect(200);
+    expect(adminDetail.body.data.arrivalPrice).toBe(250);
+    expect(adminDetail.body.data.profit).toBe(150);
+
+    // 6. Seller tries updating salePrice -> 403 Forbidden
+    await sellerAgent
+      .patch(`/api/v1/jewels/${createdJewelId}`)
+      .send({ salePrice: 999 })
+      .expect(403);
+
+    // 7. Seller updates descriptive field & uploads PNG photo -> converted to WebP
+    const pngBuffer = await sharp({
+      create: {
+        width: 80,
+        height: 80,
+        channels: 3,
+        background: { r: 221, g: 190, b: 120 },
+      },
+    })
+      .png()
+      .toBuffer();
+
+    const uploadRes = await sellerAgent
+      .post(`/api/v1/jewels/${createdJewelId}/image`)
+      .attach('file', pngBuffer, 'ring.png')
+      .expect(201);
+
+    uploadedImagePath = uploadRes.body.data.imagePath as string;
+    expect(uploadedImagePath).toMatch(/^jewels\/.+\.webp$/);
+
+    const mediaRes = await request(app.getHttpServer())
+      .get(`/api/v1/media/${uploadedImagePath}`)
+      .expect(200);
+    expect(mediaRes.headers['x-content-type-options']).toBe('nosniff');
+
+    // 8. Atomic stock adjustments + insufficient stock rejection + movement ledger
+    const adjustRes = await sellerAgent
+      .post(`/api/v1/jewels/${createdJewelId}/stock-movements`)
+      .send({
+        type: 'ADJUSTMENT_OUT',
+        quantityDelta: -2,
+        reason: 'Retiro para exhibición en vitrina',
+      })
+      .expect(201);
+
+    expect(adjustRes.body.data.jewel.stock).toBe(1);
+    expect(adjustRes.body.data.jewel.stockStatus).toBe('LOW_STOCK');
+
+    await sellerAgent
+      .post(`/api/v1/jewels/${createdJewelId}/stock-movements`)
+      .send({
+        type: 'ADJUSTMENT_OUT',
+        quantityDelta: -5,
+        reason: 'No debería permitir stock negativo',
+      })
+      .expect(422);
+
+    const movementsRes = await sellerAgent
+      .get(`/api/v1/jewels/${createdJewelId}/movements`)
+      .expect(200);
+    expect(movementsRes.body.data).toHaveLength(2);
+    expect(movementsRes.body.data[0].user.fullName).toBe(
+      'Vendedor Inventario E2E',
+    );
+
+    // 9. Only ADMIN can soft-delete
+    await sellerAgent.delete(`/api/v1/jewels/${createdJewelId}`).expect(403);
+    await adminAgent.delete(`/api/v1/jewels/${createdJewelId}`).expect(200);
+    await adminAgent.get(`/api/v1/jewels/${createdJewelId}`).expect(404);
+  });
+});
