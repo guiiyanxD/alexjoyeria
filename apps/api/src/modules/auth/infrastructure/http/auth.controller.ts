@@ -52,8 +52,7 @@ export class AuthController {
     configService: ConfigService,
   ) {
     this.secureCookies =
-      configService.get<string>('COOKIE_SECURE', 'false') === 'true' ||
-      configService.get<string>('NODE_ENV') === 'production';
+      configService.get<string>('COOKIE_SECURE', 'false') === 'true';
   }
 
   @Public()

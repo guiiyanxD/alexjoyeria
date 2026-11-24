@@ -1,0 +1,43 @@
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+import type { StockHealthStatus } from '@alex-joyeria/shared-schemas';
+
+export function cn(...inputs: ClassValue[]): string {
+  return twMerge(clsx(inputs));
+}
+
+export function getMediaUrl(relativePath: string | null | undefined): string | null {
+  if (!relativePath) {
+    return null;
+  }
+  return `/api/v1/media/${relativePath}`;
+}
+
+export function formatWeightGrams(weightGrams: number): string {
+  const formatted = new Intl.NumberFormat('es-ES', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 3,
+  }).format(weightGrams);
+  return `${formatted} g`;
+}
+
+export function getStockBadgeInfo(status: StockHealthStatus): {
+  label: string;
+  tone: 'success' | 'warning' | 'destructive';
+} {
+  switch (status) {
+    case 'OUT_OF_STOCK':
+      return { label: 'Agotado', tone: 'destructive' };
+    case 'LOW_STOCK':
+      return { label: 'Stock bajo', tone: 'warning' };
+    case 'IN_STOCK':
+      return { label: 'En stock', tone: 'success' };
+  }
+}
+
+export function getInitials(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'AJ';
+  if (parts.length === 1) return parts[0]?.slice(0, 2).toUpperCase() ?? 'AJ';
+  return `${parts[0]?.[0] ?? ''}${parts[parts.length - 1]?.[0] ?? ''}`.toUpperCase();
+}
