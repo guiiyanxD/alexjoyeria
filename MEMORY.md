@@ -37,7 +37,7 @@
 ### 4. Estado Actual del Roadmap
 * [x] **Fase 0 (Modelado `/grill-me`):** Decisiones arquitectónicas, seguridad, roles, dominio de joyería y UI consolidadas.
 * [x] **Fase 1 (Gobernanza SDD & Specs Base):** `GEMINI.md`, `MEMORY.md` y specs `01` a `06` formalizadas en `docs/specs/`.
-* [ ] **Fase 2 (Monorepo, Docker Infra & Shared Schemas):** Turborepo, pnpm, Docker Compose `infra` y `@alex-joyeria/shared-schemas`.
+* [x] **Fase 2 (Monorepo, Docker Infra & Shared Schemas):** Turborepo, pnpm, Docker Postgres 16 (5433) y `@alex-joyeria/shared-schemas` (10/10 tests).
 * [ ] **Fase 3 (Kernel NestJS, Drizzle Schema & Seed):** Esquema PostgreSQL 16, migraciones, `MediaStoragePort`, `BranchContextPort` y `db:seed`.
 * [ ] **Fase 4 (Auth JWT & Staff Module):** Login dual-token, `must_change_password`, CRUD personal, activar/desactivar inmediato y Perfil.
 * [ ] **Fase 5 (Catalog Config, Settings & Jewels Inventory):** Categorías, materiales, configuración ganancia sugerida, inventario CRUD, escritura ciega y ledger de stock.
