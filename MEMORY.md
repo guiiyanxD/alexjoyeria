@@ -41,7 +41,7 @@
 * [x] **Fase 3 (Kernel NestJS, Drizzle Schema & Seed):** Esquema PostgreSQL 16 (9 tablas), migración aplicada, `MediaStoragePort` (WebP/Sharp), `BranchContextPort` y `db:seed` idempotente (14/14 tests).
 * [x] **Fase 4 (Auth JWT & Staff Module):** Login dual-token `HttpOnly`, rotación, `must_change_password`, RBAC, revocación inmediata `is_active` y Perfil (`email` inmutable) (22/22 tests).
 * [x] **Fase 5 (Catalog Config, Settings & Jewels Inventory):** Categorías, materiales, ganancia default `$150`, inventario SKU/WebP, escritura ciega `SELLER`, ledger atómico `FOR UPDATE` (25/25 tests).
-* [ ] **Fase 6 (Frontend ALEX JOYERÍA Light/Dark):** Login, Shell responsive (`assets/logo.jpeg`), Inventario Cuadrícula/Tabla sin KPIs, Personal, Perfil y Settings.
+* [x] **Fase 6 (Frontend ALEX JOYERÍA Light/Dark):** Next.js 14 App Router, Edge Middleware (`jose`), paleta `#ddbe78` (0 hex JSX), Login, Inventario Cuadrícula/Tabla sin KPIs, Personal, Perfil y Settings.
 * [ ] **Fase 7 (Docker Full Multi-Stage & Hardening):** Dockerfiles `api`/`web`, verificación end-to-end y auditoría final.
 
 ---
