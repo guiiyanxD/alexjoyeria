@@ -42,7 +42,7 @@
 * [x] **Fase 4 (Auth JWT & Staff Module):** Login dual-token `HttpOnly`, rotación, `must_change_password`, RBAC, revocación inmediata `is_active` y Perfil (`email` inmutable) (22/22 tests).
 * [x] **Fase 5 (Catalog Config, Settings & Jewels Inventory):** Categorías, materiales, ganancia default `$150`, inventario SKU/WebP, escritura ciega `SELLER`, ledger atómico `FOR UPDATE` (25/25 tests).
 * [x] **Fase 6 (Frontend ALEX JOYERÍA Light/Dark):** Next.js 14 App Router, Edge Middleware (`jose`), paleta `#ddbe78` (0 hex JSX), Login, Inventario Cuadrícula/Tabla sin KPIs, Personal, Perfil y Settings.
-* [ ] **Fase 7 (Docker Full Multi-Stage & Hardening):** Dockerfiles `api`/`web`, verificación end-to-end y auditoría final.
+* [x] **Fase 7 (Docker Full Multi-Stage & Hardening):** Dockerfiles multi-stage (`turbo prune`), volumen `/data/uploads`, perfil `full` healthy y 3/3 Auditorías en `APROBADO`.
 
 ---
 
