@@ -6,6 +6,7 @@ import {
   ForbiddenDomainException,
   UnauthorizedDomainException,
 } from '../../../common/domain/domain.exception';
+import { AuthTokenBundle } from '../../auth/application/ports/in/auth.use-cases.port';
 import { SessionRevocationPort } from '../../auth/application/ports/in/session-revocation.port';
 import {
   CreateStaffRecordInput,
@@ -147,9 +148,28 @@ class InMemoryStaffRepository extends StaffRepositoryPort {
 
 class SpySessionRevocation extends SessionRevocationPort {
   public revokedUserIds: string[] = [];
+  public rotatedUserIds: string[] = [];
 
   async revokeAllUserSessions(userId: string): Promise<void> {
     this.revokedUserIds.push(userId);
+  }
+
+  async rotateAllUserSessions(userId: string): Promise<AuthTokenBundle> {
+    this.rotatedUserIds.push(userId);
+    return {
+      accessToken: 'new-access',
+      refreshToken: 'new-refresh',
+      user: {
+        id: userId,
+        email: 'admin@alexjoyeria.com',
+        fullName: 'Alex Actualizado',
+        phone: '+591 71234567',
+        avatarPath: null,
+        role: 'ADMIN',
+        isActive: true,
+        mustChangePassword: false,
+      },
+    };
   }
 }
 
@@ -272,8 +292,8 @@ describe('Staff & Profile Use Cases', () => {
     expect(revocation.revokedUserIds).toEqual(['seller-1']);
   });
 
-  it('updates own profile password only after verifying currentPassword and rotates avatar', async () => {
-    const updateProfile = new UpdateOwnProfileUseCase(repo, hasher);
+  it('updates own profile password only after verifying currentPassword, rotates sessions and rotates avatar', async () => {
+    const updateProfile = new UpdateOwnProfileUseCase(repo, hasher, revocation);
     await expect(
       updateProfile.execute('admin-1', {
         fullName: 'Alex Nuevo',
@@ -290,8 +310,9 @@ describe('Staff & Profile Use Cases', () => {
       newPassword: 'NewPassword2',
       confirmPassword: 'NewPassword2',
     });
-    expect(updated.fullName).toBe('Alex Actualizado');
-    expect(updated.email).toBe('admin@alexjoyeria.com');
+    expect(updated.profile.fullName).toBe('Alex Actualizado');
+    expect(updated.profile.email).toBe('admin@alexjoyeria.com');
+    expect(revocation.rotatedUserIds).toEqual(['admin-1']);
 
     const storage = new FakeMediaStorage();
     const uploadAvatar = new UpdateOwnAvatarUseCase(repo, storage);

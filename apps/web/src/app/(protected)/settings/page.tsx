@@ -112,6 +112,7 @@ function CatalogManagerCard({
 
         <form onSubmit={(e) => void handleCreate(e)} className="flex gap-2">
           <Input
+            aria-label={`Nuevo elemento en ${title}`}
             placeholder={placeholder}
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
@@ -123,77 +124,84 @@ function CatalogManagerCard({
           </Button>
         </form>
 
-        <ul className="divide-y divide-border rounded-lg border border-border">
-          {items.map((item) => (
-            <li
-              key={item.id}
-              className="flex items-center justify-between gap-2 px-3 py-2.5 text-sm"
-            >
-              {editingId === item.id ? (
-                <div className="flex flex-1 items-center gap-2">
-                  <Input
-                    value={editingName}
-                    onChange={(e) => setEditingName(e.target.value)}
-                    className="h-8"
-                  />
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="secondary"
-                    onClick={() => void handleRename(item.id)}
-                    aria-label="Guardar nombre"
-                    className="h-8 w-8 min-h-[32px] min-w-[32px]"
-                  >
-                    <Check className="h-3.5 w-3.5 text-success" />
-                  </Button>
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    onClick={() => setEditingId(null)}
-                    aria-label="Cancelar edición"
-                    className="h-8 w-8 min-h-[32px] min-w-[32px]"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              ) : (
-                <>
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="truncate font-medium text-foreground">
-                      {item.name}
-                    </span>
-                    <Badge tone={item.isActive ? 'success' : 'neutral'}>
-                      {item.isActive ? 'Activo' : 'Inactivo'}
-                    </Badge>
-                  </div>
-                  <div className="flex items-center gap-1 shrink-0">
+        {items.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-border bg-surface-subtle p-4 text-center text-xs text-muted-foreground">
+            No hay elementos registrados en {title.toLowerCase()}. Agrega el primero arriba.
+          </p>
+        ) : (
+          <ul className="divide-y divide-border rounded-lg border border-border">
+            {items.map((item) => (
+              <li
+                key={item.id}
+                className="flex items-center justify-between gap-2 px-3 py-2.5 text-sm"
+              >
+                {editingId === item.id ? (
+                  <div className="flex flex-1 items-center gap-2">
+                    <Input
+                      aria-label={`Nuevo nombre para ${item.name}`}
+                      value={editingName}
+                      onChange={(e) => setEditingName(e.target.value)}
+                      className="h-8"
+                    />
                     <Button
                       type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setEditingId(item.id);
-                        setEditingName(item.name);
-                      }}
-                      aria-label={`Renombrar ${item.name}`}
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button
-                      type="button"
+                      size="icon"
                       variant="secondary"
-                      size="sm"
-                      onClick={() => void handleToggleActive(item)}
+                      onClick={() => void handleRename(item.id)}
+                      aria-label="Guardar nombre"
+                      className="h-8 w-8 min-h-[32px] min-w-[32px]"
                     >
-                      {item.isActive ? 'Desactivar' : 'Activar'}
+                      <Check className="h-3.5 w-3.5 text-success" />
+                    </Button>
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => setEditingId(null)}
+                      aria-label="Cancelar edición"
+                      className="h-8 w-8 min-h-[32px] min-w-[32px]"
+                    >
+                      <X className="h-3.5 w-3.5" />
                     </Button>
                   </div>
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="truncate font-medium text-foreground">
+                        {item.name}
+                      </span>
+                      <Badge tone={item.isActive ? 'success' : 'neutral'}>
+                        {item.isActive ? 'Activo' : 'Inactivo'}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setEditingId(item.id);
+                          setEditingName(item.name);
+                        }}
+                        aria-label={`Renombrar ${item.name}`}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => void handleToggleActive(item)}
+                      >
+                        {item.isActive ? 'Desactivar' : 'Activar'}
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </CardContent>
     </Card>
   );

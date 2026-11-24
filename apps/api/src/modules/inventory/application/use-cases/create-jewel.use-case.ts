@@ -55,6 +55,7 @@ export class CreateJewelUseCase extends CreateJewelUseCasePort {
       );
     }
 
+    const jewelId = generateUuidV7();
     const arrivalPrice = roundMoneyAmount(input.arrivalPrice);
     const salePrice = roundMoneyAmount(input.salePrice);
     const profit = computeJewelProfit(salePrice, arrivalPrice);
@@ -62,7 +63,7 @@ export class CreateJewelUseCase extends CreateJewelUseCasePort {
 
     // Validate domain invariants before persisting
     new JewelEntity({
-      id: generateUuidV7(),
+      id: jewelId,
       sku,
       name: input.name,
       description: input.description ?? null,
@@ -84,7 +85,7 @@ export class CreateJewelUseCase extends CreateJewelUseCasePort {
     });
 
     const created = await this.inventoryRepo.createWithInitialStock({
-      id: generateUuidV7(),
+      id: jewelId,
       branchId: branch.branchId,
       inventoryId: generateUuidV7(),
       movementId: generateUuidV7(),

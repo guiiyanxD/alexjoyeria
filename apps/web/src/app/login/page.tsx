@@ -7,9 +7,11 @@ import { useTheme } from 'next-themes';
 import {
   Suspense,
   useEffect,
+  useMemo,
   useState,
   type FormEvent,
 } from 'react';
+import { BrandLogo } from '@/components/brand/brand-logo';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,7 +38,17 @@ function LoginFormContent() {
   const [submitting, setSubmitting] = useState(false);
   const [checkingRefresh, setCheckingRefresh] = useState(true);
 
-  const redirectTo = searchParams.get('redirect_to') || '/inventory';
+  const rawRedirect = searchParams.get('redirect_to') || '/inventory';
+  const safeRedirect = useMemo(() => {
+    if (
+      rawRedirect.startsWith('/') &&
+      !rawRedirect.startsWith('//') &&
+      !rawRedirect.startsWith('/\\')
+    ) {
+      return rawRedirect;
+    }
+    return '/inventory';
+  }, [rawRedirect]);
 
   useEffect(() => {
     setMounted(true);
@@ -56,7 +68,7 @@ function LoginFormContent() {
           return;
         }
         await refreshOperationalSettings();
-        router.replace(redirectTo.startsWith('/') ? redirectTo : '/inventory');
+        router.replace(safeRedirect);
       } catch {
         if (!cancelled) {
           setCheckingRefresh(false);
@@ -68,7 +80,7 @@ function LoginFormContent() {
     return () => {
       cancelled = true;
     };
-  }, [redirectTo, refreshOperationalSettings, router, setSessionUser]);
+  }, [safeRedirect, refreshOperationalSettings, router, setSessionUser]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -102,7 +114,7 @@ function LoginFormContent() {
         return;
       }
       await refreshOperationalSettings();
-      router.replace(redirectTo.startsWith('/') ? redirectTo : '/inventory');
+      router.replace(safeRedirect);
     } catch (error) {
       if (error instanceof ApiClientError) {
         setErrorMsg(error.message);
@@ -134,13 +146,19 @@ function LoginFormContent() {
 
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-elevated sm:p-8">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-4 overflow-hidden rounded-xl border border-brand-gold/40 bg-card px-5 py-2.5 shadow-subtle">
-            <img
-              src="/images/logo.jpeg"
-              alt="ALEX JOYERÍA"
-              className="h-20 w-auto object-contain"
-            />
-          </div>
+          {mounted && resolvedTheme === 'dark' ? (
+            <div className="mb-4 rounded-xl border border-brand-gold/40 bg-surface-subtle px-6 py-4 shadow-subtle">
+              <BrandLogo />
+            </div>
+          ) : (
+            <div className="mb-4 overflow-hidden rounded-xl border border-brand-gold/40 bg-card px-5 py-2.5 shadow-subtle">
+              <img
+                src="/images/logo.jpeg"
+                alt="ALEX JOYERÍA"
+                className="h-20 w-auto object-contain mix-blend-multiply"
+              />
+            </div>
+          )}
           <h1 className="text-xl font-semibold tracking-tight text-foreground">
             Acceso al Sistema
           </h1>

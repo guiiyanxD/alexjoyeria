@@ -47,6 +47,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setMounted(true);
+    if (window.innerWidth >= 768 && window.innerWidth < 1024) {
+      setCollapsed(true);
+    }
   }, []);
 
   const visibleNavItems = NAV_ITEMS.filter(
@@ -68,6 +71,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             key={item.href}
             href={item.href}
             onClick={onSelect}
+            aria-current={isActive ? 'page' : undefined}
             title={isCompact ? item.label : undefined}
             className={cn(
               'group flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
@@ -154,7 +158,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 onClick={() => void logout()}
                 aria-label="Cerrar sesión"
                 title="Cerrar sesión"
-                className="h-8 w-8 min-h-[32px] min-w-[32px] shrink-0"
+                className="h-11 w-11 min-h-[44px] min-w-[44px] md:h-9 md:w-9 md:min-h-[36px] md:min-w-[36px] shrink-0"
               >
                 <LogOut className="h-4 w-4" />
               </Button>

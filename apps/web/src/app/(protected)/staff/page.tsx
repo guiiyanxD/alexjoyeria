@@ -287,6 +287,7 @@ export default function StaffPage() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
+            aria-label="Buscar personal por nombre o correo"
             placeholder="Buscar por nombre o correo..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -328,6 +329,27 @@ export default function StaffPage() {
           <p className="mt-1 text-xs text-muted-foreground">
             Registra a tus vendedores o administradores para asignarles acceso.
           </p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {debouncedSearch || roleFilter || statusFilter !== 'ALL' ? (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setSearch('');
+                  setDebouncedSearch('');
+                  setRoleFilter('');
+                  setStatusFilter('ALL');
+                }}
+              >
+                Limpiar filtros
+              </Button>
+            ) : null}
+            <Button type="button" size="sm" onClick={openCreateSheet}>
+              <Plus className="h-4 w-4" />
+              Nuevo Miembro
+            </Button>
+          </div>
         </div>
       ) : (
         <>
@@ -478,7 +500,7 @@ export default function StaffPage() {
                       type="button"
                       variant="secondary"
                       size="sm"
-                      className="flex-1"
+                      className="flex-1 min-h-[44px]"
                       onClick={() => openResetDialog(member)}
                     >
                       <KeyRound className="h-3.5 w-3.5" />
@@ -488,7 +510,7 @@ export default function StaffPage() {
                       type="button"
                       variant={member.isActive ? 'ghost' : 'outlineGold'}
                       size="sm"
-                      className="flex-1"
+                      className="flex-1 min-h-[44px]"
                       disabled={isSelf}
                       onClick={() => setToggleTarget(member)}
                     >
@@ -565,7 +587,7 @@ export default function StaffPage() {
               <button
                 type="button"
                 onClick={() => setInitialPassword(generateTempPassword())}
-                className="text-xs font-medium text-primary hover:underline"
+                className="rounded px-1.5 py-0.5 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
               >
                 Generar otra
               </button>

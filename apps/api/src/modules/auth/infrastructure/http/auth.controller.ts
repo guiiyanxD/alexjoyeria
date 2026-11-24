@@ -26,19 +26,16 @@ import {
 } from '../../../../common/infrastructure/http/auth-decorators';
 import { ZodValidationPipe } from '../../../../common/infrastructure/http/zod-validation.pipe';
 import {
-  AuthTokenBundle,
   ChangeInitialPasswordUseCasePort,
   LoginUseCasePort,
   LogoutUseCasePort,
   RefreshSessionUseCasePort,
 } from '../../application/ports/in/auth.use-cases.port';
 import {
-  ACCESS_TOKEN_COOKIE,
-  REFRESH_TOKEN_COOKIE,
-} from './jwt-auth.guard';
-
-const ACCESS_MAX_AGE_MS = 15 * 60 * 1000;
-const REFRESH_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+  clearAuthSessionCookies,
+  setAuthSessionCookies,
+} from './auth-cookies.helper';
+import { REFRESH_TOKEN_COOKIE } from './jwt-auth.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -64,7 +61,7 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<{ user: AuthUserDto }> {
     const bundle = await this.loginUseCase.execute(input);
-    this.setSessionCookies(res, bundle);
+    setAuthSessionCookies(res, bundle, this.secureCookies);
     return { user: bundle.user };
   }
 
@@ -79,10 +76,10 @@ export class AuthController {
     const rawRefreshToken = cookies?.[REFRESH_TOKEN_COOKIE] ?? '';
     try {
       const bundle = await this.refreshUseCase.execute(rawRefreshToken);
-      this.setSessionCookies(res, bundle);
+      setAuthSessionCookies(res, bundle, this.secureCookies);
       return { user: bundle.user };
     } catch (error) {
-      this.clearSessionCookies(res);
+      clearAuthSessionCookies(res, this.secureCookies);
       throw error;
     }
   }
@@ -97,7 +94,7 @@ export class AuthController {
     const cookies = req.cookies as Record<string, string | undefined>;
     const rawRefreshToken = cookies?.[REFRESH_TOKEN_COOKIE];
     await this.logoutUseCase.execute(rawRefreshToken);
-    this.clearSessionCookies(res);
+    clearAuthSessionCookies(res, this.secureCookies);
     return { loggedOut: true };
   }
 
@@ -114,7 +111,7 @@ export class AuthController {
       user.id,
       input.newPassword,
     );
-    this.setSessionCookies(res, bundle);
+    setAuthSessionCookies(res, bundle, this.secureCookies);
     return { user: bundle.user };
   }
 
@@ -133,39 +130,5 @@ export class AuthController {
         mustChangePassword: user.mustChangePassword,
       },
     };
-  }
-
-  private setSessionCookies(res: Response, bundle: AuthTokenBundle): void {
-    res.cookie(ACCESS_TOKEN_COOKIE, bundle.accessToken, {
-      httpOnly: true,
-      secure: this.secureCookies,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: ACCESS_MAX_AGE_MS,
-    });
-
-    res.cookie(REFRESH_TOKEN_COOKIE, bundle.refreshToken, {
-      httpOnly: true,
-      secure: this.secureCookies,
-      sameSite: 'strict',
-      path: '/api/v1/auth',
-      maxAge: REFRESH_MAX_AGE_MS,
-    });
-  }
-
-  private clearSessionCookies(res: Response): void {
-    res.clearCookie(ACCESS_TOKEN_COOKIE, {
-      httpOnly: true,
-      secure: this.secureCookies,
-      sameSite: 'lax',
-      path: '/',
-    });
-
-    res.clearCookie(REFRESH_TOKEN_COOKIE, {
-      httpOnly: true,
-      secure: this.secureCookies,
-      sameSite: 'strict',
-      path: '/api/v1/auth',
-    });
   }
 }

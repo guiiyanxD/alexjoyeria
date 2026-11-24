@@ -36,9 +36,76 @@ services:
     networks:
       - alexjoyeria-network
 
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: alexjoyeria-api
+    restart: unless-stopped
+    profiles:
+      - full
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-4000}:4000"
+    environment:
+      NODE_ENV: production
+      API_PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-alex_admin}:${POSTGRES_PASSWORD:-alex_dev_password_2026}@postgres:5432/${POSTGRES_DB:-alex_joyeria}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-alex_joyeria_dev_access_secret_32_chars_min_2026}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-alex_joyeria_dev_refresh_secret_32_chars_min_2026}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      LOCAL_STORAGE_PATH: /data/uploads
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@alexjoyeria.com}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-AdminJoyeria2026!}
+      ADMIN_FULL_NAME: ${ADMIN_FULL_NAME:-Administrador Principal}
+    volumes:
+      - alexjoyeria_uploads_data:/data/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:4000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - alexjoyeria-network
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        INTERNAL_API_URL: http://api:4000/api/v1
+    container_name: alexjoyeria-web
+    restart: unless-stopped
+    profiles:
+      - full
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      INTERNAL_API_URL: http://api:4000/api/v1
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-alex_joyeria_dev_access_secret_32_chars_min_2026}
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - alexjoyeria-network
+
 volumes:
   alexjoyeria_pg_data:
     name: alexjoyeria_pg_data
+  alexjoyeria_uploads_data:
+    name: alexjoyeria_uploads_data
 
 networks:
   alexjoyeria-network:

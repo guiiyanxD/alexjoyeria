@@ -1,8 +1,9 @@
 'use client';
 
 import { X } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useFocusTrap } from '@/lib/use-focus-trap';
 import { cn } from '@/lib/utils';
 
 interface SheetProps {
@@ -25,21 +26,14 @@ export function Sheet({
   className,
 }: SheetProps) {
   const [mounted, setMounted] = useState(false);
+  const titleId = useId();
+  const sheetRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  useFocusTrap(open && mounted, sheetRef, onClose);
 
   if (!mounted || !open) {
     return null;
@@ -53,18 +47,22 @@ export function Sheet({
         onClick={onClose}
       />
       <aside
+        ref={sheetRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        aria-labelledby={titleId}
         className={cn(
-          'relative z-10 flex h-full w-full max-w-xl flex-col border-border bg-card text-foreground shadow-elevated',
+          'relative z-10 flex h-full w-full max-w-xl flex-col border-border bg-card text-foreground shadow-elevated focus:outline-none',
           side === 'right' ? 'ml-auto border-l' : 'mr-auto max-w-xs border-r',
           className,
         )}
       >
         <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
           <div className="min-w-0">
-            <h2 className="truncate text-base font-semibold">{title}</h2>
+            <h2 id={titleId} className="truncate text-base font-semibold">
+              {title}
+            </h2>
             {subtitle ? (
               <p className="mt-0.5 truncate text-xs text-muted-foreground">
                 {subtitle}

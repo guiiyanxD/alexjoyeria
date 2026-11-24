@@ -88,7 +88,7 @@ class InMemoryRefreshTokenRepository extends RefreshTokenRepositoryPort {
     return null;
   }
 
-  async revokeById(id: string, revokedAt: Date): Promise<void> {
+  async revokeById(id: string, revokedAt: Date): Promise<boolean> {
     const found = this.tokens.get(id);
     if (found && !found.isRevoked()) {
       this.tokens.set(
@@ -103,7 +103,9 @@ class InMemoryRefreshTokenRepository extends RefreshTokenRepositoryPort {
           createdAt: new Date(),
         }),
       );
+      return true;
     }
+    return false;
   }
 
   async revokeFamily(familyId: string, revokedAt: Date): Promise<void> {
