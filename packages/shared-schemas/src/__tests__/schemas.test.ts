@@ -1,0 +1,176 @@
+import { describe, expect, it } from 'vitest';
+import {
+  adjustStockSchema,
+  adminUpdateJewelSchema,
+  calculateMarginPercent,
+  calculateProfit,
+  calculateSuggestedSalePrice,
+  computeStockStatus,
+  createJewelSchema,
+  createStaffSchema,
+  formatCurrencyDisplay,
+  loginSchema,
+  sellerUpdateJewelSchema,
+  updateOwnProfileSchema,
+  updateStoreSettingsSchema,
+} from '../index.js';
+
+const SAMPLE_UUID = '01936b8e-7c3a-7000-8000-000000000001';
+const SAMPLE_UUID_2 = '01936b8e-7c3a-7000-8000-000000000002';
+
+describe('Auth & Staff Contracts', () => {
+  it('normalizes login email to lowercase and trims whitespace', () => {
+    const parsed = loginSchema.parse({
+      email: '  Admin@AlexJoyeria.com ',
+      password: 'SecretPassword1',
+    });
+    expect(parsed.email).toBe('admin@alexjoyeria.com');
+  });
+
+  it('rejects weak initial password when creating staff', () => {
+    const result = createStaffSchema.safeParse({
+      email: 'vendedor@alexjoyeria.com',
+      fullName: 'Lucía Pérez',
+      role: 'SELLER',
+      initialPassword: 'onlyletters',
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects immutable email, role or isActive tampering in updateOwnProfileSchema', () => {
+    const emailAttempt = updateOwnProfileSchema.safeParse({
+      fullName: 'Carlos Ruiz',
+      email: 'otro@alexjoyeria.com',
+    });
+    const roleAttempt = updateOwnProfileSchema.safeParse({
+      fullName: 'Carlos Ruiz',
+      role: 'ADMIN',
+    });
+    const activeAttempt = updateOwnProfileSchema.safeParse({
+      fullName: 'Carlos Ruiz',
+      isActive: true,
+    });
+
+    expect(emailAttempt.success).toBe(false);
+    expect(roleAttempt.success).toBe(false);
+    expect(activeAttempt.success).toBe(false);
+  });
+
+  it('validates profile password change consistency', () => {
+    const mismatch = updateOwnProfileSchema.safeParse({
+      fullName: 'Carlos Ruiz',
+      currentPassword: 'OldPassword1',
+      newPassword: 'NewPassword2',
+      confirmPassword: 'DifferentPassword2',
+    });
+    expect(mismatch.success).toBe(false);
+
+    const valid = updateOwnProfileSchema.safeParse({
+      fullName: 'Carlos Ruiz',
+      phone: '+591 70000000',
+      currentPassword: 'OldPassword1',
+      newPassword: 'NewPassword2',
+      confirmPassword: 'NewPassword2',
+    });
+    expect(valid.success).toBe(true);
+  });
+});
+
+describe('Inventory, Blind-Cost RBAC & Financial Helpers', () => {
+  it('validates createJewelSchema and transforms empty SKU to undefined', () => {
+    const parsed = createJewelSchema.parse({
+      sku: '',
+      name: 'Anillo Solitario Oro 18K',
+      categoryId: SAMPLE_UUID,
+      materialId: SAMPLE_UUID_2,
+      weightGrams: 4.5,
+      arrivalPrice: 300,
+      salePrice: 450,
+      initialStock: 2,
+    });
+    expect(parsed.sku).toBeUndefined();
+    expect(parsed.weightGrams).toBe(4.5);
+  });
+
+  it('rejects financial fields or SKU modification in sellerUpdateJewelSchema', () => {
+    const priceAttempt = sellerUpdateJewelSchema.safeParse({
+      name: 'Nombre actualizado',
+      salePrice: 999,
+    });
+    const costAttempt = sellerUpdateJewelSchema.safeParse({
+      arrivalPrice: 100,
+    });
+    const skuAttempt = sellerUpdateJewelSchema.safeParse({
+      sku: 'JOY-9999',
+    });
+
+    expect(priceAttempt.success).toBe(false);
+    expect(costAttempt.success).toBe(false);
+    expect(skuAttempt.success).toBe(false);
+
+    const validSellerEdit = sellerUpdateJewelSchema.safeParse({
+      name: 'Anillo Clásico Renovado',
+      weightGrams: 4.75,
+    });
+    expect(validSellerEdit.success).toBe(true);
+  });
+
+  it('allows ADMIN to update arrivalPrice and salePrice', () => {
+    const validAdminEdit = adminUpdateJewelSchema.safeParse({
+      arrivalPrice: 320,
+      salePrice: 500,
+    });
+    expect(validAdminEdit.success).toBe(true);
+  });
+
+  it('enforces signed delta direction in adjustStockSchema', () => {
+    expect(
+      adjustStockSchema.safeParse({
+        type: 'RESTOCK',
+        quantityDelta: -2,
+        reason: 'Error',
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adjustStockSchema.safeParse({
+        type: 'ADJUSTMENT_OUT',
+        quantityDelta: 2,
+        reason: 'Error',
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adjustStockSchema.safeParse({
+        type: 'CORRECTION',
+        quantityDelta: -1,
+        reason: 'Conteo físico en vitrina',
+      }).success,
+    ).toBe(true);
+  });
+
+  it('computes profit, suggested sale price, margin and zero-decimal USD formatting', () => {
+    expect(calculateSuggestedSalePrice(300, 150)).toBe(450);
+    expect(calculateProfit(450.5, 300.25)).toBe(150.25);
+    expect(calculateMarginPercent(500, 350)).toBe(30);
+    expect(formatCurrencyDisplay(1250.4, '$', 0)).toBe('$1,250');
+    expect(computeStockStatus(0, 3)).toBe('OUT_OF_STOCK');
+    expect(computeStockStatus(3, 3)).toBe('LOW_STOCK');
+    expect(computeStockStatus(4, 3)).toBe('IN_STOCK');
+  });
+
+  it('validates store settings constraints', () => {
+    const validSettings = updateStoreSettingsSchema.safeParse({
+      storeName: 'ALEX JOYERÍA',
+      currencyCode: 'usd',
+      currencySymbol: '$',
+      displayDecimals: 0,
+      defaultProfitAmount: 150,
+      lowStockThreshold: 3,
+    });
+    expect(validSettings.success).toBe(true);
+    if (validSettings.success) {
+      expect(validSettings.data.currencyCode).toBe('USD');
+    }
+  });
+});

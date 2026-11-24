@@ -1,0 +1,23 @@
+{
+  "name": "alex-joyeria-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ALEX JOYERÍA — Sistema de Inventario, Personal y Control de Costos",
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "db:generate": "pnpm --filter @alex-joyeria/api db:generate",
+    "db:migrate": "pnpm --filter @alex-joyeria/api db:migrate",
+    "db:seed": "pnpm --filter @alex-joyeria/api db:seed",
+    "infra:up": "docker compose --profile infra up -d",
+    "infra:down": "docker compose --profile infra down"
+  },
+  "devDependencies": {
+    "turbo": "^2.4.4",
+    "typescript": "^5.7.3"
+  }
+}

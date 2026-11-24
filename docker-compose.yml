@@ -1,0 +1,46 @@
+# ==============================================================================
+# ALEX JOYERÍA — Docker Compose v2
+# ==============================================================================
+# Perfiles disponibles:
+#   1. 'infra': Levanta únicamente PostgreSQL 16 para desarrollo local híbrido.
+#      Comando: docker compose --profile infra up -d
+#   2. 'full':  Stack completo contenerizado (Postgres + API + Web).
+#      Comando: docker compose --profile full up -d --build
+# ==============================================================================
+
+name: alex-joyeria
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: alexjoyeria-postgres
+    restart: unless-stopped
+    profiles:
+      - infra
+      - full
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-alex_joyeria}
+      POSTGRES_USER: ${POSTGRES_USER:-alex_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-alex_dev_password_2026}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - alexjoyeria_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-alex_admin} -d ${POSTGRES_DB:-alex_joyeria}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - alexjoyeria-network
+
+volumes:
+  alexjoyeria_pg_data:
+    name: alexjoyeria_pg_data
+
+networks:
+  alexjoyeria-network:
+    name: alexjoyeria-network
+    driver: bridge
