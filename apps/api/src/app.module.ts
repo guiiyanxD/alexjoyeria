@@ -8,6 +8,9 @@ import { DatabaseModule } from './infrastructure/database/database.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { JwtAuthGuard } from './modules/auth/infrastructure/http/jwt-auth.guard';
 import { RolesGuard } from './modules/auth/infrastructure/http/roles.guard';
+import { CatalogConfigModule } from './modules/catalog-config/catalog-config.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
+import { SettingsModule } from './modules/settings/settings.module';
 import { StaffModule } from './modules/staff/staff.module';
 
 @Module({
@@ -29,6 +32,9 @@ import { StaffModule } from './modules/staff/staff.module';
     CommonModule,
     AuthModule,
     StaffModule,
+    CatalogConfigModule,
+    SettingsModule,
+    InventoryModule,
   ],
   providers: [
     {
