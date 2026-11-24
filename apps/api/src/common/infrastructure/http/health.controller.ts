@@ -1,7 +1,9 @@
 import { Controller, Get } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { DrizzleService } from '../../../infrastructure/database/drizzle.service';
+import { Public } from './auth-decorators';
 
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(private readonly drizzle: DrizzleService) {}

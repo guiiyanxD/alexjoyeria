@@ -5,6 +5,10 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import * as path from 'node:path';
 import { CommonModule } from './common/common.module';
 import { DatabaseModule } from './infrastructure/database/database.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { JwtAuthGuard } from './modules/auth/infrastructure/http/jwt-auth.guard';
+import { RolesGuard } from './modules/auth/infrastructure/http/roles.guard';
+import { StaffModule } from './modules/staff/staff.module';
 
 @Module({
   imports: [
@@ -23,11 +27,21 @@ import { DatabaseModule } from './infrastructure/database/database.module';
     ]),
     DatabaseModule,
     CommonModule,
+    AuthModule,
+    StaffModule,
   ],
   providers: [
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
     },
   ],
 })
