@@ -7,7 +7,9 @@ import {
 } from '@nestjs/common';
 import { MediaFolder, MediaStoragePort } from '../../application/ports/media-storage.port';
 import { NotFoundDomainException } from '../../domain/domain.exception';
+import { Public } from './auth-decorators';
 
+@Public()
 @Controller('media')
 export class MediaController {
   constructor(private readonly mediaStorage: MediaStoragePort) {}
