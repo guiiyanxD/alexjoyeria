@@ -1,0 +1,56 @@
+# MEMORY.md — Memoria Compacta del Proyecto ALEX JOYERÍA
+> **Presupuesto Estricto:** Máximo 100 líneas. Leer obligatoriamente al inicio de cada sesión.
+
+---
+
+### 1. Identidad y Stack Oficial
+* **Proyecto:** Software a medida (single-store, sin multi-tenant ni BYOK) para **ALEX JOYERÍA**.
+* **Monorepo:** Turborepo + pnpm workspaces (`apps/api`, `apps/web`, `packages/shared-schemas`).
+* **Backend (`apps/api`):** NestJS (Hexagonal por Feature: `domain/`, `application/ports`, `infrastructure/`).
+* **Frontend (`apps/web`):** Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui + Lucide.
+* **Persistencia:** PostgreSQL 16 + Drizzle ORM + Drizzle Kit (dinero `NUMERIC(12,2)`, peso `NUMERIC(10,3)`).
+* **Storage & Media:** Volumen Docker persistente tras `MediaStoragePort -> LocalDiskStorageAdapter` + `sharp` (WebP).
+* **Contenedores:** Docker Compose v2 (`infra` dev Postgres puerto host `5433`, `full` multi-stage producción).
+* **Idioma:** Código, tablas DB, endpoints y símbolos en **Inglés**; UI, mensajes y specs SDD en **Español**.
+
+---
+
+### 2. Reglas de Oro Innegociables
+1. **Spec-Driven Development (SDD):** Cero código de aplicación sin spec aprobada en `docs/specs/` y Zod schemas previos.
+2. **GitFlow Estricto:** Trabajo en `feature/*` desde `develop`. Merge a `develop` solo tras 3 auditorías en `APROBADO`.
+3. **Cero Exposición de UI & Auth Segura:** Dual-token JWT (`15m` / `7d` rotatorio en DB) en cookies `HttpOnly`, Next.js Edge Guard (`jose`), verificación inmediata de `is_active` y cambio obligatorio en primer login (`must_change_password`).
+4. **RBAC y Escritura Ciega:** Roles `ADMIN` y `SELLER` ("Vendedor"). `SELLER` puede crear joyas ingresando `arrival_price` (con `sale_price` sugerido editable), pero post-creación el API jamás le retorna `arrival_price` ni `profit` ni le permite editar precios.
+5. **Perfil Inmutable en Identidad:** Todo usuario edita su nombre, teléfono, avatar opcional y contraseña, nunca `email`, `role` ni `is_active`.
+6. **Cálculo Contable en Servidor:** Moneda default `USD` (0 decimales visibles en UI, `NUMERIC(12,2)` interno). `profit = sale_price - arrival_price` calculado en servidor; ganancia sugerida default `$150` configurable en Settings.
+7. **Desacoplamiento Hexagonal:** Módulos nunca importan tablas o repositorios ajenos; solo puertos In/Out. Cero hexadecimales en JSX; inventario con vista conmutable Cuadrícula ↔ Tabla y **sin tarjetas KPI**.
+
+---
+
+### 3. Modelo de Dominio y Expansión Futura
+* **Preparación Multi-Sucursal Invisible:** Tabla `branches` con sede única `"Casa Matriz"` (`BranchContextPort`), separando catálogo maestro (`jewels`) del stock por sede (`branch_inventory`) e historial inmutable (`inventory_movements`).
+* **Catálogos Normalizados:** `categories` y `materials` administrables por `ADMIN` con presets iniciales de joyería.
+* **Inventario de Joyas:** SKU único autogenerado editable (`JOY-XXXX`), 1 fotografía principal opcional (WebP <= 5MB), peso en gramos (`>0`), stock entero (`>=0`) con alerta configurable de stock bajo y Soft-Delete (`deleted_at`).
+* **Bootstrap Idempotente:** `pnpm db:seed` crea primer `ADMIN`, `"Casa Matriz"`, `store_settings` y catálogos base.
+
+---
+
+### 4. Estado Actual del Roadmap
+* [x] **Fase 0 (Modelado `/grill-me`):** Decisiones arquitectónicas, seguridad, roles, dominio de joyería y UI consolidadas.
+* [x] **Fase 1 (Gobernanza SDD & Specs Base):** `GEMINI.md`, `MEMORY.md` y specs `01` a `06` formalizadas en `docs/specs/`.
+* [ ] **Fase 2 (Monorepo, Docker Infra & Shared Schemas):** Turborepo, pnpm, Docker Compose `infra` y `@alex-joyeria/shared-schemas`.
+* [ ] **Fase 3 (Kernel NestJS, Drizzle Schema & Seed):** Esquema PostgreSQL 16, migraciones, `MediaStoragePort`, `BranchContextPort` y `db:seed`.
+* [ ] **Fase 4 (Auth JWT & Staff Module):** Login dual-token, `must_change_password`, CRUD personal, activar/desactivar inmediato y Perfil.
+* [ ] **Fase 5 (Catalog Config, Settings & Jewels Inventory):** Categorías, materiales, configuración ganancia sugerida, inventario CRUD, escritura ciega y ledger de stock.
+* [ ] **Fase 6 (Frontend ALEX JOYERÍA Light/Dark):** Login, Shell responsive (`assets/logo.jpeg`), Inventario Cuadrícula/Tabla sin KPIs, Personal, Perfil y Settings.
+* [ ] **Fase 7 (Docker Full Multi-Stage & Hardening):** Dockerfiles `api`/`web`, verificación end-to-end y auditoría final.
+
+---
+
+### 5. Índice de Especificaciones (Fuentes de Verdad)
+* [GEMINI.md](file:///C:/Users/USUARIO/Desktop/proyectos_personales/julieth/joyeria/GEMINI.md) — Manual Operativo y Protocolo SDD.
+* [01-architecture.md](file:///C:/Users/USUARIO/Desktop/proyectos_personales/julieth/joyeria/docs/specs/01-architecture.md) — Arquitectura Hexagonal, Monorepo y Expansión.
+* [02-database-schema.md](file:///C:/Users/USUARIO/Desktop/proyectos_personales/julieth/joyeria/docs/specs/02-database-schema.md) — Esquema PostgreSQL 16, Drizzle ORM y ERD.
+* [03-auth-security.md](file:///C:/Users/USUARIO/Desktop/proyectos_personales/julieth/joyeria/docs/specs/03-auth-security.md) — Auth JWT, Revocación Inmediata, RBAC y Escritura Ciega.
+* [04-features-mvp.md](file:///C:/Users/USUARIO/Desktop/proyectos_personales/julieth/joyeria/docs/specs/04-features-mvp.md) — Especificación Funcional del MVP.
+* [05-design-system.md](file:///C:/Users/USUARIO/Desktop/proyectos_personales/julieth/joyeria/docs/specs/05-design-system.md) — Sistema de Diseño `#ddbe78` (Light & Dark) y UI/UX.
+* [06-docker-deployment.md](file:///C:/Users/USUARIO/Desktop/proyectos_personales/julieth/joyeria/docs/specs/06-docker-deployment.md) — Contenerización Docker Compose v2 y Volúmenes.
