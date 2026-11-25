@@ -45,6 +45,7 @@
 * [x] **Fase 7 (Docker Full Multi-Stage & Hardening):** Dockerfiles multi-stage (`turbo prune`), volumen `/data/uploads`, perfil `full` healthy y 3/3 Auditorías en `APROBADO`.
 * [x] **Impeccable & Design Context:** `apps/web/PRODUCT.md`, mapa compacto `apps/web/DESIGN.md` (`.impeccable/design-full.md`), `design.json` v2, `buildPath: "code"` y `doctor` limpio (`0` hallazgos).
 * [x] **Fase 8 (Settings Hub, Sub-rutas & Auth Hardening):** `/settings` como Hub en 3 bloques (`Operación y Finanzas`, `Equipo y Accesos`, `Catálogos`), sub-rutas `/settings/{finance,operations,staff,categories,materials}` con barra contextual en 1 click y `?action=create`, `Personal` fuera del sidebar (`/staff` redirige), `PATCH /settings` parcial, guardas Open Redirect + `mustChangePassword` (10/10 schemas + 18/18 API tests, 3/3 Auditorías `APROBADO`).
+* [x] **Fase 9 (Inventario Interno UX, Ordenamiento & Tokens RGB):** `/inventory` solo interno (vista mostrador futura será ruta aparte), `sortBy` en servidor (`newest`, `stock_asc`, `name_asc`, `sale_price_desc`, `sale_price_asc`), apertura de detalle por click en tarjeta/fila, badge `%` margen solo `ADMIN`, vista previa viva de stock + chips de motivo + `Dialog` modal con focus trap apilado, recuperación de foto post-creación con `Quitar foto`, fallback `JewelImage`, tokens `--*-rgb` + `--scrim-rgb` en `globals.css`/`tailwind.config.ts` y áreas táctiles `>= 44px` en `< 768px` (10/10 schemas + 19/19 API tests, DOM Playwright verde, 3/3 Auditorías `APROBADO`).
 
 ---
 
