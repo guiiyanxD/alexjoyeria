@@ -1,0 +1,321 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-25T06:52:00-04:00",
+  "title": "Design System: ALEX JOYERÍA",
+  "extensions": {
+    "colorMeta": {
+      "antique-gold": {
+        "role": "primary",
+        "displayName": "Oro Antiguo",
+        "canonical": "oklch(50% 0.11 82)",
+        "tonalRamp": ["#2A1F08", "#423210", "#594314", "#6B521C", "#826525", "#A6863E", "#C9AC67", "#F7F0DF"]
+      },
+      "antique-gold-deep": {
+        "role": "primary",
+        "displayName": "Oro Antiguo Profundo",
+        "canonical": "oklch(43% 0.10 82)",
+        "tonalRamp": ["#241B07", "#382A0D", "#4F3B13", "#6B521C", "#826525", "#A6863E", "#C9AC67", "#F7F0DF"]
+      },
+      "champagne-gold": {
+        "role": "primary",
+        "displayName": "Oro Champán",
+        "canonical": "oklch(80% 0.095 85)",
+        "tonalRamp": ["#2A2418", "#594314", "#826525", "#B08E46", "#DDBE78", "#E8CE92", "#F2DFB4", "#FAF4E4"]
+      },
+      "champagne-glow": {
+        "role": "primary",
+        "displayName": "Resplandor Champán",
+        "canonical": "oklch(85% 0.085 85)",
+        "tonalRamp": ["#2A2418", "#594314", "#826525", "#B08E46", "#DDBE78", "#E8CE92", "#F4E5BF", "#FCF8ED"]
+      },
+      "champagne-tint": {
+        "role": "primary",
+        "displayName": "Tinte Champán",
+        "canonical": "oklch(95% 0.025 85)",
+        "tonalRamp": ["#2A2418", "#594314", "#826525", "#B08E46", "#DDBE78", "#EED9A5", "#F7F0DF", "#FCFBF8"]
+      },
+      "bronze-ink": {
+        "role": "primary",
+        "displayName": "Tinta Bronce",
+        "canonical": "oklch(37% 0.08 82)",
+        "tonalRamp": ["#1F1706", "#36280C", "#483610", "#594314", "#826525", "#B08E46", "#DDBE78", "#F7F0DF"]
+      },
+      "ivory-canvas": {
+        "role": "neutral",
+        "displayName": "Marfil Porcelana",
+        "canonical": "oklch(98.5% 0.005 85)",
+        "tonalRamp": ["#171511", "#332E26", "#625B4E", "#8D8474", "#C2B9A7", "#E7E0D0", "#F6F3EC", "#FCFBF8"]
+      },
+      "warm-linen": {
+        "role": "neutral",
+        "displayName": "Lino Cálido",
+        "canonical": "oklch(96% 0.008 85)",
+        "tonalRamp": ["#161410", "#2E2920", "#625B4E", "#8D8474", "#B8B09E", "#E7E0D0", "#F6F3EC", "#FCFBF8"]
+      },
+      "porcelain-white": {
+        "role": "neutral",
+        "displayName": "Blanco Porcelana",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": ["#171511", "#332E26", "#625B4E", "#8D8474", "#C2B9A7", "#E7E0D0", "#FCFBF8", "#FFFFFF"]
+      },
+      "obsidian-ink": {
+        "role": "neutral",
+        "displayName": "Obsidiana Cálida",
+        "canonical": "oklch(19% 0.008 80)",
+        "tonalRamp": ["#100F0C", "#171511", "#2E2920", "#4A443A", "#625B4E", "#968E7F", "#CFC7B6", "#F5F1E8"]
+      },
+      "warm-taupe": {
+        "role": "neutral",
+        "displayName": "Taupe Cálido",
+        "canonical": "oklch(47% 0.015 80)",
+        "tonalRamp": ["#171511", "#2E2920", "#4A443A", "#625B4E", "#7E7667", "#ABA290", "#D9D1C1", "#F6F3EC"]
+      },
+      "sand-hairline": {
+        "role": "neutral",
+        "displayName": "Línea Arena",
+        "canonical": "oklch(90% 0.018 85)",
+        "tonalRamp": ["#1C1914", "#2E2920", "#625B4E", "#9B917E", "#C9C0AE", "#E7E0D0", "#F6F3EC", "#FCFBF8"]
+      },
+      "obsidian-canvas": {
+        "role": "neutral",
+        "displayName": "Lienzo Obsidiana",
+        "canonical": "oklch(16% 0.007 80)",
+        "tonalRamp": ["#100F0C", "#161410", "#1C1914", "#2E2920", "#625B4E", "#ABA290", "#E7E0D0", "#F5F1E8"]
+      },
+      "dark-atelier": {
+        "role": "neutral",
+        "displayName": "Atelier Oscuro",
+        "canonical": "oklch(18.5% 0.008 80)",
+        "tonalRamp": ["#100F0C", "#161410", "#1C1914", "#2E2920", "#625B4E", "#ABA290", "#E7E0D0", "#F5F1E8"]
+      },
+      "espresso-card": {
+        "role": "neutral",
+        "displayName": "Tarjeta Espresso",
+        "canonical": "oklch(21% 0.01 80)",
+        "tonalRamp": ["#100F0C", "#161410", "#1C1914", "#2E2920", "#625B4E", "#ABA290", "#E7E0D0", "#F5F1E8"]
+      },
+      "ivory-light": {
+        "role": "neutral",
+        "displayName": "Marfil Claro",
+        "canonical": "oklch(95.5% 0.012 85)",
+        "tonalRamp": ["#100F0C", "#1C1914", "#2E2920", "#625B4E", "#ABA290", "#D9D1C1", "#ECE6D8", "#F5F1E8"]
+      },
+      "warm-pewter": {
+        "role": "neutral",
+        "displayName": "Peltre Cálido",
+        "canonical": "oklch(72% 0.02 85)",
+        "tonalRamp": ["#161410", "#2E2920", "#554E41", "#7D7565", "#ABA290", "#C9C0AE", "#E7E0D0", "#F5F1E8"]
+      },
+      "dark-bronze-border": {
+        "role": "neutral",
+        "displayName": "Borde Bronce Oscuro",
+        "canonical": "oklch(28% 0.015 80)",
+        "tonalRamp": ["#100F0C", "#1C1914", "#2E2920", "#4B4335", "#6E634F", "#ABA290", "#E7E0D0", "#F5F1E8"]
+      },
+      "dark-gold-ink": {
+        "role": "neutral",
+        "displayName": "Tinta Obsidiana Oscura",
+        "canonical": "oklch(17.5% 0.008 80)",
+        "tonalRamp": ["#0D0C09", "#14120E", "#1C1914", "#2E2920", "#625B4E", "#ABA290", "#DDBE78", "#F5F1E8"]
+      },
+      "dark-gold-tint": {
+        "role": "primary",
+        "displayName": "Tinte Dorado Oscuro",
+        "canonical": "oklch(26% 0.025 82)",
+        "tonalRamp": ["#14120E", "#1E1A11", "#2A2418", "#4A3B1E", "#826525", "#B08E46", "#DDBE78", "#EED9A5"]
+      },
+      "soft-champagne": {
+        "role": "primary",
+        "displayName": "Champán Suave",
+        "canonical": "oklch(88% 0.065 85)",
+        "tonalRamp": ["#2A2418", "#594314", "#826525", "#B08E46", "#DDBE78", "#EED9A5", "#F7F0DF", "#FCFBF8"]
+      },
+      "emerald-forest": {
+        "role": "semantic",
+        "displayName": "Verde Bosque",
+        "canonical": "oklch(48% 0.11 155)",
+        "tonalRamp": ["#0D2B1D", "#142B20", "#185237", "#1F6F4A", "#3B9C6E", "#5AC994", "#A4E3C2", "#EAF7F0"]
+      },
+      "emerald-tint": {
+        "role": "semantic",
+        "displayName": "Tinte Esmeralda",
+        "canonical": "oklch(96% 0.02 155)",
+        "tonalRamp": ["#142B20", "#1F6F4A", "#3B9C6E", "#5AC994", "#8EDCB6", "#BCECD5", "#D7F4E6", "#EAF7F0"]
+      },
+      "amber-ochre": {
+        "role": "semantic",
+        "displayName": "Ocre Ámbar",
+        "canonical": "oklch(52% 0.13 68)",
+        "tonalRamp": ["#2C2010", "#4A3110", "#734610", "#9A5B13", "#C97D22", "#F0B45A", "#F8D7A0", "#FDF3E3"]
+      },
+      "amber-tint": {
+        "role": "semantic",
+        "displayName": "Tinte Ámbar",
+        "canonical": "oklch(96% 0.03 78)",
+        "tonalRamp": ["#2C2010", "#9A5B13", "#C97D22", "#F0B45A", "#F6C983", "#FADCA8", "#FCE9C7", "#FDF3E3"]
+      },
+      "crimson-garnet": {
+        "role": "semantic",
+        "displayName": "Granate Carmesí",
+        "canonical": "oklch(48% 0.18 25)",
+        "tonalRamp": ["#2F1515", "#5C1611", "#8B1B13", "#B42318", "#DA3E32", "#F87171", "#FCA5A5", "#FEECEB"]
+      },
+      "crimson-tint": {
+        "role": "semantic",
+        "displayName": "Tinte Carmesí",
+        "canonical": "oklch(95% 0.025 25)",
+        "tonalRamp": ["#2F1515", "#B42318", "#DA3E32", "#F87171", "#FA9999", "#FDBDBD", "#FED7D6", "#FEECEB"]
+      }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Encabezados principales h1 de cada módulo." },
+      "title": { "displayName": "Title", "purpose": "Títulos de tarjetas, modales Dialog y paneles Sheet." },
+      "body": { "displayName": "Body", "purpose": "Texto operativo, formularios, botones y tablas (con tabular-nums)." },
+      "label": { "displayName": "Label", "purpose": "Etiquetas de campo, cabeceras de tabla y badges." }
+    },
+    "shadows": [
+      {
+        "name": "subtle",
+        "value": "0 1px 2px 0 rgb(23 21 17 / 0.05)",
+        "purpose": "Elevación mínima en reposo para botones, tarjetas y barra de filtros."
+      },
+      {
+        "name": "elevated",
+        "value": "0 8px 24px -4px rgb(23 21 17 / 0.12)",
+        "purpose": "Profundidad ambiental para hover de tarjetas, login, Dialog y Sheet."
+      }
+    ],
+    "motion": [
+      {
+        "name": "transition-fast",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Transiciones de color y foco en botones, inputs, badges y enlaces."
+      },
+      {
+        "name": "transition-layout",
+        "value": "200ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Colapso de barra lateral y zoom sutil en fotografías de catálogo."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "2xl", "value": "1536px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Botón principal para acciones confirmatorias como Nueva Joya o Guardar.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg><span>Nueva Joya</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 8px 16px; border: none; border-radius: 8px; background: var(--primary, #826525); color: var(--primary-foreground, #FFFFFF); font-family: \"Plus Jakarta Sans Variable\", system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: 0 1px 2px 0 rgb(23 21 17 / 0.05); transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-primary:hover { background: var(--primary-hover, #6B521C); } .ds-btn-primary:active { transform: scale(0.99); } .ds-btn-primary:focus-visible { outline: 2px solid var(--brand-gold, #DDBE78); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary & Outline Gold Buttons",
+      "kind": "button",
+      "refersTo": "button-outline-gold",
+      "description": "Variante secundaria neutra y variante acento dorado champán.",
+      "html": "<div style=\"display:flex;gap:12px;flex-wrap:wrap;\"><button type=\"button\" class=\"ds-btn-secondary\">Cancelar</button><button type=\"button\" class=\"ds-btn-gold\">Activar Acceso</button></div>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 8px 16px; border: 1px solid var(--border, #E7E0D0); border-radius: 8px; background: var(--card, #FFFFFF); color: var(--foreground, #171511); font-family: \"Plus Jakarta Sans Variable\", system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: 0 1px 2px 0 rgb(23 21 17 / 0.05); transition: background-color 150ms, transform 150ms; } .ds-btn-secondary:hover { background: var(--surface-subtle, #F6F3EC); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--brand-gold, #DDBE78); outline-offset: 2px; } .ds-btn-gold { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 8px 16px; border: 1px solid var(--brand-gold, #DDBE78); border-radius: 8px; background: var(--accent-surface, #F7F0DF); color: var(--accent-foreground, #594314); font-family: \"Plus Jakarta Sans Variable\", system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 150ms; } .ds-btn-gold:hover { background: var(--surface-subtle, #F6F3EC); } .ds-btn-gold:focus-visible { outline: 2px solid var(--brand-gold, #DDBE78); outline-offset: 2px; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Campo de entrada con etiqueta uppercase y anillo de foco en oro champán.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-sku\">Código SKU</label><input id=\"ds-sku\" class=\"ds-input\" type=\"text\" placeholder=\"JOY-0001\" value=\"JOY-0042\" /></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; max-width: 280px; } .ds-label { font-family: \"Plus Jakarta Sans Variable\", system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted-foreground, #625B4E); } .ds-input { height: 40px; padding: 8px 12px; border: 1px solid var(--border, #E7E0D0); border-radius: 8px; background: var(--card, #FFFFFF); color: var(--foreground, #171511); font-family: \"Plus Jakarta Sans Variable\", system-ui, sans-serif; font-size: 14px; font-variant-numeric: tabular-nums; transition: border-color 150ms, box-shadow 150ms; } .ds-input:focus-visible { outline: none; border-color: var(--brand-gold, #DDBE78); box-shadow: 0 0 0 2px var(--brand-gold, #DDBE78); }"
+    },
+    {
+      "name": "Status & Gold Badges",
+      "kind": "chip",
+      "refersTo": "badge-gold",
+      "description": "Píldoras de taxonomía (oro/neutro) y estado operativo de existencias.",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-badge ds-badge-gold\">Anillos</span><span class=\"ds-badge ds-badge-neutral\">Oro 18K</span><span class=\"ds-badge ds-badge-success\">En stock</span><span class=\"ds-badge ds-badge-warning\">Stock bajo</span><span class=\"ds-badge ds-badge-danger\">Agotado</span></div>",
+      "css": ".ds-badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .ds-badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 9999px; font-family: \"Plus Jakarta Sans Variable\", system-ui, sans-serif; font-size: 12px; font-weight: 500; line-height: 1.4; } .ds-badge-gold { border: 1px solid rgba(221, 190, 120, 0.4); background: var(--accent-surface, #F7F0DF); color: var(--accent-foreground, #594314); } .ds-badge-neutral { border: 1px solid var(--border, #E7E0D0); background: var(--surface-subtle, #F6F3EC); color: var(--muted-foreground, #625B4E); } .ds-badge-success { background: var(--success-surface, #EAF7F0); color: var(--success, #1F6F4A); } .ds-badge-warning { background: var(--warning-surface, #FDF3E3); color: var(--warning, #9A5B13); } .ds-badge-danger { background: var(--destructive-surface, #FEECEB); color: var(--destructive, #B42318); }"
+    },
+    {
+      "name": "Jewel Inventory Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Tarjeta de pieza en vista cuadrícula con fotografía 4:3, atributos y precio tabular.",
+      "html": "<article class=\"ds-jewel-card\"><div class=\"ds-jewel-media\"><span class=\"ds-sku-pill\">JOY-0001</span><span class=\"ds-stock-pill\">En stock</span><svg viewBox=\"0 0 24 24\" width=\"32\" height=\"32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" aria-hidden=\"true\"><path d=\"M6 3h12l4 6-10 13L2 9Z\"/><path d=\"M11 3 8 9l4 13 4-13-3-6\"/><path d=\"M2 9h20\"/></svg></div><div class=\"ds-jewel-body\"><div class=\"ds-jewel-tags\"><span class=\"ds-tag-gold\">Anillos</span><span class=\"ds-tag-neutral\">Oro 18K</span></div><h3 class=\"ds-jewel-title\">Anillo Solitario Clásico</h3><p class=\"ds-jewel-meta\">Peso: 4.5 g · Stock: <strong>4</strong></p><div class=\"ds-jewel-price\"><span>Venta</span><strong>$450</strong></div></div></article>",
+      "css": ".ds-jewel-card { width: 280px; overflow: hidden; border: 1px solid var(--border, #E7E0D0); border-radius: 12px; background: var(--card, #FFFFFF); color: var(--foreground, #171511); box-shadow: 0 1px 2px 0 rgb(23 21 17 / 0.05); font-family: \"Plus Jakarta Sans Variable\", system-ui, sans-serif; transition: border-color 150ms, box-shadow 150ms; } .ds-jewel-card:hover { border-color: rgba(221, 190, 120, 0.7); box-shadow: 0 8px 24px -4px rgb(23 21 17 / 0.12); } .ds-jewel-media { position: relative; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; background: var(--surface-subtle, #F6F3EC); color: var(--brand-gold, #DDBE78); } .ds-sku-pill { position: absolute; top: 10px; left: 10px; padding: 2px 8px; border-radius: 9999px; border: 1px solid var(--border, #E7E0D0); background: var(--card, #FFFFFF); color: var(--muted-foreground, #625B4E); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; } .ds-stock-pill { position: absolute; top: 10px; right: 10px; padding: 2px 8px; border-radius: 9999px; background: var(--success-surface, #EAF7F0); color: var(--success, #1F6F4A); font-size: 11px; font-weight: 600; } .ds-jewel-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; } .ds-jewel-tags { display: flex; gap: 6px; } .ds-tag-gold { padding: 2px 8px; border-radius: 9999px; background: var(--accent-surface, #F7F0DF); color: var(--accent-foreground, #594314); font-size: 11px; font-weight: 500; } .ds-tag-neutral { padding: 2px 8px; border-radius: 9999px; border: 1px solid var(--border, #E7E0D0); background: var(--surface-subtle, #F6F3EC); color: var(--muted-foreground, #625B4E); font-size: 11px; font-weight: 500; } .ds-jewel-title { margin: 0; font-size: 14px; font-weight: 600; } .ds-jewel-meta { margin: 0; font-size: 12px; color: var(--muted-foreground, #625B4E); font-variant-numeric: tabular-nums; } .ds-jewel-price { display: flex; justify-content: space-between; align-items: baseline; padding-top: 10px; border-top: 1px solid var(--border, #E7E0D0); font-size: 12px; color: var(--muted-foreground, #625B4E); } .ds-jewel-price strong { font-size: 16px; color: var(--foreground, #171511); font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Active Sidebar Nav Item",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Elemento activo de navegación lateral con borde sutil oro champán y altura táctil de 44px.",
+      "html": "<nav class=\"ds-nav-list\"><a href=\"#inventory\" class=\"ds-nav-item ds-nav-active\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"M6 3h12l4 6-10 13L2 9Z\"/></svg><span>Inventario</span></a><a href=\"#staff\" class=\"ds-nav-item\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/></svg><span>Personal</span></a></nav>",
+      "css": ".ds-nav-list { display: flex; flex-direction: column; gap: 4px; width: 220px; padding: 12px; background: var(--surface-subtle, #F6F3EC); border-radius: 12px; font-family: \"Plus Jakarta Sans Variable\", system-ui, sans-serif; } .ds-nav-item { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 12px; border-radius: 8px; border: 1px solid transparent; color: var(--muted-foreground, #625B4E); text-decoration: none; font-size: 14px; font-weight: 500; transition: background-color 150ms, color 150ms; } .ds-nav-item:hover { background: var(--card, #FFFFFF); color: var(--foreground, #171511); } .ds-nav-active { border-color: rgba(221, 190, 120, 0.45); background: var(--accent-surface, #F7F0DF); color: var(--accent-foreground, #594314); } .ds-nav-active svg { color: var(--primary, #826525); } .ds-nav-item:focus-visible { outline: 2px solid var(--brand-gold, #DDBE78); outline-offset: 2px; }"
+    },
+    {
+      "name": "ALEX JOYERÍA Brand Mark",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Emblema estelar de cuatro puntas con estela vertical y wordmark institucional en oro champán.",
+      "html": "<div class=\"ds-brand\"><div class=\"ds-brand-mark\"><svg viewBox=\"0 0 40 40\" width=\"20\" height=\"20\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M16 4c.4 7.2 2 8.8 9.2 9.2-7.2.4-8.8 2-9.2 9.2-.4-7.2-2-8.8-9.2-9.2C14 12.8 15.6 11.2 16 4Z\"/><rect x=\"15.5\" y=\"13\" width=\"1\" height=\"22\" opacity=\"0.65\"/><path d=\"M28 19c.2 3.2 1 4 4.2 4.2-3.2.2-4 1-4.2 4.2-.2-3.2-1-4-4.2-4.2 3.2-.2 4-1 4.2-4.2Z\"/><rect x=\"27.6\" y=\"23\" width=\"0.8\" height=\"11\" opacity=\"0.55\"/></svg></div><div class=\"ds-brand-text\"><span class=\"ds-brand-name\">ALEX</span><span class=\"ds-brand-sub\">JOYERÍA</span></div></div>",
+      "css": ".ds-brand { display: inline-flex; align-items: center; gap: 10px; font-family: \"Plus Jakarta Sans Variable\", system-ui, sans-serif; } .ds-brand-mark { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 12px; border: 1px solid rgba(221, 190, 120, 0.45); background: var(--accent-surface, #F7F0DF); color: var(--brand-gold, #DDBE78); } .ds-brand-text { display: flex; flex-direction: column; line-height: 1; } .ds-brand-name { font-size: 16px; font-weight: 700; letter-spacing: 0.14em; color: var(--primary, #826525); } .ds-brand-sub { margin-top: 3px; font-size: 10px; font-weight: 600; letter-spacing: 0.28em; color: var(--muted-foreground, #625B4E); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "El Atelier de Alta Joyería",
+    "overview": "El sistema visual de ALEX JOYERÍA está concebido como una herramienta operativa refinada, silenciosa y precisa que retrocede frente a las piezas fotografiadas. Sobre lienzos cálidos de marfil en modo claro y obsidiana profunda en modo oscuro, el oro champán (#ddbe78) actúa con moderación editorial para marcar identidad, foco activo y jerarquía interactiva sin competir con el producto.\n\nEl lenguaje rechaza la sobrecarga de métricas decorativas: en el inventario se prohíben las tarjetas KPI para priorizar la lectura directa en cuadrícula fotográfica o tabla densa conmutable. Cada interacción responde con rapidez funcional y accesibilidad WCAG AA/AAA en escritorio, tablet de mostrador y móvil.",
+    "keyCharacteristics": [
+      "Estética boutique silenciosa centrada en la fotografía, peso, material y precio de cada joya.",
+      "Dualidad cromática calibrada entre Modo Claro (Marfil Porcelana) y Modo Oscuro (Obsidiana Cálida) derivada exactamente de #DDBE78.",
+      "Navegación adaptativa por rol (Administrador vs Vendedor) con escritura ciega de costos y cero exposición de márgenes para vendedores.",
+      "Vistas operativas limpias con estados explícitos de carga (Skeleton), vacío útil, error inline y confirmación sin interrupciones gratuitas."
+    ],
+    "rules": [
+      {
+        "name": "The Luminance-Calibrated Gold Rule",
+        "section": "colors",
+        "body": "El oro champán (#DDBE78) jamás se utiliza como texto pequeño o fondo de botón con letra blanca sobre superficies claras; en Modo Claro cede el rol interactivo al Oro Antiguo (#826525) y brilla en Modo Oscuro como relleno primario sobre tinta obsidiana (#14120E)."
+      },
+      {
+        "name": "The Zero-Hex-in-JSX Rule",
+        "section": "colors",
+        "body": "Todos los componentes consumen exclusivamente variables semánticas (bg-background, bg-card, text-primary, border-brand-gold); ningún componente .tsx declara colores hexadecimales literales."
+      },
+      {
+        "name": "The Tabular Numerals Rule",
+        "section": "typography",
+        "body": "Todo código SKU, peso en gramos (4.5 g), precio de llegada, precio de venta, ganancia y conteo de stock aplica obligatoriamente tabular-nums (font-variant-numeric: tabular-nums) para alineación vertical exacta en tablas y tarjetas."
+      },
+      {
+        "name": "The No-Display-UI Rule",
+        "section": "typography",
+        "body": "Ningún botón, etiqueta de formulario ni celda de datos emplea fuentes Display o serif caligráfica."
+      },
+      {
+        "name": "The Zero-KPI-Inventory Rule",
+        "section": "layout",
+        "body": "La vista /inventory prohíbe tarjetas numéricas de resumen o KPIs en cabecera para mantener el foco operativo en las piezas y evitar el patrón genérico de plantilla analítica."
+      },
+      {
+        "name": "The Hairline-First Rule",
+        "section": "elevation",
+        "body": "Las superficies descansan sobre contraste tonal (--background vs --surface-subtle vs --card) y bordes de 1px; la sombra elevada aparece únicamente para comunicar foco flotante o interactividad activa."
+      }
+    ],
+    "dos": [
+      "Do calibrar siempre cualquier variante de #DDBE78 manteniendo contraste mínimo >= 4.5:1 en textos/botones (usando #826525 sobre claro y #DDBE78 con #14120E en oscuro).",
+      "Do aplicar tabular-nums en precios, pesos (4.5 g), SKU y unidades de stock.",
+      "Do implementar los 5 estados visuales (Idle, Hover/Focus, Loading Skeleton, Empty State con CTA y Error inline con reintento) en toda vista de datos.",
+      "Do adaptar el logotipo en /login entre logo.jpeg (mix-blend-multiply en claro) y <BrandLogo /> vectorial en oscuro para evitar recortes rectangulares.",
+      "Do mantener áreas táctiles >= 44×44px en móvil y foco cíclico atrapado (useFocusTrap) en todo Dialog o Sheet."
+    ],
+    "donts": [
+      "Don't agregar tarjetas KPI ni contadores agregados tipo dashboard financiero en la vista de /inventory.",
+      "Don't escribir valores hexadecimales directamente en archivos .tsx o .ts de interfaz; todo token vive en globals.css y tailwind.config.ts.",
+      "Don't usar fuentes Display en etiquetas de formulario, botones o celdas de tabla, ni usar window.confirm() / alert() nativos del navegador.",
+      "Don't exponer campos ni columnas visuales de precio de llegada o ganancia en vistas de edición o consulta cuando el rol sea Vendedor (SELLER)."
+    ]
+  }
+}
