@@ -92,8 +92,15 @@ describe('Auth & Staff Integration (PostgreSQL + HTTP Guards)', () => {
       .expect(200);
     expect(changeRes.body.data.user.mustChangePassword).toBe(false);
 
-    // 5. Seller can now read /profile, cannot access /staff (403), cannot mutate email (400)
+    // 5. Seller can now read /profile, cannot re-run change-initial-password (403), cannot access /staff (403), cannot mutate email (400)
     await sellerAgent.get('/api/v1/profile').expect(200);
+    await sellerAgent
+      .post('/api/v1/auth/change-initial-password')
+      .send({
+        newPassword: 'HijackedPassword1',
+        confirmPassword: 'HijackedPassword1',
+      })
+      .expect(403);
     await sellerAgent.get('/api/v1/staff').expect(403);
     await sellerAgent
       .patch('/api/v1/profile')

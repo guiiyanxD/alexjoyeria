@@ -45,19 +45,30 @@ export class DrizzleStoreSettingsRepository extends StoreSettingsRepositoryPort 
       );
     }
 
-    const dto = existing.toDto();
+    const patchSet: Partial<typeof storeSettings.$inferInsert> = {
+      updatedAt: new Date(),
+    };
+    if (input.storeName !== undefined) patchSet.storeName = input.storeName;
+    if (input.currencyCode !== undefined) {
+      patchSet.currencyCode = input.currencyCode;
+    }
+    if (input.currencySymbol !== undefined) {
+      patchSet.currencySymbol = input.currencySymbol;
+    }
+    if (input.displayDecimals !== undefined) {
+      patchSet.displayDecimals = input.displayDecimals;
+    }
+    if (input.defaultProfitAmount !== undefined) {
+      patchSet.defaultProfitAmount = input.defaultProfitAmount.toFixed(2);
+    }
+    if (input.lowStockThreshold !== undefined) {
+      patchSet.lowStockThreshold = input.lowStockThreshold;
+    }
+
     const [updated] = await this.drizzle.db
       .update(storeSettings)
-      .set({
-        storeName: input.storeName,
-        currencyCode: input.currencyCode,
-        currencySymbol: input.currencySymbol,
-        displayDecimals: input.displayDecimals,
-        defaultProfitAmount: input.defaultProfitAmount.toFixed(2),
-        lowStockThreshold: input.lowStockThreshold,
-        updatedAt: new Date(),
-      })
-      .where(eq(storeSettings.id, dto.id))
+      .set(patchSet)
+      .where(eq(storeSettings.id, existing.id))
       .returning();
 
     if (!updated) {

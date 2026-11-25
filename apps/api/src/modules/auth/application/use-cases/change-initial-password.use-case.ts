@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { PasswordHasherPort } from '../../../../common/application/ports/password-hasher.port';
-import { UnauthorizedDomainException } from '../../../../common/domain/domain.exception';
+import {
+  ForbiddenDomainException,
+  UnauthorizedDomainException,
+} from '../../../../common/domain/domain.exception';
 import {
   AuthTokenBundle,
   ChangeInitialPasswordUseCasePort,
@@ -29,6 +32,13 @@ export class ChangeInitialPasswordUseCase extends ChangeInitialPasswordUseCasePo
       throw new UnauthorizedDomainException(
         'Usuario no autorizado o desactivado',
         'USER_INACTIVE',
+      );
+    }
+
+    if (!user.mustChangePassword) {
+      throw new ForbiddenDomainException(
+        'El cambio inicial de contraseña ya fue completado',
+        'INITIAL_PASSWORD_ALREADY_CHANGED',
       );
     }
 

@@ -1,5 +1,8 @@
 import { PasswordHasherPort } from '../../../common/application/ports/password-hasher.port';
-import { UnauthorizedDomainException } from '../../../common/domain/domain.exception';
+import {
+  ForbiddenDomainException,
+  UnauthorizedDomainException,
+} from '../../../common/domain/domain.exception';
 import {
   AuthUserReaderPort,
   AuthUserRecord,
@@ -244,5 +247,9 @@ describe('Auth Use Cases', () => {
     const updated = await changeInitial.execute('u1', 'NewSecret99');
     expect(updated.user.mustChangePassword).toBe(false);
     expect(updated.accessToken).toContain(':tv2:mcpfalse');
+
+    await expect(
+      changeInitial.execute('u1', 'AttemptBypass1'),
+    ).rejects.toThrow(ForbiddenDomainException);
   });
 });

@@ -11,6 +11,8 @@ import {
   formatCurrencyDisplay,
   loginSchema,
   sellerUpdateJewelSchema,
+  updateFinancialSettingsSchema,
+  updateOperationalSettingsSchema,
   updateOwnProfileSchema,
   updateStoreSettingsSchema,
 } from '../index.js';
@@ -159,7 +161,7 @@ describe('Inventory, Blind-Cost RBAC & Financial Helpers', () => {
     expect(computeStockStatus(4, 3)).toBe('IN_STOCK');
   });
 
-  it('validates store settings constraints', () => {
+  it('validates store settings constraints including independent partial segments', () => {
     const validSettings = updateStoreSettingsSchema.safeParse({
       storeName: 'ALEX JOYERÍA',
       currencyCode: 'usd',
@@ -172,5 +174,48 @@ describe('Inventory, Blind-Cost RBAC & Financial Helpers', () => {
     if (validSettings.success) {
       expect(validSettings.data.currencyCode).toBe('USD');
     }
+
+    expect(
+      updateFinancialSettingsSchema.safeParse({
+        currencyCode: 'eur',
+        currencySymbol: '€',
+        displayDecimals: 2,
+        defaultProfitAmount: 200,
+      }).success,
+    ).toBe(true);
+
+    expect(
+      updateOperationalSettingsSchema.safeParse({
+        storeName: 'ALEX JOYERÍA',
+        lowStockThreshold: 5,
+      }).success,
+    ).toBe(true);
+
+    expect(updateStoreSettingsSchema.safeParse({}).success).toBe(false);
+    expect(
+      updateStoreSettingsSchema.safeParse({ defaultProfitAmount: 180 }).success,
+    ).toBe(true);
+    expect(
+      updateStoreSettingsSchema.safeParse({
+        defaultProfitAmount: 180,
+        unexpectedField: true,
+      }).success,
+    ).toBe(false);
+    expect(
+      updateFinancialSettingsSchema.safeParse({
+        currencyCode: 'USD',
+        currencySymbol: '$',
+        displayDecimals: 0,
+        defaultProfitAmount: 150,
+        lowStockThreshold: 3,
+      }).success,
+    ).toBe(false);
+    expect(
+      updateOperationalSettingsSchema.safeParse({
+        storeName: 'ALEX JOYERÍA',
+        lowStockThreshold: 3,
+        currencyCode: 'USD',
+      }).success,
+    ).toBe(false);
   });
 });

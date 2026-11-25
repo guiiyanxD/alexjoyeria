@@ -59,7 +59,7 @@ sequenceDiagram
         API-->>Staff: Nuevas cookies HttpOnly con mcp=false
     end
 
-    Note over Edge,DB: Admin desactiva al usuario desde /staff
+    Note over Edge,DB: Admin desactiva al usuario desde /settings/staff (API /staff)
     API->>DB: UPDATE users SET is_active=false, token_version=token_version+1
     API->>DB: UPDATE refresh_tokens SET revoked_at=now() WHERE user_id=...
     Staff->>API: Siguiente petición con Access Token aún dentro de 15m
@@ -84,8 +84,8 @@ sequenceDiagram
 | Login / Refresh / Logout / `/auth/me` | ✅ | ✅ | Bloqueado si `is_active = false`. |
 | Primer ingreso (`change-initial-password`) | ✅ | ✅ | Obligatorio si `must_change_password = true`. |
 | Ver y editar **Mi Perfil** (`fullName`, `phone`, `avatar`, `password`) | ✅ | ✅ | **Inmutable:** `email`, `role`, `is_active` rechazados/ignorados en DTO y dominio. |
-| **Personal (`/staff`)**: Listar, Crear, Activar/Desactivar, Reset password | ✅ | ❌ (`403`) | Un `ADMIN` no puede desactivarse a sí mismo (`400` prevención de auto-bloqueo). |
-| **Settings (`/settings`)**: Editar ganancia default, moneda, umbral | ✅ | ❌ (`403`) | `SELLER` solo accede a `GET /settings/operational` (moneda, símbolo, ganancia sugerida para cálculo al crear, umbral de stock). |
+| **Personal (`/settings/staff`, API `/staff`)**: Listar, Crear, Activar/Desactivar, Reset password | ✅ | ❌ (`403`) | Un `ADMIN` no puede desactivarse a sí mismo (`400` prevención de auto-bloqueo). Ruta heredada `/staff` redirige a `/settings/staff`. |
+| **Configuración (`/settings/*`, API `/settings`)**: Editar finanzas, operación, personal y catálogos | ✅ | ❌ (`403`) | `SELLER` solo accede a `GET /settings/operational` (moneda, símbolo, ganancia sugerida para cálculo al crear, umbral de stock). |
 | **Categorías & Materiales (`/catalog-config`)**: Listar | ✅ | ✅ | Solo ítems activos en selectores. |
 | **Categorías & Materiales**: Crear / Editar / Activar-Desactivar | ✅ | ❌ (`403`) | Impide alterar taxonomía comercial sin permiso. |
 | **Joyas — Crear (`POST /jewels`)** | ✅ | ✅ | `SELLER` ingresa `arrivalPrice` y `salePrice` sugerido en **escritura ciega**: la respuesta HTTP al `SELLER` **omite** `arrivalPrice` y `profit`. |

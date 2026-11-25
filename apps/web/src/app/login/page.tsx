@@ -41,13 +41,26 @@ function LoginFormContent() {
   const rawRedirect = searchParams.get('redirect_to') || '/inventory';
   const safeRedirect = useMemo(() => {
     if (
-      rawRedirect.startsWith('/') &&
-      !rawRedirect.startsWith('//') &&
-      !rawRedirect.startsWith('/\\')
+      !rawRedirect.startsWith('/') ||
+      rawRedirect.startsWith('//') ||
+      rawRedirect.includes('\\') ||
+      /[\u0000-\u001f\u007f]/.test(rawRedirect)
     ) {
-      return rawRedirect;
+      return '/inventory';
     }
-    return '/inventory';
+    try {
+      const parsed = new URL(rawRedirect, 'https://localhost');
+      if (
+        parsed.origin !== 'https://localhost' ||
+        !parsed.pathname.startsWith('/') ||
+        parsed.pathname.startsWith('//')
+      ) {
+        return '/inventory';
+      }
+      return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    } catch {
+      return '/inventory';
+    }
   }, [rawRedirect]);
 
   useEffect(() => {

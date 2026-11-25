@@ -19,8 +19,12 @@
 | `/login` | Público (redirige a `/inventory` si ya tiene sesión) | Inicio de sesión con email y contraseña. |
 | `/change-password` | Autenticado con `mustChangePassword = true` | Cambio obligatorio de contraseña inicial en primer ingreso o tras reset. |
 | `/inventory` | Autenticado (`ADMIN`, `SELLER`) | Catálogo maestro e inventario de joyas (Vista conmutable Cuadrícula ↔ Tabla, **sin tarjetas KPI**). |
-| `/staff` | Solo `ADMIN` | Gestión de usuarios del personal, roles y activación/desactivación inmediata. |
-| `/settings` | Solo `ADMIN` | Parámetros globales (`USD`, ganancia sugerida `$150`, umbral stock bajo) y catálogos de Categorías/Materiales. |
+| `/settings` | Solo `ADMIN` | **Hub de Configuración** en 3 bloques con accesos rápidos y conteos/estados vivos hacia Finanzas, Operación, Personal y Catálogos. |
+| `/settings/finance` | Solo `ADMIN` | Parámetros financieros: moneda (`USD`), símbolo, decimales visibles (`0`/`2`) y ganancia sugerida (`$150`). |
+| `/settings/operations` | Solo `ADMIN` | Parámetros operativos: nombre de tienda (`ALEX JOYERÍA`) y umbral global de stock bajo (`3`). |
+| `/settings/staff` | Solo `ADMIN` | Gestión de usuarios del personal, roles y activación/desactivación inmediata (la ruta heredada `/staff` redirige aquí; eliminada del sidebar principal). |
+| `/settings/categories` | Solo `ADMIN` | CRUD independiente del catálogo de Categorías de Joyas (`Anillos`, `Collares`, etc.). |
+| `/settings/materials` | Solo `ADMIN` | CRUD independiente del catálogo unificado de Materiales y Pureza (`Oro 18K`, `Plata 925`, etc.). |
 | `/profile` | Autenticado (`ADMIN`, `SELLER`) | Gestión de datos propios (nombre, teléfono, avatar opcional, contraseña; email inmutable). |
 
 ---
@@ -45,7 +49,8 @@
 
 ---
 
-## 3. Feature 2: Módulo de Personal (`/staff`, exclusivo `ADMIN`)
+## 3. Feature 2: Módulo de Personal (`/settings/staff`, exclusivo `ADMIN`)
+*(Nota de navegación: No aparece en el sidebar principal; se accede desde el Hub `/settings` o su barra contextual superior. La ruta heredada `/staff` redirige automáticamente a `/settings/staff`, y el Hub permite apertura directa del alta vía `?action=create`).*
 
 ### 3.1. Listado y Filtros
 * Tabla/lista responsive con búsqueda por nombre o email y filtro por estado (`Todos`, `Activos`, `Inactivos`) y rol (`ADMIN`, `SELLER`).
@@ -69,17 +74,28 @@
 
 ---
 
-## 4. Feature 3: Configuraciones y Catálogos (`/settings`, exclusivo `ADMIN`)
+## 4. Feature 3: Centro de Configuración, Parámetros y Catálogos (`/settings/*`, exclusivo `ADMIN`)
 
-### 4.1. Configuración General de la Tienda (`store_settings`)
-* **Nombre de tienda:** `ALEX JOYERÍA`.
-* **Moneda de operación:** Configurable (por defecto `USD`, símbolo `$`).
-* **Decimales mostrados en UI:** `0` por defecto (ej. `$1,250`), manteniendo almacenamiento interno `NUMERIC(12,2)`.
-* **Ganancia sugerida por defecto:** `150` (`150.00` en DB). Usada para pre-calcular el precio de venta sugerido al registrar nuevas joyas.
-* **Umbral global de stock bajo:** `3` unidades por defecto.
+### 4.0. Arquitectura de Navegación Hub & Sub-rutas (Optimización de Clicks)
+* **Hub `/settings`:** Organizado en 3 bloques escaneables con estado vivo y accesos directos (incluyendo acciones `+ Nuevo usuario`, `+ Nueva categoría`, `+ Nuevo material` vía `?action=create`):
+  1. **Operación y Finanzas:** Parámetros Financieros (`/settings/finance`) y Parámetros Operativos (`/settings/operations`).
+  2. **Equipo y Accesos:** Gestión de Personal (`/settings/staff`).
+  3. **Catálogos de Joyería:** Categorías de Joyas (`/settings/categories`) y Materiales y Pureza (`/settings/materials`).
+* **Sub-navegación persistente en 1 click:** Todas las sub-páginas `/settings/*` comparten una barra contextual superior (`Panel`, `Financiero`, `Operativo`, `Personal`, `Categorías`, `Materiales`) para saltar entre módulos sin regresar al Hub.
 
-### 4.2. Catálogos Normalizados (`Categorías` y `Materiales`)
-* CRUD limpio con nombre único (case-insensitive) y switch de activación/desactivación (`is_active`).
+### 4.1. Parámetros Financieros (`/settings/finance`) y Operativos (`/settings/operations`) sobre `store_settings`
+* Guardado independiente y seguro por bloque mediante actualización parcial (`PATCH /api/v1/settings`) para no sobrescribir cambios concurrentes del otro bloque.
+* **Parámetros Financieros (`/settings/finance`):**
+  * **Moneda de operación:** Configurable (por defecto `USD`, símbolo `$`).
+  * **Decimales mostrados en UI:** `0` por defecto (ej. `$1,250`), manteniendo almacenamiento interno `NUMERIC(12,2)`.
+  * **Ganancia sugerida por defecto:** `150` (`150.00` en DB). Usada para pre-calcular el precio de venta sugerido al registrar nuevas joyas.
+* **Parámetros Operativos (`/settings/operations`):**
+  * **Nombre de tienda:** `ALEX JOYERÍA` (base única `"Casa Matriz"`).
+  * **Umbral global de stock bajo:** `3` unidades por defecto.
+
+### 4.2. Catálogos Normalizados Independientes (`/settings/categories` y `/settings/materials`)
+* Cada catálogo cuenta con su propia sub-ruta y CRUD aislado (con buscador/filtro por estado, creación directa `?action=create`, renombrado inline y switch de activación/desactivación `is_active` con nombre único case-insensitive).
+* Materiales y Pureza permanecen unificados bajo el catálogo `/catalog-config/materials` sin dividir tabla en DB.
 * Categorías seed iniciales: `Anillos`, `Collares`, `Pulseras`, `Aretes`, `Dijes`, `Cadenas`, `Relojes`, `Set / Conjuntos`.
 * Materiales seed iniciales: `Oro 18K`, `Oro 24K`, `Oro Blanco 18K`, `Oro Rosa 18K`, `Plata 925`, `Platino`, `Acero Quirúrgico`.
 

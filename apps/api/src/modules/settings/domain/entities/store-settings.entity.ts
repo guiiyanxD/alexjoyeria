@@ -1,4 +1,4 @@
-import {
+import type {
   OperationalSettingsDto,
   StoreSettingsDto,
 } from '@alex-joyeria/shared-schemas';
@@ -16,6 +16,10 @@ export interface StoreSettingsProps {
 
 export class StoreSettingsEntity {
   constructor(private readonly props: StoreSettingsProps) {}
+
+  get id(): string {
+    return this.props.id;
+  }
 
   toDto(): StoreSettingsDto {
     return {
