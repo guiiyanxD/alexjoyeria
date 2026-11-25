@@ -40,6 +40,24 @@ export function formatSignedProfit(
   )}`;
 }
 
+export const ALLOWED_IMAGE_MIME = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+] as const;
+
+export const MAX_IMAGE_FILE_BYTES = 5 * 1024 * 1024;
+
+export function validateUploadImageFile(file: File): string | null {
+  if (!(ALLOWED_IMAGE_MIME as readonly string[]).includes(file.type)) {
+    return 'Formato no válido. Usa una imagen JPG, PNG o WebP.';
+  }
+  if (file.size > MAX_IMAGE_FILE_BYTES) {
+    return 'La fotografía supera el límite de 5 MB.';
+  }
+  return null;
+}
+
 export function getMediaUrl(relativePath: string | null | undefined): string | null {
   if (!relativePath) {
     return null;

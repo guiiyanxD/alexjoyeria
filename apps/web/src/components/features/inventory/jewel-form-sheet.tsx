@@ -29,9 +29,11 @@ import { Select } from '@/components/ui/select';
 import { Sheet } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
 import { apiRequest, ApiClientError } from '@/lib/api-client';
-import { getMediaUrl, isAdminJewel } from '@/lib/utils';
-
-const ALLOWED_IMAGE_MIME = ['image/jpeg', 'image/png', 'image/webp'];
+import {
+  getMediaUrl,
+  isAdminJewel,
+  validateUploadImageFile,
+} from '@/lib/utils';
 
 interface JewelFormSheetProps {
   open: boolean;
@@ -200,13 +202,9 @@ export function JewelFormSheet({
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (!ALLOWED_IMAGE_MIME.includes(file.type)) {
-      setErrorMsg('Formato no válido. Usa una imagen JPG, PNG o WebP.');
-      event.target.value = '';
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorMsg('La fotografía supera el límite de 5 MB');
+    const validationError = validateUploadImageFile(file);
+    if (validationError) {
+      setErrorMsg(validationError);
       event.target.value = '';
       return;
     }

@@ -1,7 +1,6 @@
 'use client';
 
-import { loginSchema } from '@alex-joyeria/shared-schemas';
-import { Eye, EyeOff, Moon, Sun } from 'lucide-react';
+import { loginSchema, type AuthUserDto } from '@alex-joyeria/shared-schemas';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import {
@@ -16,20 +15,20 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PasswordField } from '@/components/ui/password-field';
+import { ThemeToggleButton } from '@/components/ui/theme-toggle';
 import { apiRequest, ApiClientError } from '@/lib/api-client';
 import { useAuth } from '@/lib/auth-context';
-import type { AuthUserDto } from '@alex-joyeria/shared-schemas';
 
 function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { setSessionUser, refreshOperationalSettings } = useAuth();
-  const { resolvedTheme, setTheme } = useTheme();
+  const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{
     email?: string;
@@ -140,21 +139,9 @@ function LoginFormContent() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-background px-4 pt-20 pb-10 sm:py-10">
       <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
-        <Button
-          type="button"
-          variant="secondary"
-          size="icon"
-          onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-          aria-label="Cambiar tema claro u oscuro"
-        >
-          {mounted && resolvedTheme === 'dark' ? (
-            <Sun className="h-4 w-4 text-brand-gold" />
-          ) : (
-            <Moon className="h-4 w-4 text-primary" />
-          )}
-        </Button>
+        <ThemeToggleButton />
       </div>
 
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-elevated sm:p-8">
@@ -182,8 +169,8 @@ function LoginFormContent() {
 
         {checkingRefresh ? (
           <div className="space-y-4 py-4" aria-busy="true">
-            <div className="h-10 w-full animate-pulse rounded-lg bg-surface-subtle" />
-            <div className="h-10 w-full animate-pulse rounded-lg bg-surface-subtle" />
+            <div className="h-11 md:h-10 w-full animate-pulse rounded-lg bg-surface-subtle" />
+            <div className="h-11 md:h-10 w-full animate-pulse rounded-lg bg-surface-subtle" />
             <div className="h-11 w-full animate-pulse rounded-lg bg-surface-subtle" />
           </div>
         ) : (
@@ -198,44 +185,46 @@ function LoginFormContent() {
                 autoComplete="email"
                 placeholder="nombre@alexjoyeria.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) {
+                    setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                  }
+                }}
                 aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={
+                  fieldErrors.email ? 'login-email-error' : undefined
+                }
               />
               {fieldErrors.email ? (
-                <p className="text-xs text-destructive">{fieldErrors.email}</p>
+                <p id="login-email-error" className="text-xs text-destructive">
+                  {fieldErrors.email}
+                </p>
               ) : null}
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="login-password">Contraseña</Label>
-              <div className="relative">
-                <Input
-                  id="login-password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  aria-invalid={Boolean(fieldErrors.password)}
-                  className="pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={
-                    showPassword ? 'Ocultar contraseña' : 'Ver contraseña'
+              <PasswordField
+                id="login-password"
+                autoComplete="current-password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) {
+                    setFieldErrors((prev) => ({ ...prev, password: undefined }));
                   }
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
+                }}
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={
+                  fieldErrors.password ? 'login-password-error' : undefined
+                }
+              />
               {fieldErrors.password ? (
-                <p className="text-xs text-destructive">{fieldErrors.password}</p>
+                <p id="login-password-error" className="text-xs text-destructive">
+                  {fieldErrors.password}
+                </p>
               ) : null}
             </div>
 
@@ -258,7 +247,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="flex min-h-screen items-center justify-center bg-background px-4 pt-20 pb-10 sm:py-10">
           <div className="h-64 w-full max-w-md animate-pulse rounded-2xl bg-surface-subtle" />
         </div>
       }

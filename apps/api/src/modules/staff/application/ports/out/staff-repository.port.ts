@@ -12,8 +12,8 @@ export interface CreateStaffRecordInput {
 
 export interface UpdateOwnProfileRecordInput {
   userId: string;
-  fullName: string;
-  phone: string | null;
+  fullName?: string;
+  phone?: string | null;
   newPasswordHash?: string;
 }
 

@@ -71,7 +71,7 @@ export class UpdateOwnProfileUseCase extends UpdateOwnProfileUseCasePort {
     const updated = await this.staffRepo.updateOwnProfile({
       userId,
       fullName: input.fullName,
-      phone: input.phone ?? null,
+      phone: input.phone,
       newPasswordHash,
     });
 
