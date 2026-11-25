@@ -45,20 +45,27 @@ export class DomainExceptionFilter implements ExceptionFilter {
             ? (rawResponse as { message: string }).message
             : exception.message;
 
+      const resolvedMessage =
+        status === HttpStatus.PAYLOAD_TOO_LARGE
+          ? 'La imagen supera el tamaño máximo permitido'
+          : message;
+
       const code =
         status === HttpStatus.TOO_MANY_REQUESTS
           ? 'RATE_LIMIT_EXCEEDED'
-          : status === HttpStatus.FORBIDDEN
-            ? 'FORBIDDEN'
-            : status === HttpStatus.UNAUTHORIZED
-              ? 'UNAUTHORIZED'
-              : 'HTTP_ERROR';
+          : status === HttpStatus.PAYLOAD_TOO_LARGE
+            ? 'PAYLOAD_TOO_LARGE'
+            : status === HttpStatus.FORBIDDEN
+              ? 'FORBIDDEN'
+              : status === HttpStatus.UNAUTHORIZED
+                ? 'UNAUTHORIZED'
+                : 'HTTP_ERROR';
 
       const body: ApiErrorResponse = {
         success: false,
         error: {
           code,
-          message,
+          message: resolvedMessage,
         },
         timestamp: new Date().toISOString(),
       };

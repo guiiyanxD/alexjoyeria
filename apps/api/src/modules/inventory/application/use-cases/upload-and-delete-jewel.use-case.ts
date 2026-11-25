@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { JewelDto, UserRole } from '@alex-joyeria/shared-schemas';
+import {
+  JewelDto,
+  MAX_JEWEL_IMAGE_BYTES,
+  UserRole,
+} from '@alex-joyeria/shared-schemas';
 import { BranchContextPort } from '../../../../common/application/ports/branch-context.port';
 import { MediaStoragePort } from '../../../../common/application/ports/media-storage.port';
 import { NotFoundDomainException } from '../../../../common/domain/domain.exception';
@@ -43,6 +47,7 @@ export class UploadJewelImageUseCase extends UploadJewelImageUseCasePort {
       buffer: fileBuffer,
       folder: 'jewels',
       maxDimension: 1200,
+      maxSizeBytes: MAX_JEWEL_IMAGE_BYTES,
     });
 
     const updated = await this.inventoryRepo.updateImagePath(

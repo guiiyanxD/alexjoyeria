@@ -1,3 +1,4 @@
+import { MAX_JEWEL_IMAGE_BYTES } from '@alex-joyeria/shared-schemas';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
@@ -6,6 +7,8 @@ import sharp from 'sharp';
 import request from 'supertest';
 import { AppModule } from '../../../app.module';
 import { MediaStoragePort } from '../../../common/application/ports/media-storage.port';
+import { PasswordHasherPort } from '../../../common/application/ports/password-hasher.port';
+import { generateUuidV7 } from '../../../common/domain/uuid';
 import { DomainExceptionFilter } from '../../../common/infrastructure/http/domain-exception.filter';
 import { ResponseInterceptor } from '../../../common/infrastructure/http/response.interceptor';
 import { DrizzleService } from '../../../infrastructure/database/drizzle.service';
@@ -22,6 +25,8 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
   let app: INestApplication;
   let drizzle: DrizzleService;
   let mediaStorage: MediaStoragePort;
+  const testAdminEmail = `admin.inv.e2e.${Date.now()}@alexjoyeria.com`;
+  const testAdminPassword = 'E2eInvAdminPass1';
   const testSellerEmail = `seller.inv.e2e.${Date.now()}@alexjoyeria.com`;
   const createdJewelIds: string[] = [];
   let createdJewelId: string | null = null;
@@ -42,6 +47,19 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
 
     drizzle = app.get(DrizzleService);
     mediaStorage = app.get(MediaStoragePort);
+
+    const hasher = app.get(PasswordHasherPort);
+    const adminHash = await hasher.hash(testAdminPassword);
+    await drizzle.db.insert(users).values({
+      id: generateUuidV7(),
+      email: testAdminEmail,
+      passwordHash: adminHash,
+      fullName: 'Admin Inventario E2E',
+      role: 'ADMIN',
+      isActive: true,
+      mustChangePassword: false,
+      tokenVersion: 1,
+    });
 
     const [snapshot] = await drizzle.db.select().from(storeSettings).limit(1);
     initialSettingsSnapshot = snapshot ?? null;
@@ -81,7 +99,9 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
         }
         await drizzle.db
           .delete(users)
-          .where(sql`LOWER(${users.email}) = ${testSellerEmail}`);
+          .where(
+            sql`LOWER(${users.email}) IN (${testAdminEmail}, ${testSellerEmail})`,
+          );
       }
     }
     if (app) {
@@ -96,8 +116,8 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
     await adminAgent
       .post('/api/v1/auth/login')
       .send({
-        email: process.env.ADMIN_EMAIL ?? 'admin@alexjoyeria.com',
-        password: process.env.ADMIN_INITIAL_PASSWORD ?? 'AdminJoyeria2026!',
+        email: testAdminEmail,
+        password: testAdminPassword,
       })
       .expect(200);
 
@@ -137,10 +157,14 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
     const opSettings = await sellerAgent
       .get('/api/v1/settings/operational')
       .expect(200);
-    expect(opSettings.body.data.defaultProfitAmount).toBe(150);
+    expect(opSettings.body.data.defaultProfitAmount).toBe(
+      Number(initialSettingsSnapshot?.defaultProfitAmount),
+    );
 
     const adminSettings = await adminAgent.get('/api/v1/settings').expect(200);
-    expect(adminSettings.body.data.currencyCode).toBe('USD');
+    expect(adminSettings.body.data.currencyCode).toBe(
+      initialSettingsSnapshot?.currencyCode,
+    );
 
     await adminAgent.patch('/api/v1/settings').send({}).expect(400);
     await adminAgent
@@ -173,16 +197,16 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
     expect(opsPatchRes.body.data.lowStockThreshold).toBe(4);
     expect(opsPatchRes.body.data.defaultProfitAmount).toBe(175);
 
-    // Restore original settings for subsequent jewel tests ($150 profit, 0 dec, threshold 3)
+    // Set deterministic threshold for subsequent jewel stockStatus E2E assertions (restored in afterAll)
     await adminAgent
       .patch('/api/v1/settings')
       .send({
         storeName: adminSettings.body.data.storeName,
         currencyCode: adminSettings.body.data.currencyCode,
         currencySymbol: adminSettings.body.data.currencySymbol,
-        displayDecimals: adminSettings.body.data.displayDecimals,
-        defaultProfitAmount: adminSettings.body.data.defaultProfitAmount,
-        lowStockThreshold: adminSettings.body.data.lowStockThreshold,
+        displayDecimals: 0,
+        defaultProfitAmount: 150,
+        lowStockThreshold: 3,
       })
       .expect(200);
 
@@ -295,7 +319,16 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
       .send({ salePrice: 999 })
       .expect(403);
 
-    // 7. Seller updates descriptive field & uploads PNG photo -> converted to WebP
+    // 7. Seller rejects > 15 MB jewel photo with Spanish 413, then uploads PNG photo -> converted to WebP
+    const oversizedPayloadRes = await sellerAgent
+      .post(`/api/v1/jewels/${createdJewelId}/image`)
+      .attach('file', Buffer.alloc(MAX_JEWEL_IMAGE_BYTES + 1, 0xff), 'huge.jpg')
+      .expect(413);
+    expect(oversizedPayloadRes.body.error.code).toBe('PAYLOAD_TOO_LARGE');
+    expect(oversizedPayloadRes.body.error.message).toBe(
+      'La imagen supera el tamaño máximo permitido',
+    );
+
     const pngBuffer = await sharp({
       create: {
         width: 80,

@@ -2,6 +2,7 @@ import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import {
   formatCurrencyDisplay,
+  MAX_AVATAR_IMAGE_BYTES,
   type JewelAdminDto,
   type JewelDto,
   type OperationalSettingsDto,
@@ -46,14 +47,16 @@ export const ALLOWED_IMAGE_MIME = [
   'image/webp',
 ] as const;
 
-export const MAX_IMAGE_FILE_BYTES = 5 * 1024 * 1024;
-
-export function validateUploadImageFile(file: File): string | null {
+export function validateUploadImageFile(
+  file: File,
+  maxSizeBytes = MAX_AVATAR_IMAGE_BYTES,
+): string | null {
   if (!(ALLOWED_IMAGE_MIME as readonly string[]).includes(file.type)) {
     return 'Formato no válido. Usa una imagen JPG, PNG o WebP.';
   }
-  if (file.size > MAX_IMAGE_FILE_BYTES) {
-    return 'La fotografía supera el límite de 5 MB.';
+  if (file.size > maxSizeBytes) {
+    const limitMb = Math.round((maxSizeBytes / (1024 * 1024)) * 10) / 10;
+    return `La fotografía supera el límite de ${limitMb} MB.`;
   }
   return null;
 }

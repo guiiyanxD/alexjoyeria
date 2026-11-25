@@ -116,7 +116,7 @@
 ### 5.2. Registro de Nueva Joya (`POST /api/v1/jewels`)
 * Disponible para `ADMIN` y `SELLER` (este último en **escritura ciega**).
 * **Atributos del formulario:**
-  1. **Fotografía principal** (opcional, 1 archivo JPG/PNG/WebP máx. 5 MB; placeholder refinado si se omite).
+  1. **Fotografía principal** (opcional, 1 archivo JPG/PNG/WebP máx. **15 MB** en inventario; el avatar en `/profile` conserva máx. 5 MB; placeholder refinado si se omite).
   2. **Código SKU** (autogenerado editable en formato `JOY-0001`, validado único).
   3. **Nombre de la joya** (obligatorio, ej. *Anillo Solitario Clásico*).
   4. **Categoría** (obligatorio, selector de catálogo activo).
@@ -124,7 +124,7 @@
   6. **Peso en gramos** (obligatorio `> 0`, ej. `4.5`, mostrado como `4.5 g`).
   7. **Descripción** (opcional, texto multilínea).
   8. **Precio de llegada / compra** (obligatorio `>= 0`).
-  9. **Precio de venta** (obligatorio `>= 0`): al escribir el precio de llegada, la UI sugiere automáticamente `arrival_price + default_profit_amount` (ej. `+ $150`) manteniendo el campo completamente editable antes de guardar.
+  9. **Precio de venta** (obligatorio `>= 0`): al escribir el precio de llegada en creación (o tras reactivar el vínculo automático), la UI calcula automáticamente `arrival_price + default_profit_amount` manteniendo el campo editable. Incluye un botón compacto con icono **`RefreshCw`** junto al input de **Precio de venta** (visible en creación para `ADMIN`/`SELLER` y en edición solo para `ADMIN`, deshabilitado si el precio de llegada está vacío o es `<= 0`) que recalcula `arrival_price + default_profit_amount` y reactiva la sincronización automática. El formulario **no muestra** vista previa ni texto de ganancia calculada; dicha ganancia se calcula en servidor y se muestra en Detalle/Lista solo para `ADMIN`.
   10. **Stock inicial** (obligatorio entero `>= 0`) y **Alerta mínima opcional** (si se deja vacía usa el umbral global).
 * **Cálculo en servidor:**
   * El backend calcula y persiste `profit = sale_price - arrival_price` (`NUMERIC(12,2)`).

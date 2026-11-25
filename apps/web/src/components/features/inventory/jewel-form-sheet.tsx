@@ -2,20 +2,20 @@
 
 import {
   adminUpdateJewelSchema,
-  calculateProfit,
   calculateSuggestedSalePrice,
   createJewelSchema,
   formatCurrencyDisplay,
+  MAX_JEWEL_IMAGE_BYTES,
+  MAX_JEWEL_IMAGE_MB,
   sellerUpdateJewelSchema,
   type CategoryDto,
   type JewelDto,
   type MaterialDto,
   type OperationalSettingsDto,
 } from '@alex-joyeria/shared-schemas';
-import { ImagePlus, Sparkles, X } from 'lucide-react';
+import { ImagePlus, RefreshCw, X } from 'lucide-react';
 import {
   useEffect,
-  useMemo,
   useRef,
   useState,
   type ChangeEvent,
@@ -145,13 +145,19 @@ export function JewelFormSheet({
     };
   }, [imagePreview]);
 
+  const parsedArrival = Number(arrivalPrice);
+  const canRecalculateSalePrice =
+    arrivalPrice.trim() !== '' &&
+    Number.isFinite(parsedArrival) &&
+    parsedArrival > 0;
+
   const handleArrivalPriceChange = (value: string) => {
     setArrivalPrice(value);
-    if (!isEditing && !saleEditedManually) {
-      const parsedArrival = Number(value);
-      if (value.trim() !== '' && Number.isFinite(parsedArrival) && parsedArrival >= 0) {
+    if (!saleEditedManually) {
+      const nextArrival = Number(value);
+      if (value.trim() !== '' && Number.isFinite(nextArrival) && nextArrival >= 0) {
         const suggested = calculateSuggestedSalePrice(
-          parsedArrival,
+          nextArrival,
           settings.defaultProfitAmount,
         );
         setSalePrice(String(suggested));
@@ -162,33 +168,19 @@ export function JewelFormSheet({
   };
 
   const applySuggestedPrice = () => {
-    const parsedArrival = Number(arrivalPrice);
-    if (Number.isFinite(parsedArrival) && parsedArrival >= 0) {
-      setSalePrice(
-        String(
-          calculateSuggestedSalePrice(
-            parsedArrival,
-            settings.defaultProfitAmount,
-          ),
+    if (!canRecalculateSalePrice) {
+      return;
+    }
+    setSalePrice(
+      String(
+        calculateSuggestedSalePrice(
+          parsedArrival,
+          settings.defaultProfitAmount,
         ),
-      );
-      setSaleEditedManually(false);
-    }
+      ),
+    );
+    setSaleEditedManually(false);
   };
-
-  const previewProfit = useMemo(() => {
-    const a = Number(arrivalPrice);
-    const s = Number(salePrice);
-    if (
-      arrivalPrice.trim() === '' ||
-      salePrice.trim() === '' ||
-      !Number.isFinite(a) ||
-      !Number.isFinite(s)
-    ) {
-      return null;
-    }
-    return calculateProfit(s, a);
-  }, [arrivalPrice, salePrice]);
 
   const clearSelectedImage = () => {
     setImageFile(null);
@@ -202,7 +194,7 @@ export function JewelFormSheet({
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    const validationError = validateUploadImageFile(file);
+    const validationError = validateUploadImageFile(file, MAX_JEWEL_IMAGE_BYTES);
     if (validationError) {
       setErrorMsg(validationError);
       event.target.value = '';
@@ -344,7 +336,9 @@ export function JewelFormSheet({
 
         {/* Fotografía */}
         <div className="space-y-2">
-          <Label>Fotografía principal (opcional · máx. 5 MB)</Label>
+          <Label>
+            Fotografía principal (opcional · máx. {MAX_JEWEL_IMAGE_MB} MB)
+          </Label>
           <div className="flex items-center gap-4">
             <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface-subtle">
               {imagePreview ? (
@@ -477,25 +471,9 @@ export function JewelFormSheet({
         {/* Sección Financiera (Creación o Admin en edición) */}
         {canEditFinancials ? (
           <div className="space-y-3 rounded-xl border border-brand-gold/35 bg-surface-subtle p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-foreground">
-                Precios ({settings.currencyCode})
-              </p>
-              <button
-                type="button"
-                onClick={applySuggestedPrice}
-                className="inline-flex min-h-[44px] md:min-h-[32px] items-center gap-1 rounded px-2.5 py-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
-              >
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Sugerir (+
-                {formatCurrencyDisplay(
-                  settings.defaultProfitAmount,
-                  settings.currencySymbol,
-                  settings.displayDecimals,
-                )}
-                )
-              </button>
-            </div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-foreground">
+              Precios ({settings.currencyCode})
+            </p>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
@@ -515,43 +493,44 @@ export function JewelFormSheet({
 
               <div className="space-y-1.5">
                 <Label htmlFor="jewel-sale">Precio de venta</Label>
-                <Input
-                  id="jewel-sale"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  required
-                  placeholder="450"
-                  value={salePrice}
-                  onChange={(e) => {
-                    setSalePrice(e.target.value);
-                    setSaleEditedManually(true);
-                  }}
-                  className="tabular-nums"
-                />
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="jewel-sale"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    required
+                    placeholder="450"
+                    value={salePrice}
+                    onChange={(e) => {
+                      setSalePrice(e.target.value);
+                      setSaleEditedManually(true);
+                    }}
+                    className="tabular-nums"
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="icon"
+                    onClick={applySuggestedPrice}
+                    disabled={!canRecalculateSalePrice}
+                    aria-label="Restablecer precio de venta sugerido"
+                    title={
+                      canRecalculateSalePrice
+                        ? `Calcular precio sugerido (+${formatCurrencyDisplay(
+                            settings.defaultProfitAmount,
+                            settings.currencySymbol,
+                            settings.displayDecimals,
+                          )})`
+                        : 'Ingresa un precio de llegada mayor a 0 para calcular el sugerido'
+                    }
+                    className="shrink-0"
+                  >
+                    <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </div>
               </div>
             </div>
-
-            {previewProfit !== null ? (
-              <div className="flex items-center justify-between rounded-lg bg-card px-3 py-2 text-xs border border-border">
-                <span className="text-muted-foreground">
-                  Ganancia calculada en servidor:
-                </span>
-                <span
-                  className={
-                    previewProfit >= 0
-                      ? 'font-semibold text-success tabular-nums'
-                      : 'font-semibold text-destructive tabular-nums'
-                  }
-                >
-                  {formatCurrencyDisplay(
-                    previewProfit,
-                    settings.currencySymbol,
-                    settings.displayDecimals,
-                  )}
-                </span>
-              </div>
-            ) : null}
           </div>
         ) : null}
 

@@ -21,6 +21,7 @@ import {
   JewelDto,
   JewelQueryInput,
   jewelQuerySchema,
+  MAX_JEWEL_IMAGE_BYTES,
   sellerUpdateJewelSchema,
   uuidSchema,
 } from '@alex-joyeria/shared-schemas';
@@ -129,7 +130,7 @@ export class InventoryController {
   @UseInterceptors(
     FileInterceptor('file', {
       storage: memoryStorage(),
-      limits: { fileSize: 5 * 1024 * 1024 },
+      limits: { fileSize: MAX_JEWEL_IMAGE_BYTES },
     }),
   )
   async uploadImage(

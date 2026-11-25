@@ -103,7 +103,7 @@ sequenceDiagram
 1. **Hashing de Contraseñas:** `@node-rs/argon2` (Argon2id con parámetros recomendados OWASP: `memoryCost: 19456`, `timeCost: 2`, `parallelism: 1`). Política mínima de contraseña: mínimo 8 caracteres, al menos 1 letra y 1 número.
 2. **Validación Estricta:** Todo cuerpo JSON, query param y parámetro de ruta pasa por `ZodValidationPipe` alimentado por `@alex-joyeria/shared-schemas` (`strip` / `strict` según corresponda).
 3. **Seguridad en Subida de Imágenes (Fotografía de Joyas y Avatares):**
-   * Tamaño máximo: **5 MB**.
+   * Tamaño máximo: **15 MB** para fotografías de joyas en inventario y **5 MB** para avatares de perfil.
    * Tipos permitidos: `image/jpeg`, `image/png`, `image/webp`.
    * Verificación real de cabecera binaria (*magic bytes*) antes de procesar.
    * Re-codificación obligatoria con **`sharp`** hacia WebP (máx. `1200x1200` para joyas, `400x400` para avatares) eliminando metadatos EXIF (GPS/dispositivo) y descartando cualquier payload embebido.
