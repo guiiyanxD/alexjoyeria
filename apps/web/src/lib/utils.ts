@@ -1,9 +1,43 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import type { StockHealthStatus } from '@alex-joyeria/shared-schemas';
+import {
+  formatCurrencyDisplay,
+  type JewelAdminDto,
+  type JewelDto,
+  type OperationalSettingsDto,
+  type StockHealthStatus,
+} from '@alex-joyeria/shared-schemas';
 
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
+}
+
+export function isAdminJewel(jewel: JewelDto): jewel is JewelAdminDto {
+  return (
+    'arrivalPrice' in jewel &&
+    'profit' in jewel &&
+    'marginPercent' in jewel
+  );
+}
+
+export function formatMarginPercent(marginPercent: number): string {
+  const formatted = new Intl.NumberFormat('es-ES', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+  }).format(marginPercent);
+  return `${formatted}%`;
+}
+
+export function formatSignedProfit(
+  profit: number,
+  settings: Pick<OperationalSettingsDto, 'currencySymbol' | 'displayDecimals'>,
+): string {
+  const prefix = profit < 0 ? '-' : '+';
+  return `${prefix}${formatCurrencyDisplay(
+    Math.abs(profit),
+    settings.currencySymbol,
+    settings.displayDecimals,
+  )}`;
 }
 
 export function getMediaUrl(relativePath: string | null | undefined): string | null {

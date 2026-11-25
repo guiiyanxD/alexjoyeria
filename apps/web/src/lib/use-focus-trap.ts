@@ -9,6 +9,8 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(', ');
 
+const activeTrapStack: symbol[] = [];
+
 export function useFocusTrap(
   open: boolean,
   containerRef: RefObject<HTMLElement | null>,
@@ -21,6 +23,9 @@ export function useFocusTrap(
     if (!open) {
       return;
     }
+
+    const trapId = Symbol('focus-trap');
+    activeTrapStack.push(trapId);
 
     const previousFocus =
       document.activeElement instanceof HTMLElement
@@ -41,7 +46,12 @@ export function useFocusTrap(
     });
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (activeTrapStack[activeTrapStack.length - 1] !== trapId) {
+        return;
+      }
+
       if (event.key === 'Escape') {
+        event.stopPropagation();
         onCloseRef.current();
         return;
       }
@@ -78,6 +88,10 @@ export function useFocusTrap(
     return () => {
       window.cancelAnimationFrame(focusTimer);
       window.removeEventListener('keydown', handleKeyDown);
+      const idx = activeTrapStack.lastIndexOf(trapId);
+      if (idx !== -1) {
+        activeTrapStack.splice(idx, 1);
+      }
       previousFocus?.focus();
     };
   }, [open, containerRef]);

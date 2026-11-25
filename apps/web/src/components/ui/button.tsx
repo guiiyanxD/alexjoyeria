@@ -20,10 +20,10 @@ export const buttonVariants = cva(
           'border border-brand-gold bg-accent-surface text-accent-foreground hover:bg-surface-subtle',
       },
       size: {
-        sm: 'h-9 px-3 text-xs',
-        md: 'h-10 px-4 py-2',
-        lg: 'h-11 px-5 text-sm',
-        icon: 'h-10 w-10 min-h-[40px] min-w-[40px]',
+        sm: 'min-h-[44px] md:min-h-[36px] md:h-9 px-3 text-xs',
+        md: 'min-h-[44px] md:min-h-[40px] md:h-10 px-4 py-2',
+        lg: 'min-h-[44px] h-11 px-5 text-sm',
+        icon: 'h-11 w-11 min-h-[44px] min-w-[44px] md:h-10 md:w-10 md:min-h-[40px] md:min-w-[40px]',
       },
     },
     defaultVariants: {

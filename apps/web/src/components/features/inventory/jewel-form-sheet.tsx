@@ -8,15 +8,15 @@ import {
   formatCurrencyDisplay,
   sellerUpdateJewelSchema,
   type CategoryDto,
-  type JewelAdminDto,
   type JewelDto,
   type MaterialDto,
   type OperationalSettingsDto,
 } from '@alex-joyeria/shared-schemas';
-import { ImagePlus, Sparkles } from 'lucide-react';
+import { ImagePlus, Sparkles, X } from 'lucide-react';
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ChangeEvent,
   type FormEvent,
@@ -29,7 +29,9 @@ import { Select } from '@/components/ui/select';
 import { Sheet } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
 import { apiRequest, ApiClientError } from '@/lib/api-client';
-import { getMediaUrl } from '@/lib/utils';
+import { getMediaUrl, isAdminJewel } from '@/lib/utils';
+
+const ALLOWED_IMAGE_MIME = ['image/jpeg', 'image/png', 'image/webp'];
 
 interface JewelFormSheetProps {
   open: boolean;
@@ -42,10 +44,6 @@ interface JewelFormSheetProps {
   onSaved: () => Promise<void>;
 }
 
-function isAdminJewel(jewel: JewelDto): jewel is JewelAdminDto {
-  return 'arrivalPrice' in jewel;
-}
-
 export function JewelFormSheet({
   open,
   onClose,
@@ -56,7 +54,10 @@ export function JewelFormSheet({
   settings,
   onSaved,
 }: JewelFormSheetProps) {
-  const isEditing = Boolean(editingJewel);
+  const [persistedCreatedJewel, setPersistedCreatedJewel] =
+    useState<JewelDto | null>(null);
+  const activeJewel = editingJewel ?? persistedCreatedJewel;
+  const isEditing = Boolean(activeJewel);
   const canEditFinancials = !isEditing || isAdmin;
 
   const [sku, setSku] = useState('');
@@ -76,10 +77,19 @@ export function JewelFormSheet({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setPersistedCreatedJewel(null);
+      return;
+    }
+    setPersistedCreatedJewel(null);
     setErrorMsg(null);
     setImageFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
 
     if (editingJewel) {
       setSku(editingJewel.sku);
@@ -105,8 +115,8 @@ export function JewelFormSheet({
       setSku('');
       setName('');
       setDescription('');
-      setCategoryId(categories[0]?.id ?? '');
-      setMaterialId(materials[0]?.id ?? '');
+      setCategoryId('');
+      setMaterialId('');
       setWeightGrams('');
       setArrivalPrice('');
       setSalePrice('');
@@ -115,7 +125,15 @@ export function JewelFormSheet({
       setMinStockAlert('');
       setImagePreview(null);
     }
-  }, [open, editingJewel, isAdmin, categories, materials]);
+  }, [open, editingJewel, isAdmin]);
+
+  useEffect(() => {
+    if (!open || editingJewel) {
+      return;
+    }
+    setCategoryId((prev) => prev || categories[0]?.id || '');
+    setMaterialId((prev) => prev || materials[0]?.id || '');
+  }, [open, editingJewel, categories, materials]);
 
   useEffect(() => {
     return () => {
@@ -170,11 +188,26 @@ export function JewelFormSheet({
     return calculateProfit(s, a);
   }, [arrivalPrice, salePrice]);
 
+  const clearSelectedImage = () => {
+    setImageFile(null);
+    setImagePreview(getMediaUrl(activeJewel?.imagePath) ?? null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+    setErrorMsg(null);
+  };
+
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    if (!ALLOWED_IMAGE_MIME.includes(file.type)) {
+      setErrorMsg('Formato no válido. Usa una imagen JPG, PNG o WebP.');
+      event.target.value = '';
+      return;
+    }
     if (file.size > 5 * 1024 * 1024) {
       setErrorMsg('La fotografía supera el límite de 5 MB');
+      event.target.value = '';
       return;
     }
     setErrorMsg(null);
@@ -188,9 +221,11 @@ export function JewelFormSheet({
     setSubmitting(true);
 
     try {
-      let jewelId = editingJewel?.id;
+      let jewelId = activeJewel?.id;
+      let resolvedSku = activeJewel?.sku ?? sku.trim();
+      let createdInThisSubmit = false;
 
-      if (!isEditing) {
+      if (!activeJewel) {
         const payload = createJewelSchema.parse({
           sku: sku.trim(),
           name,
@@ -210,7 +245,11 @@ export function JewelFormSheet({
           body: JSON.stringify(payload),
         });
         jewelId = created.data.id;
-      } else if (editingJewel && isAdmin) {
+        resolvedSku = created.data.sku;
+        createdInThisSubmit = true;
+        setPersistedCreatedJewel(created.data);
+        setSku(created.data.sku);
+      } else if (isAdmin) {
         const payload = adminUpdateJewelSchema.parse({
           sku: sku.trim(),
           name,
@@ -224,11 +263,11 @@ export function JewelFormSheet({
             minStockAlert.trim() !== '' ? Number(minStockAlert) : null,
         });
 
-        await apiRequest<JewelDto>(`/jewels/${editingJewel.id}`, {
+        await apiRequest<JewelDto>(`/jewels/${activeJewel.id}`, {
           method: 'PATCH',
           body: JSON.stringify(payload),
         });
-      } else if (editingJewel) {
+      } else {
         const payload = sellerUpdateJewelSchema.parse({
           name,
           description: description.trim() ? description.trim() : null,
@@ -237,19 +276,33 @@ export function JewelFormSheet({
           weightGrams: Number(weightGrams),
         });
 
-        await apiRequest<JewelDto>(`/jewels/${editingJewel.id}`, {
+        await apiRequest<JewelDto>(`/jewels/${activeJewel.id}`, {
           method: 'PATCH',
           body: JSON.stringify(payload),
         });
       }
 
       if (jewelId && imageFile) {
-        const formData = new FormData();
-        formData.append('file', imageFile);
-        await apiRequest<JewelDto>(`/jewels/${jewelId}/image`, {
-          method: 'POST',
-          body: formData,
-        });
+        try {
+          const formData = new FormData();
+          formData.append('file', imageFile);
+          await apiRequest<JewelDto>(`/jewels/${jewelId}/image`, {
+            method: 'POST',
+            body: formData,
+          });
+        } catch (uploadError) {
+          if (createdInThisSubmit) {
+            await onSaved();
+          }
+          const reason =
+            uploadError instanceof ApiClientError
+              ? uploadError.message
+              : 'No fue posible subir la fotografía';
+          setErrorMsg(
+            `La joya ${resolvedSku} ya quedó guardada, pero falló la carga de imagen (${reason}). Puedes cambiar o quitar la foto e intentar de nuevo sin duplicar el registro.`,
+          );
+          return;
+        }
       }
 
       await onSaved();
@@ -277,7 +330,7 @@ export function JewelFormSheet({
       title={isEditing ? 'Editar Joya' : 'Registrar Nueva Joya'}
       subtitle={
         isEditing
-          ? `Código ${editingJewel?.sku}`
+          ? `Código ${activeJewel?.sku}`
           : 'Completa los atributos técnicos y financieros de la pieza'
       }
     >
@@ -303,20 +356,34 @@ export function JewelFormSheet({
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <ImagePlus className="h-6 w-6 text-muted-foreground" />
+                <ImagePlus className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
               )}
             </div>
-            <div className="flex-1 space-y-1.5">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-medium text-foreground shadow-subtle hover:bg-surface-subtle focus-within:outline-none focus-within:ring-2 focus-within:ring-brand-gold focus-within:ring-offset-2 focus-within:ring-offset-background">
-                <ImagePlus className="h-4 w-4 text-primary" />
-                <span>{imagePreview ? 'Cambiar foto' : 'Subir fotografía'}</span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={handleFileChange}
-                  className="sr-only"
-                />
-              </label>
+            <div className="flex-1 space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex min-h-[44px] md:min-h-[36px] cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-medium text-foreground shadow-subtle hover:bg-surface-subtle focus-within:outline-none focus-within:ring-2 focus-within:ring-brand-gold focus-within:ring-offset-2 focus-within:ring-offset-background">
+                  <ImagePlus className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <span>{imagePreview ? 'Cambiar foto' : 'Subir fotografía'}</span>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleFileChange}
+                    className="sr-only"
+                  />
+                </label>
+                {imageFile ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={clearSelectedImage}
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    Quitar foto
+                  </Button>
+                ) : null}
+              </div>
               <p className="text-xs text-muted-foreground">
                 JPG, PNG o WebP. Se optimiza automáticamente al guardar.
               </p>
@@ -412,16 +479,16 @@ export function JewelFormSheet({
         {/* Sección Financiera (Creación o Admin en edición) */}
         {canEditFinancials ? (
           <div className="space-y-3 rounded-xl border border-brand-gold/35 bg-surface-subtle p-4">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold uppercase tracking-wide text-foreground">
                 Precios ({settings.currencyCode})
               </p>
               <button
                 type="button"
                 onClick={applySuggestedPrice}
-                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                className="inline-flex min-h-[44px] md:min-h-[32px] items-center gap-1 rounded px-2.5 py-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 Sugerir (+
                 {formatCurrencyDisplay(
                   settings.defaultProfitAmount,
