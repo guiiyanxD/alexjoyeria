@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
-import { eq, sql } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import request from 'supertest';
 import { AppModule } from '../../../app.module';
@@ -23,6 +23,7 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
   let drizzle: DrizzleService;
   let mediaStorage: MediaStoragePort;
   const testSellerEmail = `seller.inv.e2e.${Date.now()}@alexjoyeria.com`;
+  const createdJewelIds: string[] = [];
   let createdJewelId: string | null = null;
   let uploadedImagePath: string | null = null;
   let initialSettingsSnapshot: StoreSettingsRow | null = null;
@@ -67,16 +68,16 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
             .where(eq(storeSettings.id, initialSettingsSnapshot.id));
         }
       } finally {
-        if (createdJewelId) {
+        if (createdJewelIds.length > 0) {
           await drizzle.db
             .delete(inventoryMovements)
-            .where(eq(inventoryMovements.jewelId, createdJewelId));
+            .where(inArray(inventoryMovements.jewelId, createdJewelIds));
           await drizzle.db
             .delete(branchInventory)
-            .where(eq(branchInventory.jewelId, createdJewelId));
+            .where(inArray(branchInventory.jewelId, createdJewelIds));
           await drizzle.db
             .delete(jewels)
-            .where(eq(jewels.id, createdJewelId));
+            .where(inArray(jewels.id, createdJewelIds));
         }
         await drizzle.db
           .delete(users)
@@ -201,10 +202,11 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
       .expect(403);
 
     // 4. Seller creates jewel (blind-cost write: response hides arrivalPrice & profit)
+    const sortTag = `SortE2E-${Date.now()}`;
     const createJewelRes = await sellerAgent
       .post('/api/v1/jewels')
       .send({
-        name: 'Anillo Compromiso E2E',
+        name: `Anillo Zirconia ${sortTag}`,
         description: 'Acabado espejo',
         categoryId,
         materialId,
@@ -216,16 +218,76 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
       .expect(201);
 
     createdJewelId = createJewelRes.body.data.id as string;
+    createdJewelIds.push(createdJewelId);
     expect(createJewelRes.body.data.arrivalPrice).toBeUndefined();
     expect(createJewelRes.body.data.profit).toBeUndefined();
+    expect(createJewelRes.body.data.marginPercent).toBeUndefined();
     expect(createJewelRes.body.data.salePrice).toBe(400);
 
-    // 5. Admin inspects same jewel -> sees arrivalPrice=250 & profit=150
+    // Second jewel for real PostgreSQL sortBy ordering verification
+    const secondJewelRes = await adminAgent
+      .post('/api/v1/jewels')
+      .send({
+        name: `Anillo Amatista ${sortTag}`,
+        description: 'Edición especial',
+        categoryId,
+        materialId,
+        weightGrams: 6.2,
+        arrivalPrice: 500,
+        salePrice: 900,
+        initialStock: 1,
+      })
+      .expect(201);
+    const secondJewelId = secondJewelRes.body.data.id as string;
+    createdJewelIds.push(secondJewelId);
+
+    // 5. Admin inspects same jewel -> sees arrivalPrice=250, profit=150 & marginPercent=37.5; server sortBy orders accurately
     const adminDetail = await adminAgent
       .get(`/api/v1/jewels/${createdJewelId}`)
       .expect(200);
     expect(adminDetail.body.data.arrivalPrice).toBe(250);
     expect(adminDetail.body.data.profit).toBe(150);
+    expect(adminDetail.body.data.marginPercent).toBe(37.5);
+
+    const searchQuery = encodeURIComponent(sortTag);
+    const byNewest = await adminAgent
+      .get(`/api/v1/jewels?search=${searchQuery}&sortBy=newest`)
+      .expect(200);
+    expect(byNewest.body.data).toHaveLength(2);
+
+    const byStockAsc = await adminAgent
+      .get(`/api/v1/jewels?search=${searchQuery}&sortBy=stock_asc`)
+      .expect(200);
+    expect(byStockAsc.body.data.map((j: { id: string }) => j.id)).toEqual([
+      secondJewelId,
+      createdJewelId,
+    ]);
+
+    const byNameAsc = await adminAgent
+      .get(`/api/v1/jewels?search=${searchQuery}&sortBy=name_asc`)
+      .expect(200);
+    expect(byNameAsc.body.data.map((j: { id: string }) => j.id)).toEqual([
+      secondJewelId,
+      createdJewelId,
+    ]);
+
+    const byPriceDesc = await adminAgent
+      .get(`/api/v1/jewels?search=${searchQuery}&sortBy=sale_price_desc`)
+      .expect(200);
+    expect(byPriceDesc.body.data.map((j: { id: string }) => j.id)).toEqual([
+      secondJewelId,
+      createdJewelId,
+    ]);
+
+    const byPriceAsc = await adminAgent
+      .get(`/api/v1/jewels?search=${searchQuery}&sortBy=sale_price_asc`)
+      .expect(200);
+    expect(byPriceAsc.body.data.map((j: { id: string }) => j.id)).toEqual([
+      createdJewelId,
+      secondJewelId,
+    ]);
+
+    await adminAgent.get('/api/v1/jewels?sortBy=invalid_sort').expect(400);
 
     // 6. Seller tries updating salePrice -> 403 Forbidden
     await sellerAgent

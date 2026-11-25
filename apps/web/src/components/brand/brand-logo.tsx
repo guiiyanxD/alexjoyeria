@@ -11,11 +11,12 @@ export function BrandLogo({ compact = false, className }: BrandLogoProps) {
   if (compact) {
     return (
       <div
+        role="img"
+        aria-label="ALEX JOYERÍA"
         className={cn(
           'flex h-10 w-10 items-center justify-center rounded-xl border border-brand-gold/40 bg-accent-surface text-brand-gold',
           className,
         )}
-        aria-label="ALEX JOYERÍA"
       >
         <svg
           viewBox="0 0 40 40"
@@ -51,7 +52,7 @@ export function BrandLogo({ compact = false, className }: BrandLogoProps) {
         <p className="text-base font-bold tracking-[0.14em] text-primary">
           ALEX
         </p>
-        <p className="mt-0.5 text-[10px] font-semibold tracking-[0.28em] text-muted-foreground">
+        <p className="mt-0.5 text-xs font-semibold tracking-[0.2em] text-muted-foreground">
           JOYERÍA
         </p>
       </div>

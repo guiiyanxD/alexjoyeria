@@ -103,12 +103,14 @@
 
 ## 5. Feature 4: Inventario de Joyas (`/inventory`)
 
-### 5.1. Reglas de Visualización (Sin Tarjetas KPI)
+### 5.1. Alcance Operativo Interno y Reglas de Visualización (Sin Tarjetas KPI)
+* **Uso interno exclusivo (`ADMIN`, `SELLER`):** `/inventory` está diseñado para productividad del equipo de tienda (la vista de exhibición para atención al cliente en mostrador tendrá su propia ruta dedicada a futuro).
 * **Prohibido incluir tarjetas KPI o bloques de métricas resumen** en la cabecera del módulo de inventario (requisito explícito de negocio).
-* **Cabecera operativa limpia:** Título del módulo, barra de búsqueda (por nombre o SKU), filtros por **Categoría**, **Material** y **Estado de Stock** (`Todos`, `En Stock`, `Stock Bajo`, `Agotado`), selector conmutable **Cuadrícula ↔ Tabla** (persistente en preferencia de usuario) y botón primario **`+ Nueva Joya`**.
-* **Proyección de columnas según rol:**
-  * **`ADMIN`:** Ve foto, SKU, nombre, categoría, material, peso (`4.5 g`), **precio de llegada**, **precio de venta**, **ganancia** (`$150`, más badge opcional de % margen) y **stock**.
-  * **`SELLER` (Vendedor):** Ve foto, SKU, nombre, categoría, material, peso (`4.5 g`), **precio de venta** y **stock**. Nunca recibe ni visualiza `precio de llegada` ni `ganancia`.
+* **Cabecera operativa limpia:** Título del módulo, barra de búsqueda (por nombre o SKU), filtros por **Categoría**, **Material** y **Estado de Stock** (`Todos`, `En Stock`, `Stock Bajo`, `Agotado`), selector de **Ordenamiento** (`Más recientes`, `Menor stock`, `Nombre A–Z`, `Mayor precio`, `Menor precio`), selector conmutable **Cuadrícula ↔ Tabla** (persistente en preferencia de usuario) y botón primario **`+ Nueva Joya`**.
+* **Proyección de columnas según rol y apertura rápida:**
+  * Hacer click sobre la tarjeta (Cuadrícula) o fila (Tabla) abre directamente el panel de **Detalle / Stock** sin requerir apuntar al botón secundario.
+  * **`ADMIN`:** Ve foto, SKU, nombre, categoría, material, peso (`4.5 g`), **precio de llegada**, **precio de venta**, **ganancia** (`$150`, junto al badge de **% margen** `marginPercent`) y **stock**.
+  * **`SELLER` (Vendedor):** Ve foto, SKU, nombre, categoría, material, peso (`4.5 g`), **precio de venta** y **stock**. Nunca recibe ni visualiza `precio de llegada`, `ganancia` ni `% margen`.
 
 ### 5.2. Registro de Nueva Joya (`POST /api/v1/jewels`)
 * Disponible para `ADMIN` y `SELLER` (este último en **escritura ciega**).
@@ -129,11 +131,13 @@
   * Si el creador es `SELLER`, la respuesta omite `arrivalPrice` y `profit`, y la UI vuelve al listado sin volver a exponer el costo guardado.
 
 ### 5.3. Detalle, Edición y Ajuste de Stock
-* **Vista de detalle (Panel lateral / Drawer o ruta dedicada):**
-  * Muestra fotografía ampliada, SKU, atributos completos, stock actual, botones rápidos de **Ajustar Stock** y pestaña/sección de **Historial de Movimientos**.
-* **Edición diferenciada por rol:**
-  * `ADMIN` puede editar todos los campos (precios recalculan `profit` en servidor) y ejecutar **Eliminar (Soft Delete)**.
+* **Vista de detalle (Panel lateral / Drawer `JewelDetailSheet`):**
+  * Muestra fotografía ampliada en proporción `4:3`, SKU, atributos completos, stock actual, formulario rápido de **Ajustar Stock** e **Historial de Movimientos** (con reintento en caso de error).
+  * **Ergonomía de ajuste de stock:** Al seleccionar tipo y cantidad, muestra vista previa en vivo (`Stock actual → Nuevo stock`) alertando antes de enviar si resultaría negativo, e incluye accesos rápidos en 1 click para motivos frecuentes (`Reposición de proveedor`, `Retiro para exhibición`, `Salida por ajuste`, `Conteo físico`).
+* **Edición diferenciada por rol y seguridad al guardar fotografía:**
+  * `ADMIN` puede editar todos los campos (precios recalculan `profit` en servidor) y ejecutar **Eliminar (Soft Delete)** mediante diálogo modal de confirmación accesible (`Dialog`).
   * `SELLER` puede editar únicamente foto, nombre, descripción, categoría, material y peso; los campos financieros quedan ocultos (costos) o de solo lectura (precio de venta) y el servidor bloquea mutaciones de precio con `403`.
+  * En alta con fotografía adjunta, si la creación de la joya se completa y falla la carga de imagen posterior, el formulario transiciona a esa joya ya creada para evitar duplicados al reintentar, y permite quitar la imagen preseleccionada antes de guardar.
 * **Ajuste de Stock (`POST /api/v1/jewels/:id/stock-movements`):**
   * Permite registrar: `Ingreso / Reposición (RESTOCK)`, `Ajuste positivo (ADJUSTMENT_IN)`, `Salida / Ajuste negativo (ADJUSTMENT_OUT)` o `Corrección (CORRECTION)` con motivo obligatorio.
   * El backend valida en transacción con `FOR UPDATE` que `new_stock >= 0`.

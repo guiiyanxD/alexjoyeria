@@ -2,14 +2,21 @@
 
 import {
   formatCurrencyDisplay,
-  type JewelAdminDto,
   type JewelDto,
   type OperationalSettingsDto,
 } from '@alex-joyeria/shared-schemas';
-import { Eye, Gem, Pencil } from 'lucide-react';
+import { Eye, Pencil } from 'lucide-react';
+import { JewelImage } from '@/components/features/inventory/jewel-image';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { formatWeightGrams, getMediaUrl, getStockBadgeInfo } from '@/lib/utils';
+import {
+  cn,
+  formatMarginPercent,
+  formatSignedProfit,
+  formatWeightGrams,
+  getStockBadgeInfo,
+  isAdminJewel,
+} from '@/lib/utils';
 
 interface JewelTableProps {
   jewels: JewelDto[];
@@ -17,10 +24,6 @@ interface JewelTableProps {
   settings: OperationalSettingsDto;
   onSelectDetail: (jewel: JewelDto) => void;
   onEdit: (jewel: JewelDto) => void;
-}
-
-function isAdminJewel(jewel: JewelDto): jewel is JewelAdminDto {
-  return 'arrivalPrice' in jewel && 'profit' in jewel;
 }
 
 export function JewelTable({
@@ -33,7 +36,7 @@ export function JewelTable({
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card shadow-subtle">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+        <table className="w-full min-w-[820px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-border bg-surface-subtle text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               <th className="sticky left-0 z-10 bg-surface-subtle px-4 py-3">Joya</th>
@@ -49,33 +52,33 @@ export function JewelTable({
           </thead>
           <tbody className="divide-y divide-border">
             {jewels.map((jewel) => {
-              const imgUrl = getMediaUrl(jewel.imagePath);
               const stockInfo = getStockBadgeInfo(jewel.stockStatus);
               const adminData = isAdmin && isAdminJewel(jewel) ? jewel : null;
 
               return (
                 <tr
                   key={jewel.id}
-                  className="transition-colors hover:bg-surface-subtle/60"
+                  onClick={() => onSelectDetail(jewel)}
+                  className="group cursor-pointer transition-colors hover:bg-surface-subtle/60"
                 >
-                  <td className="sticky left-0 z-10 bg-card px-4 py-3">
+                  <td className="sticky left-0 z-10 bg-card px-4 py-3 transition-colors group-hover:bg-surface-subtle">
                     <button
                       type="button"
-                      onClick={() => onSelectDetail(jewel)}
-                      className="flex items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold rounded-lg"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectDetail(jewel);
+                      }}
+                      className="flex items-center gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
                     >
-                      {imgUrl ? (
-                        <img
-                          src={imgUrl}
-                          alt={jewel.name}
-                          className="h-12 w-12 shrink-0 rounded-lg border border-border object-cover"
+                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-subtle">
+                        <JewelImage
+                          imagePath={jewel.imagePath}
+                          alt=""
+                          className="h-full w-full object-cover"
+                          iconClassName="h-5 w-5"
                         />
-                      ) : (
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-subtle text-brand-gold">
-                          <Gem className="h-5 w-5" aria-hidden="true" />
-                        </div>
-                      )}
-                      <span className="font-medium text-foreground hover:text-primary">
+                      </div>
+                      <span className="font-medium text-foreground group-hover:text-primary">
                         {jewel.name}
                       </span>
                     </button>
@@ -111,14 +114,27 @@ export function JewelTable({
                     )}
                   </td>
                   {isAdmin ? (
-                    <td className="px-4 py-3 text-right font-semibold text-success tabular-nums">
-                      {adminData
-                        ? formatCurrencyDisplay(
-                            adminData.profit,
-                            settings.currencySymbol,
-                            settings.displayDecimals,
-                          )
-                        : '—'}
+                    <td className="px-4 py-3 text-right tabular-nums">
+                      {adminData ? (
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <span
+                            className={cn(
+                              'font-semibold',
+                              adminData.profit >= 0 ? 'text-success' : 'text-destructive',
+                            )}
+                          >
+                            {formatSignedProfit(adminData.profit, settings)}
+                          </span>
+                          <Badge
+                            tone={adminData.marginPercent >= 0 ? 'success' : 'destructive'}
+                            className="tabular-nums"
+                          >
+                            {formatMarginPercent(adminData.marginPercent)}
+                          </Badge>
+                        </div>
+                      ) : (
+                        '—'
+                      )}
                     </td>
                   ) : null}
                   <td className="px-4 py-3 text-center">
@@ -126,7 +142,10 @@ export function JewelTable({
                       {jewel.stock} · {stockInfo.label}
                     </Badge>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td
+                    className="px-4 py-3 text-right"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <div className="inline-flex items-center justify-end gap-1">
                       <Button
                         type="button"
@@ -136,7 +155,7 @@ export function JewelTable({
                         aria-label={`Ver detalle de ${jewel.name}`}
                         title="Ver detalle y stock"
                       >
-                        <Eye className="h-4 w-4" />
+                        <Eye className="h-4 w-4" aria-hidden="true" />
                       </Button>
                       <Button
                         type="button"
@@ -146,7 +165,7 @@ export function JewelTable({
                         aria-label={`Editar ${jewel.name}`}
                         title="Editar joya"
                       >
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="h-4 w-4" aria-hidden="true" />
                       </Button>
                     </div>
                   </td>

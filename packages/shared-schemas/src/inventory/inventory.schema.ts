@@ -26,6 +26,15 @@ export const STOCK_STATUS_FILTERS = [
 ] as const;
 export type StockStatusFilter = (typeof STOCK_STATUS_FILTERS)[number];
 
+export const JEWEL_SORT_OPTIONS = [
+  'newest',
+  'stock_asc',
+  'name_asc',
+  'sale_price_desc',
+  'sale_price_asc',
+] as const;
+export type JewelSortOption = (typeof JEWEL_SORT_OPTIONS)[number];
+
 export type StockHealthStatus = 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
 
 export const skuSchema = z
@@ -174,6 +183,7 @@ export const jewelQuerySchema = paginationQuerySchema.extend({
   categoryId: uuidSchema.optional(),
   materialId: uuidSchema.optional(),
   stockStatus: z.enum(STOCK_STATUS_FILTERS).default('ALL'),
+  sortBy: z.enum(JEWEL_SORT_OPTIONS).default('newest'),
 });
 
 const jewelRelationSummarySchema = z.object({

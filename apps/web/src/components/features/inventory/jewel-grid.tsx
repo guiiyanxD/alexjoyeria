@@ -2,14 +2,21 @@
 
 import {
   formatCurrencyDisplay,
-  type JewelAdminDto,
   type JewelDto,
   type OperationalSettingsDto,
 } from '@alex-joyeria/shared-schemas';
-import { Eye, Gem, Pencil } from 'lucide-react';
+import { Eye, Pencil } from 'lucide-react';
+import { JewelImage } from '@/components/features/inventory/jewel-image';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { formatWeightGrams, getMediaUrl, getStockBadgeInfo } from '@/lib/utils';
+import {
+  cn,
+  formatMarginPercent,
+  formatSignedProfit,
+  formatWeightGrams,
+  getStockBadgeInfo,
+  isAdminJewel,
+} from '@/lib/utils';
 
 interface JewelGridProps {
   jewels: JewelDto[];
@@ -17,10 +24,6 @@ interface JewelGridProps {
   settings: OperationalSettingsDto;
   onSelectDetail: (jewel: JewelDto) => void;
   onEdit: (jewel: JewelDto) => void;
-}
-
-function isAdminJewel(jewel: JewelDto): jewel is JewelAdminDto {
-  return 'arrivalPrice' in jewel && 'profit' in jewel;
 }
 
 export function JewelGrid({
@@ -33,35 +36,23 @@ export function JewelGrid({
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {jewels.map((jewel) => {
-        const imgUrl = getMediaUrl(jewel.imagePath);
         const stockInfo = getStockBadgeInfo(jewel.stockStatus);
         const adminData = isAdmin && isAdminJewel(jewel) ? jewel : null;
 
         return (
           <article
             key={jewel.id}
-            className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-subtle transition-all duration-150 hover:border-brand-gold/60 hover:shadow-elevated"
+            onClick={() => onSelectDetail(jewel)}
+            className="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-card shadow-subtle transition-all duration-150 hover:border-brand-gold/60 hover:shadow-elevated focus-within:ring-2 focus-within:ring-brand-gold"
           >
-            <button
-              type="button"
-              onClick={() => onSelectDetail(jewel)}
-              aria-label={`Ver detalle de ${jewel.name}`}
-              className="relative aspect-[4/3] w-full overflow-hidden bg-surface-subtle text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
-            >
-              {imgUrl ? (
-                <img
-                  src={imgUrl}
-                  alt={jewel.name}
-                  className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
-                />
-              ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-muted-foreground">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full border border-brand-gold/30 bg-accent-surface text-brand-gold">
-                    <Gem className="h-6 w-6" aria-hidden="true" />
-                  </div>
-                  <span className="text-xs">Sin fotografía</span>
-                </div>
-              )}
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-subtle">
+              <JewelImage
+                imagePath={jewel.imagePath}
+                alt={jewel.name}
+                className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                compactBadgeFrame
+                fallbackLabel="Sin fotografía"
+              />
               <div className="absolute left-2.5 top-2.5">
                 <Badge tone="neutral" className="bg-card/90 backdrop-blur-sm tabular-nums">
                   {jewel.sku}
@@ -70,7 +61,7 @@ export function JewelGrid({
               <div className="absolute right-2.5 top-2.5">
                 <Badge tone={stockInfo.tone}>{stockInfo.label}</Badge>
               </div>
-            </button>
+            </div>
 
             <div className="flex flex-1 flex-col justify-between gap-3 p-4">
               <div className="space-y-1.5">
@@ -78,7 +69,7 @@ export function JewelGrid({
                   <Badge tone="gold">{jewel.category.name}</Badge>
                   <Badge tone="neutral">{jewel.material.name}</Badge>
                 </div>
-                <h3 className="line-clamp-2 text-sm font-semibold text-foreground">
+                <h3 className="line-clamp-2 text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
                   {jewel.name}
                 </h3>
                 <p className="text-xs text-muted-foreground tabular-nums">
@@ -102,7 +93,7 @@ export function JewelGrid({
                 </div>
 
                 {adminData ? (
-                  <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums">
                     <span>
                       Llegada:{' '}
                       {formatCurrencyDisplay(
@@ -111,14 +102,22 @@ export function JewelGrid({
                         settings.displayDecimals,
                       )}
                     </span>
-                    <span className="font-semibold text-success">
-                      +
-                      {formatCurrencyDisplay(
-                        adminData.profit,
-                        settings.currencySymbol,
-                        settings.displayDecimals,
-                      )}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={cn(
+                          'font-semibold',
+                          adminData.profit >= 0 ? 'text-success' : 'text-destructive',
+                        )}
+                      >
+                        {formatSignedProfit(adminData.profit, settings)}
+                      </span>
+                      <Badge
+                        tone={adminData.marginPercent >= 0 ? 'success' : 'destructive'}
+                        className="tabular-nums"
+                      >
+                        {formatMarginPercent(adminData.marginPercent)}
+                      </Badge>
+                    </div>
                   </div>
                 ) : null}
 
@@ -127,21 +126,28 @@ export function JewelGrid({
                     type="button"
                     variant="secondary"
                     size="sm"
-                    className="flex-1 min-h-[44px] sm:min-h-[36px]"
-                    onClick={() => onSelectDetail(jewel)}
+                    className="flex-1 min-h-[44px] md:min-h-[36px]"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectDetail(jewel);
+                    }}
                   >
-                    <Eye className="h-3.5 w-3.5" />
-                    Detalle / Stock
+                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Detalle / Stock</span>
+                    <span className="sr-only"> de {jewel.name}</span>
                   </Button>
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px]"
-                    onClick={() => onEdit(jewel)}
+                    className="min-h-[44px] min-w-[44px] md:min-h-[36px] md:min-w-[36px]"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEdit(jewel);
+                    }}
                     aria-label={`Editar ${jewel.name}`}
                   >
-                    <Pencil className="h-3.5 w-3.5" />
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                   </Button>
                 </div>
               </div>

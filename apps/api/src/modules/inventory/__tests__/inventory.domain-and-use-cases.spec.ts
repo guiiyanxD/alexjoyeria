@@ -18,15 +18,21 @@ import {
   UpdateJewelPersistenceInput,
 } from '../application/ports/out/inventory-repository.port';
 import { CreateJewelUseCase } from '../application/use-cases/create-jewel.use-case';
+import { ListJewelsUseCase } from '../application/use-cases/query-jewels.use-case';
 import { UpdateJewelUseCase } from '../application/use-cases/update-jewel.use-case';
 import { InventoryMovementEntity } from '../domain/entities/inventory-movement.entity';
 import { JewelEntity } from '../domain/entities/jewel.entity';
 
 class InMemoryInventoryRepository extends InventoryRepositoryPort {
   public items = new Map<string, JewelPersistenceRecord>();
+  public lastQuerySortBy: string | undefined;
   private seq = 0;
 
-  async findPaginated(): Promise<PaginatedJewelRecords> {
+  async findPaginated(
+    _branchId: string,
+    query: { sortBy?: string },
+  ): Promise<PaginatedJewelRecords> {
+    this.lastQuerySortBy = query.sortBy;
     return { items: Array.from(this.items.values()), total: this.items.size };
   }
 
@@ -233,6 +239,7 @@ describe('Inventory Domain & Blind-Cost Use Cases', () => {
     const sellerView = jewel.toProjectionForRole('SELLER', 3);
     expect('arrivalPrice' in sellerView).toBe(false);
     expect('profit' in sellerView).toBe(false);
+    expect('marginPercent' in sellerView).toBe(false);
     expect(sellerView.stockStatus).toBe('LOW_STOCK');
 
     const adminView = jewel.toProjectionForRole('ADMIN', 3);
@@ -240,6 +247,54 @@ describe('Inventory Domain & Blind-Cost Use Cases', () => {
     if ('arrivalPrice' in adminView) {
       expect(adminView.arrivalPrice).toBe(300);
       expect(adminView.profit).toBe(150);
+      expect(adminView.marginPercent).toBe(33.33);
+    }
+  });
+
+  it('forwards sortBy query and protects SELLER projection in ListJewelsUseCase', async () => {
+    const repo = new InMemoryInventoryRepository();
+    const createUseCase = new CreateJewelUseCase(
+      repo,
+      new FakeBranchContext(),
+      new FakeCatalogLookup(),
+      new FakeOperationalSettings(),
+    );
+    const listUseCase = new ListJewelsUseCase(
+      repo,
+      new FakeBranchContext(),
+      new FakeCatalogLookup(),
+      new FakeOperationalSettings(),
+    );
+
+    await createUseCase.execute('admin-1', 'ADMIN', {
+      name: 'Collar Oro',
+      categoryId: 'cat-1',
+      materialId: 'mat-1',
+      weightGrams: 10,
+      arrivalPrice: 300,
+      salePrice: 500,
+      initialStock: 2,
+    });
+
+    const sellerList = await listUseCase.execute('SELLER', {
+      page: 1,
+      limit: 20,
+      stockStatus: 'ALL',
+      sortBy: 'sale_price_desc',
+    });
+    expect(repo.lastQuerySortBy).toBe('sale_price_desc');
+    expect(sellerList.items).toHaveLength(1);
+    expect('marginPercent' in sellerList.items[0]!).toBe(false);
+
+    const adminList = await listUseCase.execute('ADMIN', {
+      page: 1,
+      limit: 20,
+      stockStatus: 'ALL',
+      sortBy: 'stock_asc',
+    });
+    expect(repo.lastQuerySortBy).toBe('stock_asc');
+    if ('marginPercent' in adminList.items[0]!) {
+      expect(adminList.items[0]!.marginPercent).toBe(40);
     }
   });
 

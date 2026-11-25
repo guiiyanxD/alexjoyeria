@@ -9,6 +9,8 @@ import {
   createJewelSchema,
   createStaffSchema,
   formatCurrencyDisplay,
+  JEWEL_SORT_OPTIONS,
+  jewelQuerySchema,
   loginSchema,
   sellerUpdateJewelSchema,
   updateFinancialSettingsSchema,
@@ -155,10 +157,19 @@ describe('Inventory, Blind-Cost RBAC & Financial Helpers', () => {
     expect(calculateSuggestedSalePrice(300, 150)).toBe(450);
     expect(calculateProfit(450.5, 300.25)).toBe(150.25);
     expect(calculateMarginPercent(500, 350)).toBe(30);
+    expect(calculateMarginPercent(0, 100)).toBe(0);
     expect(formatCurrencyDisplay(1250.4, '$', 0)).toBe('$1,250');
     expect(computeStockStatus(0, 3)).toBe('OUT_OF_STOCK');
     expect(computeStockStatus(3, 3)).toBe('LOW_STOCK');
     expect(computeStockStatus(4, 3)).toBe('IN_STOCK');
+
+    expect(jewelQuerySchema.parse({}).sortBy).toBe('newest');
+    for (const option of JEWEL_SORT_OPTIONS) {
+      expect(jewelQuerySchema.safeParse({ sortBy: option }).success).toBe(true);
+    }
+    expect(
+      jewelQuerySchema.safeParse({ sortBy: 'invalid_sort' }).success,
+    ).toBe(false);
   });
 
   it('validates store settings constraints including independent partial segments', () => {

@@ -3,6 +3,7 @@
 import type {
   CategoryDto,
   JewelDto,
+  JewelSortOption,
   MaterialDto,
   PaginationMeta,
   StockStatusFilter,
@@ -52,6 +53,7 @@ export default function InventoryPage() {
   const [categoryId, setCategoryId] = useState('');
   const [materialId, setMaterialId] = useState('');
   const [stockStatus, setStockStatus] = useState<StockStatusFilter>('ALL');
+  const [sortBy, setSortBy] = useState<JewelSortOption>('newest');
   const [page, setPage] = useState(1);
 
   const [loading, setLoading] = useState(true);
@@ -102,6 +104,7 @@ export default function InventoryPage() {
         page: String(page),
         limit: '20',
         stockStatus,
+        sortBy,
       });
       if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim());
       if (categoryId) params.set('categoryId', categoryId);
@@ -121,7 +124,7 @@ export default function InventoryPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, stockStatus, debouncedSearch, categoryId, materialId]);
+  }, [page, stockStatus, sortBy, debouncedSearch, categoryId, materialId]);
 
   useEffect(() => {
     void loadCatalogs();
@@ -189,13 +192,13 @@ export default function InventoryPage() {
               onClick={() => handleViewChange('grid')}
               aria-pressed={viewMode === 'grid'}
               className={cn(
-                'inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
+                'inline-flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
                 viewMode === 'grid'
                   ? 'bg-card text-foreground shadow-subtle'
                   : 'text-muted-foreground hover:text-foreground',
               )}
             >
-              <LayoutGrid className="h-3.5 w-3.5" />
+              <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
               Cuadrícula
             </button>
             <button
@@ -203,34 +206,34 @@ export default function InventoryPage() {
               onClick={() => handleViewChange('table')}
               aria-pressed={viewMode === 'table'}
               className={cn(
-                'inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
+                'inline-flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
                 viewMode === 'table'
                   ? 'bg-card text-foreground shadow-subtle'
                   : 'text-muted-foreground hover:text-foreground',
               )}
             >
-              <List className="h-3.5 w-3.5" />
+              <List className="h-3.5 w-3.5" aria-hidden="true" />
               Tabla
             </button>
           </div>
 
           <Button type="button" onClick={openCreate}>
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4" aria-hidden="true" />
             Nueva Joya
           </Button>
         </div>
       </div>
 
-      {/* Barra de Búsqueda y Filtros */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-3.5 shadow-subtle sm:grid-cols-2 lg:grid-cols-12">
-        <div className="relative sm:col-span-2 lg:col-span-4">
+      {/* Barra de Búsqueda, Filtros y Ordenamiento */}
+      <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-3.5 shadow-subtle sm:grid-cols-2 lg:grid-cols-6 xl:grid-cols-[1.45fr_1.25fr_1.25fr_0.9fr_1.15fr]">
+        <div className="relative sm:col-span-2 lg:col-span-2 xl:col-span-1">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
           <Input
             type="search"
-            placeholder="Buscar por nombre o SKU..."
+            placeholder="Buscar nombre o SKU..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -238,7 +241,7 @@ export default function InventoryPage() {
           />
         </div>
 
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-2 xl:col-span-1">
           <Select
             aria-label="Filtrar por categoría"
             value={categoryId}
@@ -256,7 +259,7 @@ export default function InventoryPage() {
           </Select>
         </div>
 
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-2 xl:col-span-1">
           <Select
             aria-label="Filtrar por material"
             value={materialId}
@@ -274,7 +277,7 @@ export default function InventoryPage() {
           </Select>
         </div>
 
-        <div className="flex items-center gap-2 lg:col-span-2">
+        <div className="lg:col-span-3 xl:col-span-1">
           <Select
             aria-label="Filtrar por estado de stock"
             value={stockStatus}
@@ -288,6 +291,23 @@ export default function InventoryPage() {
             <option value="LOW_STOCK">Stock bajo</option>
             <option value="OUT_OF_STOCK">Agotado</option>
           </Select>
+        </div>
+
+        <div className="flex items-center gap-2 lg:col-span-3 xl:col-span-1">
+          <Select
+            aria-label="Ordenar joyas"
+            value={sortBy}
+            onChange={(e) => {
+              setSortBy(e.target.value as JewelSortOption);
+              setPage(1);
+            }}
+          >
+            <option value="newest">Más recientes</option>
+            <option value="stock_asc">Menor stock</option>
+            <option value="name_asc">Nombre A–Z</option>
+            <option value="sale_price_desc">Mayor precio</option>
+            <option value="sale_price_asc">Menor precio</option>
+          </Select>
           {hasActiveFilters ? (
             <Button
               type="button"
@@ -296,14 +316,15 @@ export default function InventoryPage() {
               onClick={clearFilters}
               aria-label="Limpiar filtros"
               title="Limpiar filtros"
+              className="shrink-0"
             >
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
             </Button>
           ) : null}
         </div>
       </div>
 
-      {/* Estado de Error */}
+      {/* Estado de Error / Carga / Empty / Datos */}
       {errorMsg ? (
         <Alert tone="error" title="Error al cargar el inventario">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -320,7 +341,6 @@ export default function InventoryPage() {
         </Alert>
       ) : null}
 
-      {/* Estado de Carga */}
       {loading ? (
         viewMode === 'grid' ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -343,11 +363,11 @@ export default function InventoryPage() {
             ))}
           </div>
         )
-      ) : jewels.length === 0 ? (
+      ) : errorMsg ? null : jewels.length === 0 ? (
         /* Empty State */
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center">
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-brand-gold/40 bg-accent-surface text-brand-gold">
-            <Gem className="h-7 w-7" />
+            <Gem className="h-7 w-7" aria-hidden="true" />
           </div>
           <h2 className="text-base font-semibold text-foreground">
             {hasActiveFilters
@@ -366,7 +386,7 @@ export default function InventoryPage() {
               </Button>
             ) : (
               <Button type="button" onClick={openCreate}>
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4" aria-hidden="true" />
                 Registrar primera joya
               </Button>
             )}

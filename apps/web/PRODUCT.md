@@ -8,29 +8,30 @@ web
 
 ## Users
 
-- **Vendedor de mostrador (`SELLER`):** Atiende clientes directamente en tienda usando tablet, móvil o estación de mostrador, y registra piezas recién llegadas. Necesita verificar disponibilidad, fotografía, SKU, material, peso en gramos y precio de venta con rapidez, sin riesgo de exponer costos de adquisición ni márgenes de ganancia frente al cliente.
-- **Administrador / Dueño (`ADMIN`):** Opera principalmente desde PC de oficina (y también desde mostrador). Gestiona cuentas del personal, activación o desactivación inmediata de accesos, restablecimiento de contraseñas temporales, parámetros globales de tienda, catálogos normalizados, análisis de costos y ganancias, edición completa y eliminación lógica de joyas.
+- **Vendedor de mostrador (`SELLER`):** Registra piezas recién llegadas, consulta existencias, fotografía, SKU, material, peso en gramos y precio de venta al instante sin exponer ni editar costos mayoristas ni ganancias.
+- **Administrador / Dueño (`ADMIN`):** Opera el inventario completo (costos, márgenes y eliminación lógica), cuentas del personal, parámetros globales de tienda y catálogos normalizados.
 - **Audiencias futuras confirmadas (aún no implementadas):**
+  - **Vista dedicada de Mostrador / Atención al cliente en tienda:** Pantalla separada pensada exclusivamente para mostrar piezas frente al cliente sin información interna de costos ni controles de gestión.
   - Clientes finales en un futuro catálogo público o flujo de reservas en línea.
   - Cajeros/vendedores en un futuro módulo de Ventas / Punto de Venta (POS) con descuento automático de stock.
   - Equipos de futuras sucursales (hoy opera una única tienda identificada internamente como `"Casa Matriz"`).
 
 ## Product Purpose
 
-Proveer a **ALEX JOYERÍA** una aplicación web a medida, desacoplada y segura para controlar el inventario de joyería y el acceso del personal sin sobrecarga multi-tenant ni complejidad BYOK. Reemplaza registros manuales propensos a error por fichas completas de cada pieza (foto, SKU, categoría, material, peso en gramos, precios, ganancia y stock), historial auditable de movimientos y reglas estrictas de visibilidad por rol para trabajar con confianza tanto frente al cliente en mostrador como en oficina.
+Proveer a **ALEX JOYERÍA** una aplicación web a medida, desacoplada y segura para controlar el inventario de joyería y el acceso del personal sin sobrecarga multi-tenant ni complejidad BYOK. Reemplaza registros manuales propensos a error por fichas completas de cada pieza (foto, SKU, categoría, material, peso en gramos, precios, ganancia y stock), historial auditable de movimientos y reglas estrictas de visibilidad por rol.
 
 ## Positioning
 
-- **Escritura ciega y protección de márgenes por rol:** El vendedor (`SELLER`) puede dar de alta nuevas piezas ingresando su precio de llegada y aceptando o ajustando el precio de venta sugerido; una vez guardada la joya, el servidor omite `arrivalPrice` y `profit` en toda lectura para `SELLER` y bloquea (`403`) cualquier edición posterior de precios, protegiendo los costos mayoristas durante la atención al público.
-- **Inventario operativo sin tarjetas KPI:** Por decisión explícita de negocio, el módulo de inventario excluye tarjetas de métricas o KPIs resumen en la cabecera para priorizar la búsqueda, los filtros y la lectura inmediata del catálogo (vista conmutable Cuadrícula ↔ Tabla).
-- **Hecho a medida hoy, preparado para crecer mañana:** Diseñado específicamente para la operación actual de una sola joyería, manteniendo catálogos normalizados, libro de movimientos de stock y anclaje interno `"Casa Matriz"` listos para incorporar POS, catálogo público y múltiples sucursales.
+- **Escritura ciega y protección de márgenes por rol:** El vendedor (`SELLER`) puede dar de alta nuevas piezas ingresando su precio de llegada y aceptando o ajustando el precio de venta sugerido; una vez guardada la joya, el servidor omite `arrivalPrice` y `profit` en toda lectura para `SELLER` y bloquea (`403`) cualquier edición posterior de precios.
+- **Inventario interno orientado a productividad (Sin tarjetas KPI):** `/inventory` es una herramienta exclusivamente interna para el equipo del software; excluye tarjetas KPI resumen para priorizar búsqueda, filtros, ordenamiento en servidor, vista conmutable Cuadrícula ↔ Tabla, apertura directa de detalle y ajustes rápidos trazables. La presentación al público frente al mostrador vivirá en una vista dedicada separada a futuro.
+- **Hecho a medida hoy, preparado para crecer mañana:** Diseñado específicamente para la operación actual de una sola joyería, manteniendo catálogos normalizados, libro de movimientos de stock y anclaje interno `"Casa Matriz"` listos para incorporar Mostrador dedicado, POS, catálogo público y múltiples sucursales.
 
 ## Operating Context
 
-- **Uso mixto (mostrador y oficina):** En mostrador se consulta stock, peso, material y precio de venta frente al cliente desde tablet, móvil o PC; en oficina administrativa se revisan costos, ganancias, catálogos, configuraciones y personal desde escritorio.
+- **Operación interna vs futuro mostrador:** `/inventory`, `/settings/*` y `/profile` se optimizan para uso operativo del personal en oficina o estación interna (desktop, tablet y móvil); la exhibición frente a clientes se abordará en una ruta independiente dedicada al mostrador.
 - **Flujos vigentes del MVP (`docs/specs/04-features-mvp.md`):**
   - **Acceso y primer ingreso (`/login`, `/change-password`):** Ingreso con email y contraseña; cuentas inactivas (`is_active = false`) reciben rechazo `401 Unauthorized` y cierre inmediato de sesiones; contraseñas iniciales o restablecidas (`mustChangePassword = true`) obligan cambio de clave antes de acceder al resto de rutas.
-  - **Inventario de Joyas (`/inventory`):** Búsqueda por nombre o SKU (`JOY-0001`), filtros por Categoría, Material y Estado de Stock (`Todos`, `En Stock`, `Stock Bajo`, `Agotado`), alternancia persistente Cuadrícula ↔ Tabla, alta de pieza (foto opcional JPG/PNG/WebP máx. 5 MB convertida a WebP, SKU único, nombre, categoría, material, peso `> 0` mostrado en gramos, descripción opcional, precio de llegada `>= 0`, precio de venta con sugerencia automática editable de `+ $150`, stock inicial entero `>= 0`, alerta mínima opcional), panel de detalle con historial de movimientos (`INITIAL_LOAD`, `RESTOCK`, `ADJUSTMENT_IN`, `ADJUSTMENT_OUT`, `CORRECTION`) y ajuste de stock con motivo obligatorio.
+  - **Inventario de Joyas (`/inventory`):** Búsqueda por nombre o SKU (`JOY-0001`), filtros por Categoría, Material y Estado de Stock (`Todos`, `En Stock`, `Stock Bajo`, `Agotado`), ordenamiento en servidor (`Más recientes`, `Menor stock`, `Nombre A–Z`, `Mayor precio`, `Menor precio`), alternancia persistente Cuadrícula ↔ Tabla con apertura directa en 1 click al detalle, alta/edición de pieza (foto opcional JPG/PNG/WebP máx. 5 MB convertida a WebP con opción de limpiar selección, SKU único, nombre, categoría, material, peso `> 0` en gramos, descripción opcional, precios, ganancia y stock), panel de detalle con historial de movimientos (`INITIAL_LOAD`, `RESTOCK`, `ADJUSTMENT_IN`, `ADJUSTMENT_OUT`, `CORRECTION`), vista previa del stock resultante, chips de motivo frecuente y eliminación lógica confirmada por diálogo accesible (`ADMIN`).
   - **Centro de Configuración (`/settings/*`, solo `ADMIN`):** Hub de accesos rápidos en 3 bloques (`Operación y Finanzas`, `Equipo y Accesos`, `Catálogos de Joyería`) con estados vivos, acciones directas (`?action=create`) y barra contextual superior de salto en 1 click entre módulos:
     - **Parámetros Financieros (`/settings/finance`):** Moneda configurable por defecto `USD` (`$`), `0` decimales visibles (`NUMERIC(12,2)` en DB) y ganancia sugerida `150`.
     - **Parámetros Operativos (`/settings/operations`):** Nombre de tienda (`ALEX JOYERÍA`) y umbral global de stock bajo `3`.
@@ -49,6 +50,7 @@ Proveer a **ALEX JOYERÍA** una aplicación web a medida, desacoplada y segura p
   - Moneda única configurable por tienda (`USD` por defecto, `0` decimales en UI, `NUMERIC(12,2)` en base de datos).
   - Un `SELLER` jamás recibe ni edita costos/ganancias tras la creación de la joya.
 - **Alcance futuro explícitamente abierto (por definir antes de diseñar/implementar):**
+  - **Página dedicada de Mostrador:** Confirmada como ruta separada orientada a exhibición segura frente al cliente; reglas de contenido y filtros abiertos por definir.
   - **Módulo de Ventas / POS:** Confirmado en hoja de ruta con descuento automático de stock; aún sin definir métodos de pago, numeración/formato de comprobantes, impuestos ni anulaciones o devoluciones.
   - **Catálogo público / Reservas online:** Confirmado como evolución futura para clientes finales; aún sin definir exposición pública de precios o stock disponible, duración de reservas ni autenticación de clientes.
   - **Multi-sucursal:** Esquema preparado internamente, pero los flujos de traslado entre tiendas y permisos por sede quedan diferidos.
@@ -69,13 +71,13 @@ Proveer a **ALEX JOYERÍA** una aplicación web a medida, desacoplada y segura p
 
 ## Product Principles
 
-- **Resguardar el margen en mostrador:** Separar estrictamente los datos visibles frente al cliente (fotografía, material, peso, disponibilidad, precio de venta) de costos y ganancias internas.
+- **Resguardar el margen según el rol:** Separar estrictamente los datos visibles para vendedores y futuras vistas de mostrador frente a información confidencial de compra y ganancia.
 - **Imponer la integridad en el servidor y en el libro de stock:** Todo cálculo financiero, restricción de rol y ajuste de inventario debe ejecutarse atómicamente en backend y base de datos, nunca depender solo de ocultar controles en interfaz.
-- **Mantener las pantallas operativas calmas y veloces:** Priorizar búsqueda instantánea, filtros útiles, estados claros de inventario y vista conmutable Cuadrícula ↔ Tabla por encima de tableros con métricas redundantes.
-- **Simplicidad presente, estructura extensible:** Resolver la gestión diaria de una tienda única sin fricción innecesaria mientras se preservan límites limpios para sumar POS, catálogo público y futuras sucursales.
+- **Mantener las pantallas operativas calmas y veloces:** Priorizar búsqueda instantánea, filtros útiles, ordenamiento efectivo, estados claros de inventario y vista conmutable Cuadrícula ↔ Tabla por encima de tableros con métricas redundantes.
+- **Simplicidad presente, estructura extensible:** Resolver la gestión diaria de una tienda única sin fricción innecesaria mientras se preservan límites limpios para sumar vista de Mostrador, POS, catálogo público y futuras sucursales.
 
 ## Accessibility & Inclusion
 
 - **Contraste WCAG AA en Claro y Oscuro:** Garantizar ratios de contraste WCAG AA en texto, controles interactivos, estados de stock y acentos de marca tanto sobre superficies claras como oscuras.
 - **Operación por teclado y tecnología asistiva:** Navegación completa por teclado, foco visible consistente, manejo adecuado de foco en diálogos y paneles laterales, y etiquetas `aria-*` semánticas.
-- **Ergonomía multidispositivo:** Diseño adaptable y áreas interactivas cómodas para escritorio administrativo, tablet de mostrador y teléfono móvil.
+- **Ergonomía multidispositivo:** Diseño adaptable y áreas interactivas cómodas para escritorio administrativo, tablet de tienda y teléfono móvil.

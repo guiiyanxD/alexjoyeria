@@ -5,44 +5,82 @@
 @layer base {
   :root {
     --background: #FCFBF8;
+    --background-rgb: 252 251 248;
     --surface-subtle: #F6F3EC;
+    --surface-subtle-rgb: 246 243 236;
     --card: #FFFFFF;
+    --card-rgb: 255 255 255;
     --foreground: #171511;
+    --foreground-rgb: 23 21 17;
     --muted-foreground: #625B4E;
+    --muted-foreground-rgb: 98 91 78;
     --border: #E7E0D0;
+    --border-rgb: 231 224 208;
     --brand-gold: #DDBE78;
+    --brand-gold-rgb: 221 190 120;
     --primary: #826525;
+    --primary-rgb: 130 101 37;
     --primary-hover: #6B521C;
+    --primary-hover-rgb: 107 82 28;
     --primary-foreground: #FFFFFF;
+    --primary-foreground-rgb: 255 255 255;
     --accent-surface: #F7F0DF;
+    --accent-surface-rgb: 247 240 223;
     --accent-foreground: #594314;
+    --accent-foreground-rgb: 89 67 20;
     --success: #1F6F4A;
+    --success-rgb: 31 111 74;
     --success-surface: #EAF7F0;
+    --success-surface-rgb: 234 247 240;
     --warning: #9A5B13;
+    --warning-rgb: 154 91 19;
     --warning-surface: #FDF3E3;
+    --warning-surface-rgb: 253 243 227;
     --destructive: #B42318;
+    --destructive-rgb: 180 35 24;
     --destructive-surface: #FEECEB;
+    --destructive-surface-rgb: 254 236 235;
+    --scrim-rgb: 23 21 17;
   }
 
   .dark {
     --background: #100F0C;
+    --background-rgb: 16 15 12;
     --surface-subtle: #161410;
+    --surface-subtle-rgb: 22 20 16;
     --card: #1C1914;
+    --card-rgb: 28 25 20;
     --foreground: #F5F1E8;
+    --foreground-rgb: 245 241 232;
     --muted-foreground: #ABA290;
+    --muted-foreground-rgb: 171 162 144;
     --border: #2E2920;
+    --border-rgb: 46 41 32;
     --brand-gold: #DDBE78;
+    --brand-gold-rgb: 221 190 120;
     --primary: #DDBE78;
+    --primary-rgb: 221 190 120;
     --primary-hover: #E8CE92;
+    --primary-hover-rgb: 232 206 146;
     --primary-foreground: #14120E;
+    --primary-foreground-rgb: 20 18 14;
     --accent-surface: #2A2418;
+    --accent-surface-rgb: 42 36 24;
     --accent-foreground: #EED9A5;
+    --accent-foreground-rgb: 238 217 165;
     --success: #5AC994;
+    --success-rgb: 90 201 148;
     --success-surface: #142B20;
+    --success-surface-rgb: 20 43 32;
     --warning: #F0B45A;
+    --warning-rgb: 240 180 90;
     --warning-surface: #2C2010;
+    --warning-surface-rgb: 44 32 16;
     --destructive: #F87171;
+    --destructive-rgb: 248 113 113;
     --destructive-surface: #2F1515;
+    --destructive-surface-rgb: 47 21 21;
+    --scrim-rgb: 10 9 7;
   }
 
   * {

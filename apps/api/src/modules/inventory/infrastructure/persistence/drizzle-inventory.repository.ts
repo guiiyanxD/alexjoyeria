@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { JewelQueryInput } from '@alex-joyeria/shared-schemas';
 import {
   and,
+  asc,
   count,
   desc,
   eq,
@@ -122,6 +123,16 @@ export class DrizzleInventoryRepository extends InventoryRepositoryPort {
 
     const whereClause = and(...conditions);
     const offset = (query.page - 1) * query.limit;
+    const orderByExpressions: Record<JewelQueryInput['sortBy'], SQL[]> = {
+      newest: [desc(jewels.createdAt)],
+      stock_asc: [
+        sql`COALESCE(${branchInventory.stock}, 0) ASC`,
+        desc(jewels.createdAt),
+      ],
+      name_asc: [asc(jewels.name), desc(jewels.createdAt)],
+      sale_price_desc: [desc(jewels.salePrice), desc(jewels.createdAt)],
+      sale_price_asc: [asc(jewels.salePrice), desc(jewels.createdAt)],
+    };
 
     const [rows, totalResult] = await Promise.all([
       this.drizzle.db
@@ -139,7 +150,7 @@ export class DrizzleInventoryRepository extends InventoryRepositoryPort {
           ),
         )
         .where(whereClause)
-        .orderBy(desc(jewels.createdAt))
+        .orderBy(...orderByExpressions[query.sortBy])
         .limit(query.limit)
         .offset(offset),
       this.drizzle.db
