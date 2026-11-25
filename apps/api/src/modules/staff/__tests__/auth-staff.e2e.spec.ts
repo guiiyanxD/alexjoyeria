@@ -4,6 +4,8 @@ import cookieParser from 'cookie-parser';
 import { sql } from 'drizzle-orm';
 import request from 'supertest';
 import { AppModule } from '../../../app.module';
+import { PasswordHasherPort } from '../../../common/application/ports/password-hasher.port';
+import { generateUuidV7 } from '../../../common/domain/uuid';
 import { DomainExceptionFilter } from '../../../common/infrastructure/http/domain-exception.filter';
 import { ResponseInterceptor } from '../../../common/infrastructure/http/response.interceptor';
 import { DrizzleService } from '../../../infrastructure/database/drizzle.service';
@@ -12,6 +14,8 @@ import { users } from '../../../infrastructure/database/schema';
 describe('Auth & Staff Integration (PostgreSQL + HTTP Guards)', () => {
   let app: INestApplication;
   let drizzle: DrizzleService;
+  const testAdminEmail = `admin.e2e.${Date.now()}@alexjoyeria.com`;
+  const testAdminPassword = 'E2eAdminPass1';
   const testSellerEmail = `seller.e2e.${Date.now()}@alexjoyeria.com`;
 
   beforeAll(async () => {
@@ -27,13 +31,27 @@ describe('Auth & Staff Integration (PostgreSQL + HTTP Guards)', () => {
     await app.init();
 
     drizzle = app.get(DrizzleService);
+    const hasher = app.get(PasswordHasherPort);
+    const adminHash = await hasher.hash(testAdminPassword);
+    await drizzle.db.insert(users).values({
+      id: generateUuidV7(),
+      email: testAdminEmail,
+      passwordHash: adminHash,
+      fullName: 'Admin E2E Auth',
+      role: 'ADMIN',
+      isActive: true,
+      mustChangePassword: false,
+      tokenVersion: 1,
+    });
   });
 
   afterAll(async () => {
     if (drizzle) {
       await drizzle.db
         .delete(users)
-        .where(sql`LOWER(${users.email}) = ${testSellerEmail}`);
+        .where(
+          sql`LOWER(${users.email}) IN (${testAdminEmail}, ${testSellerEmail})`,
+        );
     }
     if (app) {
       await app.close();
@@ -44,12 +62,12 @@ describe('Auth & Staff Integration (PostgreSQL + HTTP Guards)', () => {
     const adminAgent = request.agent(app.getHttpServer());
     const sellerAgent = request.agent(app.getHttpServer());
 
-    // 1. Seeded Admin logs in
+    // 1. Ephemeral E2E Admin logs in
     const adminLogin = await adminAgent
       .post('/api/v1/auth/login')
       .send({
-        email: process.env.ADMIN_EMAIL ?? 'admin@alexjoyeria.com',
-        password: process.env.ADMIN_INITIAL_PASSWORD ?? 'AdminJoyeria2026!',
+        email: testAdminEmail,
+        password: testAdminPassword,
       })
       .expect(200);
 

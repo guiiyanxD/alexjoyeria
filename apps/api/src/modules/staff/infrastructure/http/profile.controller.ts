@@ -11,6 +11,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
+  MAX_AVATAR_IMAGE_BYTES,
   StaffMemberDto,
   UpdateOwnProfileInput,
   updateOwnProfileSchema,
@@ -69,7 +70,7 @@ export class ProfileController {
   @UseInterceptors(
     FileInterceptor('file', {
       storage: memoryStorage(),
-      limits: { fileSize: 5 * 1024 * 1024 },
+      limits: { fileSize: MAX_AVATAR_IMAGE_BYTES },
     }),
   )
   async uploadAvatar(

@@ -1,3 +1,4 @@
+import { MAX_JEWEL_IMAGE_BYTES } from '@alex-joyeria/shared-schemas';
 import {
   CatalogLookupPort,
   CatalogNamesMaps,
@@ -5,6 +6,11 @@ import {
 } from '../../catalog-config/application/ports/in/catalog-config.use-cases.port';
 import { GetOperationalSettingsUseCasePort } from '../../settings/application/ports/in/settings.use-cases.port';
 import { BranchContext, BranchContextPort } from '../../../common/application/ports/branch-context.port';
+import {
+  MediaFolder,
+  MediaStoragePort,
+  SaveImageInput,
+} from '../../../common/application/ports/media-storage.port';
 import {
   ForbiddenDomainException,
   ValidationDomainException,
@@ -20,6 +26,7 @@ import {
 import { CreateJewelUseCase } from '../application/use-cases/create-jewel.use-case';
 import { ListJewelsUseCase } from '../application/use-cases/query-jewels.use-case';
 import { UpdateJewelUseCase } from '../application/use-cases/update-jewel.use-case';
+import { UploadJewelImageUseCase } from '../application/use-cases/upload-and-delete-jewel.use-case';
 import { InventoryMovementEntity } from '../domain/entities/inventory-movement.entity';
 import { JewelEntity } from '../domain/entities/jewel.entity';
 
@@ -112,8 +119,20 @@ class InMemoryInventoryRepository extends InventoryRepositoryPort {
     return updated;
   }
 
-  async updateImagePath(): Promise<JewelPersistenceRecord> {
-    throw new Error('Not needed in unit test');
+  async updateImagePath(
+    _branchId: string,
+    jewelId: string,
+    imagePath: string | null,
+  ): Promise<JewelPersistenceRecord> {
+    const existing = this.items.get(jewelId);
+    if (!existing) throw new Error('Missing jewel');
+    const updated: JewelPersistenceRecord = {
+      ...existing,
+      imagePath,
+      updatedAt: new Date(),
+    };
+    this.items.set(updated.id, updated);
+    return updated;
   }
 
   async adjustStockTransactional(
@@ -351,5 +370,63 @@ describe('Inventory Domain & Blind-Cost Use Cases', () => {
     if ('profit' in updatedByAdmin) {
       expect(updatedByAdmin.profit).toBe(175);
     }
+  });
+
+  it('requests 15 MB upload limit when saving jewel images and preserves SELLER blind projection', async () => {
+    const repo = new InMemoryInventoryRepository();
+    const createUseCase = new CreateJewelUseCase(
+      repo,
+      new FakeBranchContext(),
+      new FakeCatalogLookup(),
+      new FakeOperationalSettings(),
+    );
+
+    let lastSaveInput: SaveImageInput | null = null;
+    class FakeMediaStorage extends MediaStoragePort {
+      async saveImage(input: SaveImageInput): Promise<string> {
+        lastSaveInput = input;
+        return 'jewels/uploaded-image.webp';
+      }
+      async deleteImage(): Promise<void> {}
+      async getImageBuffer(
+        _folder: MediaFolder,
+        _filename: string,
+      ): Promise<Buffer> {
+        return Buffer.alloc(0);
+      }
+    }
+
+    const uploadUseCase = new UploadJewelImageUseCase(
+      repo,
+      new FakeBranchContext(),
+      new FakeMediaStorage(),
+      new FakeCatalogLookup(),
+      new FakeOperationalSettings(),
+    );
+
+    const created = await createUseCase.execute('seller-1', 'SELLER', {
+      name: 'Pulsera Esmeralda',
+      categoryId: 'cat-1',
+      materialId: 'mat-1',
+      weightGrams: 7.4,
+      arrivalPrice: 300,
+      salePrice: 450,
+      initialStock: 2,
+    });
+
+    const uploaded = await uploadUseCase.execute(
+      'SELLER',
+      created.id,
+      Buffer.from([0x89, 0x50, 0x4e, 0x47]),
+    );
+
+    expect(lastSaveInput).toMatchObject({
+      folder: 'jewels',
+      maxDimension: 1200,
+      maxSizeBytes: MAX_JEWEL_IMAGE_BYTES,
+    });
+    expect(uploaded.imagePath).toBe('jewels/uploaded-image.webp');
+    expect('arrivalPrice' in uploaded).toBe(false);
+    expect('profit' in uploaded).toBe(false);
   });
 });

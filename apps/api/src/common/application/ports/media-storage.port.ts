@@ -4,6 +4,7 @@ export interface SaveImageInput {
   buffer: Buffer;
   folder: MediaFolder;
   maxDimension: number;
+  maxSizeBytes?: number;
   quality?: number;
 }
 

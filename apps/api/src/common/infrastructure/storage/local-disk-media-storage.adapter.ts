@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { MAX_AVATAR_IMAGE_BYTES } from '@alex-joyeria/shared-schemas';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import sharp from 'sharp';
@@ -14,7 +15,6 @@ import {
 } from '../../domain/domain.exception';
 import { generateUuidV7 } from '../../domain/uuid';
 
-const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 const SAFE_WEBP_FILENAME_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/;
 const SAFE_RELATIVE_PATH_REGEX =
@@ -72,9 +72,11 @@ export class LocalDiskMediaStorageAdapter extends MediaStoragePort {
     if (!input.buffer || input.buffer.length === 0) {
       throw new ValidationDomainException('El archivo de imagen está vacío');
     }
-    if (input.buffer.length > MAX_IMAGE_SIZE_BYTES) {
+    const maxAllowedBytes = input.maxSizeBytes ?? MAX_AVATAR_IMAGE_BYTES;
+    if (input.buffer.length > maxAllowedBytes) {
+      const limitMb = Math.round((maxAllowedBytes / (1024 * 1024)) * 10) / 10;
       throw new ValidationDomainException(
-        'La imagen supera el tamaño máximo permitido de 5 MB',
+        `La imagen supera el tamaño máximo permitido de ${limitMb} MB`,
       );
     }
     if (!hasValidImageMagicBytes(input.buffer)) {

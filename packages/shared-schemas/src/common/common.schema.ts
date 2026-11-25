@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+export const MAX_AVATAR_IMAGE_MB = 5;
+export const MAX_AVATAR_IMAGE_BYTES = MAX_AVATAR_IMAGE_MB * 1024 * 1024;
+export const MAX_JEWEL_IMAGE_MB = 15;
+export const MAX_JEWEL_IMAGE_BYTES = MAX_JEWEL_IMAGE_MB * 1024 * 1024;
+
 export const uuidSchema = z.string().uuid('Identificador UUID inválido');
 
 export const idParamSchema = z.object({

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
+  MAX_AVATAR_IMAGE_BYTES,
   StaffMemberDto,
   UpdateOwnProfileInput,
 } from '@alex-joyeria/shared-schemas';
@@ -107,6 +108,7 @@ export class UpdateOwnAvatarUseCase extends UpdateOwnAvatarUseCasePort {
       buffer: fileBuffer,
       folder: 'avatars',
       maxDimension: 400,
+      maxSizeBytes: MAX_AVATAR_IMAGE_BYTES,
     });
 
     const updated = await this.staffRepo.updateAvatarPath(userId, newAvatarPath);

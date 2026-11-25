@@ -13,6 +13,10 @@ import {
   JEWEL_SORT_OPTIONS,
   jewelQuerySchema,
   loginSchema,
+  MAX_AVATAR_IMAGE_BYTES,
+  MAX_AVATAR_IMAGE_MB,
+  MAX_JEWEL_IMAGE_BYTES,
+  MAX_JEWEL_IMAGE_MB,
   sellerUpdateJewelSchema,
   updateFinancialSettingsSchema,
   updateOperationalSettingsSchema,
@@ -252,5 +256,12 @@ describe('Inventory, Blind-Cost RBAC & Financial Helpers', () => {
         currencyCode: 'USD',
       }).success,
     ).toBe(false);
+  });
+
+  it('exposes consistent upload limits for avatars (5 MB) and jewels (15 MB)', () => {
+    expect(MAX_AVATAR_IMAGE_MB).toBe(5);
+    expect(MAX_AVATAR_IMAGE_BYTES).toBe(5 * 1024 * 1024);
+    expect(MAX_JEWEL_IMAGE_MB).toBe(15);
+    expect(MAX_JEWEL_IMAGE_BYTES).toBe(15 * 1024 * 1024);
   });
 });

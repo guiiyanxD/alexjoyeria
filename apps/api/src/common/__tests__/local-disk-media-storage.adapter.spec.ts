@@ -1,3 +1,4 @@
+import { MAX_JEWEL_IMAGE_BYTES } from '@alex-joyeria/shared-schemas';
 import { ConfigService } from '@nestjs/config';
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
@@ -36,15 +37,44 @@ describe('LocalDiskMediaStorageAdapter', () => {
     ).rejects.toThrow(ValidationDomainException);
   });
 
-  it('rejects payloads exceeding 5 MB', async () => {
-    const oversized = Buffer.alloc(5 * 1024 * 1024 + 10, 0xff);
+  it('rejects default payloads exceeding 5 MB and enforces 15 MB limit for jewels', async () => {
+    const oversizedAvatar = Buffer.alloc(5 * 1024 * 1024 + 10, 0xff);
     await expect(
       adapter.saveImage({
-        buffer: oversized,
+        buffer: oversizedAvatar,
+        folder: 'avatars',
+        maxDimension: 400,
+      }),
+    ).rejects.toThrow('5 MB');
+
+    const jpegHeader = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
+    const over6MbPayload = Buffer.concat([
+      jpegHeader,
+      Buffer.alloc(6 * 1024 * 1024, 0x00),
+    ]);
+    try {
+      await adapter.saveImage({
+        buffer: over6MbPayload,
         folder: 'jewels',
         maxDimension: 1200,
+        maxSizeBytes: MAX_JEWEL_IMAGE_BYTES,
+      });
+      throw new Error('Expected image processing error for truncated JPEG payload');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ValidationDomainException);
+      expect((err as Error).message).not.toContain('5 MB');
+      expect((err as Error).message).not.toContain('15 MB');
+    }
+
+    const oversizedJewel = Buffer.alloc(MAX_JEWEL_IMAGE_BYTES + 10, 0xff);
+    await expect(
+      adapter.saveImage({
+        buffer: oversizedJewel,
+        folder: 'jewels',
+        maxDimension: 1200,
+        maxSizeBytes: MAX_JEWEL_IMAGE_BYTES,
       }),
-    ).rejects.toThrow(ValidationDomainException);
+    ).rejects.toThrow('15 MB');
   });
 
   it('sanitizes valid PNG to WebP, serves it, and prevents path traversal', async () => {
