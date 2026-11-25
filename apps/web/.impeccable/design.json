@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-25T06:52:00-04:00",
+  "generatedAt": "2026-11-25T07:19:00-04:00",
   "title": "Design System: ALEX JOYERÍA",
   "extensions": {
     "colorMeta": {
@@ -307,7 +307,7 @@
     "dos": [
       "Do calibrar siempre cualquier variante de #DDBE78 manteniendo contraste mínimo >= 4.5:1 en textos/botones (usando #826525 sobre claro y #DDBE78 con #14120E en oscuro).",
       "Do aplicar tabular-nums en precios, pesos (4.5 g), SKU y unidades de stock.",
-      "Do implementar los 5 estados visuales (Idle, Hover/Focus, Loading Skeleton, Empty State con CTA y Error inline con reintento) en toda vista de datos.",
+      "Do implementar los estados visuales (Idle, Hover, Focus, Loading Skeleton, Empty State con CTA y Error inline con reintento) en toda vista de datos.",
       "Do adaptar el logotipo en /login entre logo.jpeg (mix-blend-multiply en claro) y <BrandLogo /> vectorial en oscuro para evitar recortes rectangulares.",
       "Do mantener áreas táctiles >= 44×44px en móvil y foco cíclico atrapado (useFocusTrap) en todo Dialog o Sheet."
     ],
