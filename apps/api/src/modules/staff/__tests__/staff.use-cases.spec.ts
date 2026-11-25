@@ -113,8 +113,8 @@ class InMemoryStaffRepository extends StaffRepositoryPort {
     const dto = current.toDto();
     const updated = new StaffUserEntity({
       ...dto,
-      fullName: input.fullName,
-      phone: input.phone,
+      fullName: input.fullName ?? dto.fullName,
+      phone: input.phone !== undefined ? input.phone : dto.phone,
       passwordHash: input.newPasswordHash ?? current.passwordHash,
       tokenVersion: 1,
       createdAt: new Date(dto.createdAt),
@@ -311,8 +311,19 @@ describe('Staff & Profile Use Cases', () => {
       confirmPassword: 'NewPassword2',
     });
     expect(updated.profile.fullName).toBe('Alex Actualizado');
+    expect(updated.profile.phone).toBe('+591 71234567');
     expect(updated.profile.email).toBe('admin@alexjoyeria.com');
     expect(revocation.rotatedUserIds).toEqual(['admin-1']);
+
+    // Partial password-only update preserves existing fullName and phone
+    const passwordOnly = await updateProfile.execute('admin-1', {
+      currentPassword: 'NewPassword2',
+      newPassword: 'NewPassword3',
+      confirmPassword: 'NewPassword3',
+    });
+    expect(passwordOnly.profile.fullName).toBe('Alex Actualizado');
+    expect(passwordOnly.profile.phone).toBe('+591 71234567');
+    expect(revocation.rotatedUserIds).toEqual(['admin-1', 'admin-1']);
 
     const storage = new FakeMediaStorage();
     const uploadAvatar = new UpdateOwnAvatarUseCase(repo, storage);

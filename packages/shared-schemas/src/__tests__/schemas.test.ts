@@ -5,6 +5,7 @@ import {
   calculateMarginPercent,
   calculateProfit,
   calculateSuggestedSalePrice,
+  changeOwnPasswordSchema,
   computeStockStatus,
   createJewelSchema,
   createStaffSchema,
@@ -15,6 +16,7 @@ import {
   sellerUpdateJewelSchema,
   updateFinancialSettingsSchema,
   updateOperationalSettingsSchema,
+  updateOwnPersonalInfoSchema,
   updateOwnProfileSchema,
   updateStoreSettingsSchema,
 } from '../index.js';
@@ -77,6 +79,28 @@ describe('Auth & Staff Contracts', () => {
       confirmPassword: 'NewPassword2',
     });
     expect(valid.success).toBe(true);
+
+    expect(updateOwnProfileSchema.safeParse({}).success).toBe(false);
+    expect(
+      updateOwnProfileSchema.safeParse({
+        currentPassword: 'OldPassword1',
+        newPassword: 'NewPassword2',
+        confirmPassword: 'NewPassword2',
+      }).success,
+    ).toBe(true);
+    expect(
+      updateOwnPersonalInfoSchema.safeParse({
+        fullName: 'Lucía Gómez',
+        phone: null,
+      }).success,
+    ).toBe(true);
+    expect(
+      changeOwnPasswordSchema.safeParse({
+        currentPassword: 'OldPassword1',
+        newPassword: 'NewPassword2',
+        confirmPassword: 'NewPassword2',
+      }).success,
+    ).toBe(true);
   });
 });
 

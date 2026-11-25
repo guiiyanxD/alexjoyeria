@@ -42,7 +42,7 @@ export const resetStaffPasswordSchema = z
   })
   .strict();
 
-export const updateOwnProfileSchema = z
+export const updateOwnPersonalInfoSchema = z
   .object({
     fullName: z
       .string()
@@ -55,15 +55,63 @@ export const updateOwnProfileSchema = z
       .max(40, 'El teléfono no puede superar los 40 caracteres')
       .nullable()
       .optional(),
+  })
+  .strict();
+
+export const changeOwnPasswordSchema = z
+  .object({
+    currentPassword: z
+      .string()
+      .min(1, 'Ingresa tu contraseña actual para cambiarla'),
+    newPassword: passwordSchema,
+    confirmPassword: z.string().min(1, 'Confirma tu nueva contraseña'),
+  })
+  .strict()
+  .superRefine((data, ctx) => {
+    if (data.newPassword !== data.confirmPassword) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Las contraseñas no coinciden',
+        path: ['confirmPassword'],
+      });
+    }
+  });
+
+export const updateOwnProfileSchema = z
+  .object({
+    fullName: z
+      .string()
+      .trim()
+      .min(2, 'El nombre completo debe tener al menos 2 caracteres')
+      .max(150, 'El nombre completo no puede superar los 150 caracteres')
+      .optional(),
+    phone: z
+      .string()
+      .trim()
+      .max(40, 'El teléfono no puede superar los 40 caracteres')
+      .nullable()
+      .optional(),
     currentPassword: z.string().min(1).optional(),
     newPassword: passwordSchema.optional(),
     confirmPassword: z.string().optional(),
   })
   .strict()
   .superRefine((data, ctx) => {
+    const hasPersonalUpdate =
+      data.fullName !== undefined || data.phone !== undefined;
     const wantsPasswordChange = Boolean(
       data.currentPassword || data.newPassword || data.confirmPassword,
     );
+
+    if (!hasPersonalUpdate && !wantsPasswordChange) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          'Debes enviar al menos un dato personal o cambio de contraseña',
+      });
+      return;
+    }
+
     if (!wantsPasswordChange) {
       return;
     }
@@ -115,6 +163,10 @@ export const staffMemberSchema = z.object({
 export type CreateStaffInput = z.infer<typeof createStaffSchema>;
 export type ToggleStaffStatusInput = z.infer<typeof toggleStaffStatusSchema>;
 export type ResetStaffPasswordInput = z.infer<typeof resetStaffPasswordSchema>;
+export type UpdateOwnPersonalInfoInput = z.infer<
+  typeof updateOwnPersonalInfoSchema
+>;
+export type ChangeOwnPasswordInput = z.infer<typeof changeOwnPasswordSchema>;
 export type UpdateOwnProfileInput = z.infer<typeof updateOwnProfileSchema>;
 export type StaffQueryInput = z.infer<typeof staffQuerySchema>;
 export type StaffMemberDto = z.infer<typeof staffMemberSchema>;

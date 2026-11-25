@@ -31,21 +31,22 @@
 
 ## 2. Feature 1: Autenticación, Primer Ingreso y Mi Perfil
 
-### 2.1. Inicio de Sesión (`/login`)
-* El usuario ingresa `email` y `password`.
+### 2.1. Inicio de Sesión (`/login`) y Primer Ingreso (`/change-password`)
+* El usuario ingresa `email` y `password` (en `/login`) o define su nueva contraseña personal (en `/change-password`) con validación inline vinculada por campo (`aria-describedby`), botones accesibles ver/ocultar contraseña (`>= 44×44px` en móvil `< 768px`), atributos `autoComplete` estandarizados (`email`, `current-password`, `new-password`) y selector de tema Claro/Oscuro en ambas vistas.
 * Si `is_active === false`, el backend responde `401 Unauthorized` con mensaje claro: *"Tu cuenta se encuentra desactivada. Contacta al administrador."*
-* Si `must_change_password === true`, la aplicación redirige automáticamente a `/change-password` bloqueando el acceso al resto de rutas hasta completar el cambio de clave.
+* Si `must_change_password === true`, la aplicación redirige automáticamente a `/change-password` bloqueando el acceso al resto de rutas hasta completar el cambio de clave (permitiendo cerrar sesión de forma segura).
 
 ### 2.2. Mi Perfil (`/profile`)
+* **Estado de carga y recuperación:** Muestra `Skeleton` estructural al cargar y alerta inline con botón `Reintentar` si falla la carga inicial del perfil.
 * **Campos visibles de solo lectura (inmutables por el usuario):**
   * `Email` (siempre inmutable desde la creación).
   * `Rol` (`Administrador` o `Vendedor`).
   * `Estado de cuenta` (`Activo`).
-* **Campos editables:**
-  * `Nombre completo` (`fullName`).
-  * `Teléfono` (`phone`, opcional).
-  * `Fotografía / Avatar` (opcional, máx. 5 MB, optimizado a WebP `400x400`).
-  * `Cambio de contraseña`: requiere contraseña actual + nueva contraseña + confirmación.
+* **Fotografía / Avatar (`POST /api/v1/profile/avatar`):**
+  * Botón **Actualizar foto** (opcional; no incluye eliminación individual en el MVP) con validación cliente estricta de formato (`JPG`, `PNG`, `WebP`) y tamaño (`<= 5 MB`), indicador de progreso en carga y optimización a WebP `400x400` en servidor.
+* **Edición separada en dos formularios independientes (`PATCH /api/v1/profile` parcial):**
+  * **Datos personales:** `Nombre completo` (`fullName`) y `Teléfono` (`phone`, opcional) con validación y guardado independiente sin afectar la contraseña.
+  * **Seguridad / Cambiar contraseña:** `Contraseña actual` + `Nueva contraseña` + `Confirmar nueva`, con botones ver/ocultar clave accesibles, `autoComplete` estandarizado, errores inline por campo y rotación de sesión sin sobrescribir `fullName` ni `phone`.
 
 ---
 

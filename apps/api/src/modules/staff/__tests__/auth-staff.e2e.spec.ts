@@ -110,12 +110,80 @@ describe('Auth & Staff Integration (PostgreSQL + HTTP Guards)', () => {
       })
       .expect(400);
 
-    // 6. Admin deactivates seller -> seller's unexpired JWT is blocked IMMEDIATELY
+    // Partial profile update preserves personal fields when updating password separately
+    const personalUpdate = await sellerAgent
+      .patch('/api/v1/profile')
+      .send({
+        fullName: 'Vendedor E2E Actualizado',
+        phone: '+591 70001111',
+      })
+      .expect(200);
+    expect(personalUpdate.body.data.fullName).toBe('Vendedor E2E Actualizado');
+    expect(personalUpdate.body.data.phone).toBe('+591 70001111');
+
+    const expectClearedSessionCookies = (
+      setCookieHeader: string[] | string | undefined,
+    ): void => {
+      const cookies = Array.isArray(setCookieHeader)
+        ? setCookieHeader
+        : setCookieHeader
+          ? [setCookieHeader]
+          : [];
+      expect(
+        cookies.some((cookie) => cookie.startsWith('aj_access_token=;')),
+      ).toBe(true);
+      expect(
+        cookies.some((cookie) => cookie.startsWith('aj_refresh_token=;')),
+      ).toBe(true);
+    };
+
+    const missingTokenRes = await request(app.getHttpServer())
+      .get('/api/v1/profile')
+      .expect(401);
+    expect(missingTokenRes.body.error.code).toBe('ACCESS_TOKEN_MISSING');
+    expect(missingTokenRes.headers['set-cookie']).toBeUndefined();
+
+    const staleSellerAgent = request.agent(app.getHttpServer());
+    await staleSellerAgent
+      .post('/api/v1/auth/login')
+      .send({
+        email: testSellerEmail,
+        password: 'UpdatedSellerPass2',
+      })
+      .expect(200);
+
+    await sellerAgent.patch('/api/v1/profile').send({}).expect(400);
+
+    const passwordOnlyUpdate = await sellerAgent
+      .patch('/api/v1/profile')
+      .send({
+        currentPassword: 'UpdatedSellerPass2',
+        newPassword: 'UpdatedSellerPass3',
+        confirmPassword: 'UpdatedSellerPass3',
+      })
+      .expect(200);
+    expect(passwordOnlyUpdate.body.data.fullName).toBe(
+      'Vendedor E2E Actualizado',
+    );
+    expect(passwordOnlyUpdate.body.data.phone).toBe('+591 70001111');
+
+    // Stale token version must be rejected with SESSION_REVOKED and clear session cookies
+    const revokedRes = await staleSellerAgent
+      .get('/api/v1/profile')
+      .expect(401);
+    expect(revokedRes.body.error.code).toBe('SESSION_REVOKED');
+    expectClearedSessionCookies(revokedRes.headers['set-cookie']);
+
+    // 6. Admin deactivates seller -> seller's unexpired JWT is blocked IMMEDIATELY and clears cookies
     await adminAgent
       .patch(`/api/v1/staff/${sellerId}/status`)
       .send({ isActive: false })
       .expect(200);
 
-    await sellerAgent.get('/api/v1/profile').expect(401);
+    const deactivatedRes = await sellerAgent
+      .get('/api/v1/profile')
+      .expect(401);
+    expect(deactivatedRes.body.error.code).toBe('USER_INACTIVE');
+    expectClearedSessionCookies(deactivatedRes.headers['set-cookie']);
   });
 });

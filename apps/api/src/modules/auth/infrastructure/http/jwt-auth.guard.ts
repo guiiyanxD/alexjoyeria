@@ -1,6 +1,12 @@
-import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  Optional,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
-import { Request } from 'express';
+import { Request, Response } from 'express';
 import {
   ForbiddenDomainException,
   UnauthorizedDomainException,
@@ -12,6 +18,7 @@ import {
 } from '../../../../common/infrastructure/http/auth-decorators';
 import { AuthUserReaderPort } from '../../application/ports/out/auth-user-reader.port';
 import { TokenServicePort } from '../../application/ports/out/token-service.port';
+import { clearAuthSessionCookies } from './auth-cookies.helper';
 
 export const ACCESS_TOKEN_COOKIE = 'aj_access_token';
 export const REFRESH_TOKEN_COOKIE = 'aj_refresh_token';
@@ -23,11 +30,17 @@ interface RequestWithAuth extends Request {
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
+  private readonly secureCookies: boolean;
+
   constructor(
     private readonly reflector: Reflector,
     private readonly tokenService: TokenServicePort,
     private readonly authUserReader: AuthUserReaderPort,
-  ) {}
+    @Optional() configService?: ConfigService,
+  ) {
+    this.secureCookies =
+      configService?.get<string>('COOKIE_SECURE', 'false') === 'true';
+  }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
@@ -55,8 +68,16 @@ export class JwtAuthGuard implements CanActivate {
       );
     }
 
+    const clearRevokedCookies = (): void => {
+      clearAuthSessionCookies(
+        context.switchToHttp().getResponse<Response>(),
+        this.secureCookies,
+      );
+    };
+
     const user = await this.authUserReader.findById(payload.sub);
     if (!user || !user.isActive) {
+      clearRevokedCookies();
       throw new UnauthorizedDomainException(
         'Tu cuenta se encuentra desactivada. Contacta al administrador.',
         'USER_INACTIVE',
@@ -64,6 +85,7 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     if (user.tokenVersion !== payload.tv) {
+      clearRevokedCookies();
       throw new UnauthorizedDomainException(
         'Tu sesión fue revocada. Inicia sesión nuevamente.',
         'SESSION_REVOKED',

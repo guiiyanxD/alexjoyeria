@@ -69,26 +69,29 @@ export async function apiRequest<T>(
     credentials: 'include',
   });
 
-  if (
-    response.status === 401 &&
-    retryOnUnauthorized &&
-    !normalizedPath.startsWith('/auth/login') &&
-    !normalizedPath.startsWith('/auth/refresh')
-  ) {
-    const bodyText = await response.clone().text();
-    const isInactive = bodyText.includes('USER_INACTIVE');
-    if (!isInactive) {
-      const refreshed = await attemptSilentRefresh();
-      if (refreshed) {
-        return apiRequest<T>(path, options, false);
-      }
-    }
-  }
-
   const payload = (await response.json().catch(() => null)) as
     | ApiSuccessResponse<T>
     | ApiErrorResponse
     | null;
+
+  const errorCode = payload && !payload.success ? payload.error.code : null;
+  const isRefreshableUnauthorized =
+    !errorCode ||
+    errorCode === 'ACCESS_TOKEN_MISSING' ||
+    errorCode === 'INVALID_ACCESS_TOKEN';
+
+  if (
+    response.status === 401 &&
+    retryOnUnauthorized &&
+    !normalizedPath.startsWith('/auth/login') &&
+    !normalizedPath.startsWith('/auth/refresh') &&
+    isRefreshableUnauthorized
+  ) {
+    const refreshed = await attemptSilentRefresh();
+    if (refreshed) {
+      return apiRequest<T>(path, options, false);
+    }
+  }
 
   if (!response.ok || !payload || !payload.success) {
     const errPayload = payload && !payload.success ? payload.error : null;

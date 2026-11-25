@@ -168,16 +168,22 @@ export class DrizzleStaffRepository extends StaffRepositoryPort {
   async updateOwnProfile(
     input: UpdateOwnProfileRecordInput,
   ): Promise<StaffUserEntity> {
+    const updates: Partial<typeof users.$inferInsert> = {
+      updatedAt: new Date(),
+    };
+    if (input.fullName !== undefined) {
+      updates.fullName = input.fullName;
+    }
+    if (input.phone !== undefined) {
+      updates.phone = input.phone;
+    }
+    if (input.newPasswordHash) {
+      updates.passwordHash = input.newPasswordHash;
+    }
+
     const [updated] = await this.drizzle.db
       .update(users)
-      .set({
-        fullName: input.fullName,
-        phone: input.phone,
-        ...(input.newPasswordHash
-          ? { passwordHash: input.newPasswordHash }
-          : {}),
-        updatedAt: new Date(),
-      })
+      .set(updates)
       .where(eq(users.id, input.userId))
       .returning();
 
