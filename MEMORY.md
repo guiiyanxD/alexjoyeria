@@ -43,6 +43,8 @@
 * [x] **Fase 5 (Catalog Config, Settings & Jewels Inventory):** Categorías, materiales, ganancia default `$150`, inventario SKU/WebP, escritura ciega `SELLER`, ledger atómico `FOR UPDATE` (25/25 tests).
 * [x] **Fase 6 (Frontend ALEX JOYERÍA Light/Dark):** Next.js 14 App Router, Edge Middleware (`jose`), paleta `#ddbe78` (0 hex JSX), Login, Inventario Cuadrícula/Tabla sin KPIs, Personal, Perfil y Settings.
 * [x] **Fase 7 (Docker Full Multi-Stage & Hardening):** Dockerfiles multi-stage (`turbo prune`), volumen `/data/uploads`, perfil `full` healthy y 3/3 Auditorías en `APROBADO`.
+* [x] **Impeccable & Design Context:** `apps/web/PRODUCT.md`, mapa compacto `apps/web/DESIGN.md` (`.impeccable/design-full.md`), `design.json` v2, `buildPath: "code"` y `doctor` limpio (`0` hallazgos).
+* [x] **Fase 8 (Settings Hub, Sub-rutas & Auth Hardening):** `/settings` como Hub en 3 bloques (`Operación y Finanzas`, `Equipo y Accesos`, `Catálogos`), sub-rutas `/settings/{finance,operations,staff,categories,materials}` con barra contextual en 1 click y `?action=create`, `Personal` fuera del sidebar (`/staff` redirige), `PATCH /settings` parcial, guardas Open Redirect + `mustChangePassword` (10/10 schemas + 18/18 API tests, 3/3 Auditorías `APROBADO`).
 
 ---
 

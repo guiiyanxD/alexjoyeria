@@ -13,6 +13,8 @@ import {
   branchInventory,
   inventoryMovements,
   jewels,
+  storeSettings,
+  StoreSettingsRow,
   users,
 } from '../../../infrastructure/database/schema';
 
@@ -23,6 +25,7 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
   const testSellerEmail = `seller.inv.e2e.${Date.now()}@alexjoyeria.com`;
   let createdJewelId: string | null = null;
   let uploadedImagePath: string | null = null;
+  let initialSettingsSnapshot: StoreSettingsRow | null = null;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -38,6 +41,9 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
 
     drizzle = app.get(DrizzleService);
     mediaStorage = app.get(MediaStoragePort);
+
+    const [snapshot] = await drizzle.db.select().from(storeSettings).limit(1);
+    initialSettingsSnapshot = snapshot ?? null;
   });
 
   afterAll(async () => {
@@ -45,20 +51,37 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
       await mediaStorage.deleteImage(uploadedImagePath);
     }
     if (drizzle) {
-      if (createdJewelId) {
+      try {
+        if (initialSettingsSnapshot) {
+          await drizzle.db
+            .update(storeSettings)
+            .set({
+              storeName: initialSettingsSnapshot.storeName,
+              currencyCode: initialSettingsSnapshot.currencyCode,
+              currencySymbol: initialSettingsSnapshot.currencySymbol,
+              displayDecimals: initialSettingsSnapshot.displayDecimals,
+              defaultProfitAmount: initialSettingsSnapshot.defaultProfitAmount,
+              lowStockThreshold: initialSettingsSnapshot.lowStockThreshold,
+              updatedAt: initialSettingsSnapshot.updatedAt,
+            })
+            .where(eq(storeSettings.id, initialSettingsSnapshot.id));
+        }
+      } finally {
+        if (createdJewelId) {
+          await drizzle.db
+            .delete(inventoryMovements)
+            .where(eq(inventoryMovements.jewelId, createdJewelId));
+          await drizzle.db
+            .delete(branchInventory)
+            .where(eq(branchInventory.jewelId, createdJewelId));
+          await drizzle.db
+            .delete(jewels)
+            .where(eq(jewels.id, createdJewelId));
+        }
         await drizzle.db
-          .delete(inventoryMovements)
-          .where(eq(inventoryMovements.jewelId, createdJewelId));
-        await drizzle.db
-          .delete(branchInventory)
-          .where(eq(branchInventory.jewelId, createdJewelId));
-        await drizzle.db
-          .delete(jewels)
-          .where(eq(jewels.id, createdJewelId));
+          .delete(users)
+          .where(sql`LOWER(${users.email}) = ${testSellerEmail}`);
       }
-      await drizzle.db
-        .delete(users)
-        .where(sql`LOWER(${users.email}) = ${testSellerEmail}`);
     }
     if (app) {
       await app.close();
@@ -104,8 +127,12 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
       })
       .expect(200);
 
-    // 2. Settings access control
+    // 2. Settings access control + partial segment validation
     await sellerAgent.get('/api/v1/settings').expect(403);
+    await sellerAgent
+      .patch('/api/v1/settings')
+      .send({ defaultProfitAmount: 200 })
+      .expect(403);
     const opSettings = await sellerAgent
       .get('/api/v1/settings/operational')
       .expect(200);
@@ -113,6 +140,50 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
 
     const adminSettings = await adminAgent.get('/api/v1/settings').expect(200);
     expect(adminSettings.body.data.currencyCode).toBe('USD');
+
+    await adminAgent.patch('/api/v1/settings').send({}).expect(400);
+    await adminAgent
+      .patch('/api/v1/settings')
+      .send({ unknownField: 1 })
+      .expect(400);
+
+    // Partial update: finance block does not wipe operations block & vice-versa
+    const financePatchRes = await adminAgent
+      .patch('/api/v1/settings')
+      .send({
+        currencyCode: 'USD',
+        currencySymbol: '$',
+        displayDecimals: 2,
+        defaultProfitAmount: 175,
+      })
+      .expect(200);
+    expect(financePatchRes.body.data.defaultProfitAmount).toBe(175);
+    expect(financePatchRes.body.data.storeName).toBe(
+      adminSettings.body.data.storeName,
+    );
+
+    const opsPatchRes = await adminAgent
+      .patch('/api/v1/settings')
+      .send({
+        storeName: 'ALEX JOYERÍA',
+        lowStockThreshold: 4,
+      })
+      .expect(200);
+    expect(opsPatchRes.body.data.lowStockThreshold).toBe(4);
+    expect(opsPatchRes.body.data.defaultProfitAmount).toBe(175);
+
+    // Restore original settings for subsequent jewel tests ($150 profit, 0 dec, threshold 3)
+    await adminAgent
+      .patch('/api/v1/settings')
+      .send({
+        storeName: adminSettings.body.data.storeName,
+        currencyCode: adminSettings.body.data.currencyCode,
+        currencySymbol: adminSettings.body.data.currencySymbol,
+        displayDecimals: adminSettings.body.data.displayDecimals,
+        defaultProfitAmount: adminSettings.body.data.defaultProfitAmount,
+        lowStockThreshold: adminSettings.body.data.lowStockThreshold,
+      })
+      .expect(200);
 
     // 3. Catalog config lookup & RBAC
     const categoriesRes = await sellerAgent

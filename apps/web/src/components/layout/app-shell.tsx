@@ -10,7 +10,6 @@ import {
   Settings,
   Sun,
   UserCircle,
-  Users,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -32,7 +31,6 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { href: '/inventory', label: 'Inventario', icon: Gem },
-  { href: '/staff', label: 'Personal', icon: Users, adminOnly: true },
   { href: '/settings', label: 'Configuración', icon: Settings, adminOnly: true },
   { href: '/profile', label: 'Mi Perfil', icon: UserCircle },
 ];
@@ -106,7 +104,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           onClick={toggleTheme}
           aria-label="Cambiar tema claro u oscuro"
           className={cn(
-            'flex min-h-[40px] w-full items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
+            'flex min-h-[44px] w-full items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold md:min-h-[40px]',
             isCompact && 'justify-center px-2',
           )}
         >
@@ -145,7 +143,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <p className="truncate text-xs font-semibold text-foreground">
                   {user.fullName}
                 </p>
-                <Badge tone="gold" className="mt-0.5 text-[10px] px-2 py-0">
+                <Badge tone="gold" className="mt-0.5 px-2 py-0 text-xs">
                   {roleLabel}
                 </Badge>
               </div>
@@ -241,6 +239,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               type="button"
               variant="ghost"
               size="icon"
+              className="min-h-[44px] min-w-[44px]"
               onClick={() => setMobileNavOpen(true)}
               aria-label="Abrir menú"
             >
@@ -252,6 +251,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             type="button"
             variant="ghost"
             size="icon"
+            className="min-h-[44px] min-w-[44px]"
             onClick={toggleTheme}
             aria-label="Cambiar tema claro u oscuro"
           >
