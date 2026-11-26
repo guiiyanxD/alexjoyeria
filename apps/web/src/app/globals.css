@@ -126,3 +126,68 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  :root,
+  .dark {
+    color-scheme: light;
+    --background: #ffffff;
+    --background-rgb: 255 255 255;
+    --surface-subtle: #f6f3ec;
+    --surface-subtle-rgb: 246 243 236;
+    --card: #ffffff;
+    --card-rgb: 255 255 255;
+    --foreground: #171511;
+    --foreground-rgb: 23 21 17;
+    --muted-foreground: #4a443a;
+    --muted-foreground-rgb: 74 68 58;
+    --border: #d9d1c0;
+    --border-rgb: 217 209 192;
+    --brand-gold: #826525;
+    --brand-gold-rgb: 130 101 37;
+    --primary: #826525;
+    --primary-rgb: 130 101 37;
+    --primary-hover: #6b521c;
+    --primary-hover-rgb: 107 82 28;
+    --primary-foreground: #ffffff;
+    --primary-foreground-rgb: 255 255 255;
+    --accent-surface: #f7f0df;
+    --accent-surface-rgb: 247 240 223;
+    --accent-foreground: #594314;
+    --accent-foreground-rgb: 89 67 20;
+    --success: #1f6f4a;
+    --success-rgb: 31 111 74;
+    --success-surface: #eaf7f0;
+    --success-surface-rgb: 234 247 240;
+    --warning: #9a5b13;
+    --warning-rgb: 154 91 19;
+    --warning-surface: #fdf3e3;
+    --warning-surface-rgb: 253 243 227;
+    --destructive: #b42318;
+    --destructive-rgb: 180 35 24;
+    --destructive-surface: #feeceb;
+    --destructive-surface-rgb: 254 236 235;
+  }
+
+  body:has(#pos-printable-receipt) > :not(:has(#pos-printable-receipt)) {
+    display: none !important;
+  }
+
+  body:has(#pos-printable-receipt) [role="dialog"] {
+    position: static !important;
+    max-width: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  body:has(#pos-printable-receipt) [data-dialog-scroll] {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}

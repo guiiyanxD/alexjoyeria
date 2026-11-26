@@ -56,7 +56,8 @@ export async function middleware(request: NextRequest) {
 
   if (PUBLIC_PATHS.includes(pathname)) {
     if (verifiedPayload) {
-      const target = verifiedPayload.mcp ? '/change-password' : '/inventory';
+      const home = verifiedPayload.role === 'SELLER' ? '/pos' : '/inventory';
+      const target = verifiedPayload.mcp ? '/change-password' : home;
       return NextResponse.redirect(new URL(target, request.url));
     }
     return NextResponse.next();
@@ -74,15 +75,22 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/change-password', request.url));
   }
 
+  const defaultHome =
+    verifiedPayload.role === 'SELLER' ? '/pos' : '/inventory';
+
+  if (pathname === '/') {
+    return NextResponse.redirect(new URL(defaultHome, request.url));
+  }
+
   if (!verifiedPayload.mcp && pathname === '/change-password') {
-    return NextResponse.redirect(new URL('/inventory', request.url));
+    return NextResponse.redirect(new URL(defaultHome, request.url));
   }
 
   if (
     verifiedPayload.role !== 'ADMIN' &&
     ADMIN_ONLY_PREFIXES.some((prefix) => pathname.startsWith(prefix))
   ) {
-    return NextResponse.redirect(new URL('/inventory', request.url));
+    return NextResponse.redirect(new URL(defaultHome, request.url));
   }
 
   return NextResponse.next();

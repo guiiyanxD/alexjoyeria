@@ -49,6 +49,7 @@ flowchart TD
             M_CAT["catalog-config (Categorías & Materiales)"]
             M_SET["settings (Moneda, Ganancia Default, Umbral Stock)"]
             M_INV["inventory (Joyas, Stock por Sede, Movimientos)"]
+            M_SAL["sales (POS, Estrategias Pago/Moneda, Ventas ACID)"]
         end
     end
 
@@ -88,7 +89,8 @@ joyeria/
 │   │   │       ├── staff/
 │   │       │       ├── catalog-config/
 │   │       │       ├── settings/
-│   │       │       └── inventory/
+│   │       │       ├── inventory/
+│   │       │       └── sales/          # POS ACID, Estrategias Pago/Moneda, Ventas
 │   │   └── drizzle/                    # Migraciones SQL y seed idempotente
 │   └── web/                            # Frontend Next.js App Router (Puerto 3000)
 │       ├── public/images/              # Logo e imágenes estáticas
@@ -119,7 +121,8 @@ joyeria/
 | `staff` | Gestión de personal por `ADMIN` (alta, activar/desactivar, reset password) y autogestión de perfil (email inmutable). | `StaffUser`, `UserProfile` | `PasswordHasherPort`, `SessionRevocationPort`, `MediaStoragePort` |
 | `catalog-config` | Administración de catálogos maestros de joyería para evitar duplicados y habilitar filtros limpios. | `Category`, `Material` | Repositorios Drizzle |
 | `settings` | Configuración global de la tienda (moneda, 0 decimales UI, ganancia sugerida `$150`, umbral de stock bajo). | `StoreSettings` | Repositorio Drizzle |
-| `inventory` | Gestión integral de joyas (SKU, foto WebP, peso, precios, ganancia en servidor, escritura ciega `SELLER`, stock por sede e historial inmutable). | `Jewel`, `BranchInventory`, `InventoryMovement` | `MediaStoragePort` (`sharp` + disk), `BranchContextPort`, `SettingsReaderPort` |
+| `inventory` | Gestión integral de joyas (SKU, foto WebP, peso, precios, ganancia en servidor, escritura ciega `SELLER`, stock por sede e historial inmutable). | `Jewel`, `BranchInventory`, `InventoryMovement` | `MediaStoragePort` (`sharp` + disk), `BranchContextPort`, `SettingsReaderPort`, `InventorySaleStockPort` |
+| `sales` | Punto de venta POS ACID (`FOR UPDATE` ordenado + `idempotencyKey`), descuentos protegidos, estrategias de pago (`CASH`) y moneda (`$`/`Bs`), historial y anulación `ADMIN`. | `Sale`, `SaleItem` | `InventorySaleStockPort`, `BranchContextPort`, `PaymentMethodStrategy`, `CurrencyConversionStrategy` |
 
 ### Regla de Oro de Comunicación Inter-Módulos
 1. Un módulo **NUNCA** importa repositorios, esquemas Drizzle ni modelos internos de otro módulo.

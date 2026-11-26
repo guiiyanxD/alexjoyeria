@@ -16,8 +16,10 @@
 
 | Ruta Web (`apps/web`) | Acceso | Propósito Principal |
 | :--- | :--- | :--- |
-| `/login` | Público (redirige a `/inventory` si ya tiene sesión) | Inicio de sesión con email y contraseña. |
+| `/login` | Público (redirige a `/pos` para `SELLER` o `/inventory` para `ADMIN` si ya tiene sesión) | Inicio de sesión con email y contraseña. |
 | `/change-password` | Autenticado con `mustChangePassword = true` | Cambio obligatorio de contraseña inicial en primer ingreso o tras reset. |
+| `/pos` | Autenticado (`ADMIN`, `SELLER` — entrada principal post-login para `SELLER`) | **Punto de Venta (POS)** ACID en Efectivo (`$` o `Bs`), descuentos validados contra costo de llegada, cliente obligatorio o *Comprador casual* y comprobante `VTA-XXXX`. |
+| `/pos/sales` | Autenticado (`ADMIN`, `SELLER`) | Historial y reimpresión de ventas (`SELLER` ve solo sus ventas sin costos/ganancia; `ADMIN` ve todas con utilidad y puede anular de forma ACID). |
 | `/inventory` | Autenticado (`ADMIN`, `SELLER`) | Catálogo maestro e inventario de joyas (Vista conmutable Cuadrícula ↔ Tabla, **sin tarjetas KPI**). |
 | `/settings` | Solo `ADMIN` | **Hub de Configuración** en 3 bloques con accesos rápidos y conteos/estados vivos hacia Finanzas, Operación, Personal y Catálogos. |
 | `/settings/finance` | Solo `ADMIN` | Parámetros financieros: moneda (`USD`), símbolo, decimales visibles (`0`/`2`) y ganancia sugerida (`$150`). |
@@ -142,3 +144,34 @@
 * **Ajuste de Stock (`POST /api/v1/jewels/:id/stock-movements`):**
   * Permite registrar: `Ingreso / Reposición (RESTOCK)`, `Ajuste positivo (ADJUSTMENT_IN)`, `Salida / Ajuste negativo (ADJUSTMENT_OUT)` o `Corrección (CORRECTION)` con motivo obligatorio.
   * El backend valida en transacción con `FOR UPDATE` que `new_stock >= 0`.
+
+---
+
+## 6. Feature 5: Punto de Venta POS (`/pos`) y Ventas (`/pos/sales`)
+
+### 6.1. Navegación y Acceso Post-Login
+* **`Punto de Venta` (`/pos`):** Primer enlace del sidebar para `ADMIN` y `SELLER`. Al iniciar sesión, los usuarios con rol `SELLER` aterrizan directamente en `/pos` (`ADMIN` continúa entrando a `/inventory`).
+* **`Historial de ventas` (`/pos/sales`):** Acceso secundario discreto ubicado en la cabecera superior derecha de `/pos`, separado espacialmente del panel/botón de cobro. `SELLER` consulta únicamente sus propias ventas sin visualizar costos ni utilidad; `ADMIN` consulta todas las ventas con utilidad/margen y puede anularlas.
+
+### 6.2. Reglas de Venta, Descuentos y Transaccionalidad ACID (`POST /api/v1/sales`)
+* **Prevención estricta de doble venta (`ACID`):**
+  * Al confirmar el cobro, el backend abre una transacción PostgreSQL (`READ COMMITTED`), ordena los `jewelId` ascendentemente para evitar *deadlocks*, bloquea las filas de `branch_inventory` con **`SELECT ... FOR UPDATE`** verificando además `jewels.deleted_at IS NULL` y `stock >= quantity`.
+  * Si alguna unidad fue vendida segundos antes por otro miembro del personal, toda la operación hace *rollback* (`422 INSUFFICIENT_STOCK` / `409`) informando el stock real disponible.
+  * Exige **`idempotencyKey` (UUIDv7 único por borrador/intento de cobro)** con restricción `UNIQUE` en `sales` para evitar doble cobro o doble descuento ante doble pulsación o reintento de red.
+  * Descuenta atómicamente en `branch_inventory`, registra movimientos `SALE` en `inventory_movements` y asigna ticket correlativo atómico **`VTA-0001`…** mediante secuencia PostgreSQL (`sales_number_seq`).
+* **Descuento por unidad (habilitado para `ADMIN` y `SELLER`):**
+  * Tanto `ADMIN` como `SELLER` pueden ingresar un descuento en `$` por unidad (`unitDiscount >= 0`) en el carrito del POS (`unitPrice = officialSalePrice - unitDiscount`).
+  * El servidor valida estrictamente que **`unitPrice >= jewel.arrivalPrice`**. Si el descuento excede ese límite, rechaza toda la venta con `422 BELOW_ARRIVAL_PRICE`; en respuestas y errores al `SELLER` **jamás se expone** el valor de `arrivalPrice` ni `profit`.
+
+### 6.3. Patrón Estrategia: Método de Pago y Conversión de Moneda
+* **Método de pago (`PaymentMethodStrategy`):** En esta entrega opera **`Efectivo (CASH)`** sobre arquitectura extensible mediante estrategia e interfaz desacoplada para sumar futuros métodos (`CARD`, `QR`, etc.).
+* **Moneda de pago (`CurrencyConversionStrategy`):**
+  * Moneda oficial base de tienda: **`$ (USD)`**.
+  * El cliente puede pagar en **`$ (USD)`** o **`Bs (BOB)`**.
+  * Si elige **`Bs`**, se ingresa manualmente el **Tipo de Cambio del día** (`> 0`, máximo 2 decimales), convirtiendo `totalUSD * exchangeRate` a **`Bs` con 2 decimales** (`NUMERIC(12,2)`).
+  * Se registra `paymentCurrency`, `exchangeRate`, `paidTotalAmount`, **`amountTendered` (monto recibido en efectivo)** y **`changeAmount` (vuelto calculado)** en la moneda elegida (`$` o `Bs`), bloqueando el cobro si `amountTendered < paidTotalAmount`.
+
+### 6.4. Datos del Cliente, Comprobante y Anulación (`POST /api/v1/sales/:id/void`)
+* **Cliente obligatorio o `Comprador casual`:** Por defecto `Nombre` y `Teléfono` son obligatorios antes de cobrar; al activar el botón rápido **`Comprador casual`**, el POS permite cobrar sin datos personales registrando `isCasualCustomer = true`.
+* **Comprobante imprimible (`VTA-XXXX`):** Al confirmar la venta se abre un modal con el recibo listo para imprimir (`@media print` / `window.print()`), mostrando tienda, número de ticket, fecha, vendedor, cliente, ítems con descuento, total oficial `$`, moneda pagada, tipo de cambio (si fue `Bs`), monto recibido y vuelto (sin costos ni ganancias).
+* **Anulación ACID (exclusiva `ADMIN`):** Bloquea la fila de `sales` con `SELECT ... FOR UPDATE`, impide doble anulación (`409 SALE_ALREADY_VOIDED`), exige motivo (`>= 3` caracteres), marca `status = 'VOIDED'` y restituye las unidades a `branch_inventory` registrando movimientos `SALE_VOID`.

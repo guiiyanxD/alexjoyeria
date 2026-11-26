@@ -8,6 +8,7 @@ import {
   Menu,
   Moon,
   Settings,
+  ShoppingBag,
   Sun,
   UserCircle,
 } from 'lucide-react';
@@ -20,7 +21,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Sheet } from '@/components/ui/sheet';
 import { useAuth } from '@/lib/auth-context';
-import { cn, getInitials, getMediaUrl } from '@/lib/utils';
+import {
+  cn,
+  getDefaultHomePath,
+  getInitials,
+  getMediaUrl,
+} from '@/lib/utils';
 
 interface NavItem {
   href: string;
@@ -30,6 +36,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
+  { href: '/pos', label: 'Punto de Venta', icon: ShoppingBag },
   { href: '/inventory', label: 'Inventario', icon: Gem },
   { href: '/settings', label: 'Configuración', icon: Settings, adminOnly: true },
   { href: '/profile', label: 'Mi Perfil', icon: UserCircle },
@@ -186,7 +193,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Desktop & Tablet Sidebar */}
       <aside
         className={cn(
-          'hidden md:flex md:flex-col md:sticky md:top-0 md:h-screen border-r border-border bg-surface-subtle transition-[width] duration-200',
+          'hidden md:flex md:flex-col md:sticky md:top-0 md:h-screen border-r border-border bg-surface-subtle transition-[width] duration-200 print:hidden',
           collapsed ? 'w-[72px]' : 'w-[244px]',
         )}
       >
@@ -197,7 +204,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
         >
           <Link
-            href="/inventory"
+            href={getDefaultHomePath(user?.role)}
             className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold rounded-lg"
           >
             <BrandLogo compact={collapsed} />
@@ -233,7 +240,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Mobile Header + Main Workspace */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur-sm md:hidden">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur-sm md:hidden print:hidden">
           <div className="flex items-center gap-2">
             <Button
               type="button"

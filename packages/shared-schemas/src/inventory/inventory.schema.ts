@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { paginationQuerySchema, uuidSchema } from '../common/common.schema.js';
+import {
+  paginationQuerySchema,
+  roundMoney,
+  uuidSchema,
+} from '../common/common.schema.js';
 
 export const INVENTORY_MOVEMENT_TYPES = [
   'INITIAL_LOAD',
@@ -7,6 +11,8 @@ export const INVENTORY_MOVEMENT_TYPES = [
   'ADJUSTMENT_IN',
   'ADJUSTMENT_OUT',
   'CORRECTION',
+  'SALE',
+  'SALE_VOID',
 ] as const;
 export type InventoryMovementType = (typeof INVENTORY_MOVEMENT_TYPES)[number];
 
@@ -229,10 +235,6 @@ export const inventoryMovementResponseSchema = z.object({
   }),
   createdAt: z.string(),
 });
-
-export function roundMoney(value: number): number {
-  return Math.round((value + Number.EPSILON) * 100) / 100;
-}
 
 export function roundWeight(value: number): number {
   return Math.round((value + Number.EPSILON) * 1000) / 1000;

@@ -5,6 +5,17 @@ export const MAX_AVATAR_IMAGE_BYTES = MAX_AVATAR_IMAGE_MB * 1024 * 1024;
 export const MAX_JEWEL_IMAGE_MB = 15;
 export const MAX_JEWEL_IMAGE_BYTES = MAX_JEWEL_IMAGE_MB * 1024 * 1024;
 
+export function roundMoney(value: number): number {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+export function hasAtMostTwoDecimals(value: number): boolean {
+  return (
+    Number.isFinite(value) &&
+    Math.abs(Math.round(value * 100) - value * 100) < 1e-6
+  );
+}
+
 export const uuidSchema = z.string().uuid('Identificador UUID inválido');
 
 export const idParamSchema = z.object({

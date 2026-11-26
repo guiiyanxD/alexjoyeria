@@ -121,7 +121,7 @@ export const inventoryMovements = pgTable(
     index('idx_inv_movements_branch_date').on(table.branchId, table.createdAt),
     check(
       'chk_inv_movements_type',
-      sql`${table.type} IN ('INITIAL_LOAD', 'RESTOCK', 'ADJUSTMENT_IN', 'ADJUSTMENT_OUT', 'CORRECTION')`,
+      sql`${table.type} IN ('INITIAL_LOAD', 'RESTOCK', 'ADJUSTMENT_IN', 'ADJUSTMENT_OUT', 'CORRECTION', 'SALE', 'SALE_VOID')`,
     ),
     check('chk_inv_movements_delta_nonzero', sql`${table.quantityDelta} <> 0`),
     check(

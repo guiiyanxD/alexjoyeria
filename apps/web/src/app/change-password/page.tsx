@@ -15,6 +15,7 @@ import { PasswordField } from '@/components/ui/password-field';
 import { ThemeToggleButton } from '@/components/ui/theme-toggle';
 import { apiRequest, ApiClientError } from '@/lib/api-client';
 import { useAuth } from '@/lib/auth-context';
+import { getDefaultHomePath } from '@/lib/utils';
 
 export default function ChangePasswordPage() {
   const router = useRouter();
@@ -61,7 +62,7 @@ export default function ChangePasswordPage() {
       );
       setSessionUser(res.data.user);
       await refreshOperationalSettings();
-      router.replace('/inventory');
+      router.replace(getDefaultHomePath(res.data.user.role));
     } catch (error) {
       if (error instanceof ApiClientError) {
         setErrorMsg(error.message);

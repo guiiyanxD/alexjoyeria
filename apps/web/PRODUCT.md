@@ -13,7 +13,6 @@ web
 - **Audiencias futuras confirmadas (aún no implementadas):**
   - **Vista dedicada de Mostrador / Atención al cliente en tienda:** Pantalla separada pensada exclusivamente para mostrar piezas frente al cliente sin información interna de costos ni controles de gestión.
   - Clientes finales en un futuro catálogo público o flujo de reservas en línea.
-  - Cajeros/vendedores en un futuro módulo de Ventas / Punto de Venta (POS) con descuento automático de stock.
   - Equipos de futuras sucursales (hoy opera una única tienda identificada internamente como `"Casa Matriz"`).
 
 ## Product Purpose
@@ -28,8 +27,9 @@ Proveer a **ALEX JOYERÍA** una aplicación web a medida, desacoplada y segura p
 
 ## Operating Context
 
-- **Operación interna vs futuro mostrador:** `/inventory`, `/settings/*` y `/profile` se optimizan para uso operativo del personal en oficina o estación interna (desktop, tablet y móvil); la exhibición frente a clientes se abordará en una ruta independiente dedicada al mostrador.
+- **Operación interna vs futuro mostrador:** `/pos`, `/pos/sales`, `/inventory`, `/settings/*` y `/profile` se optimizan para uso operativo del personal en tienda (desktop, tablet y móvil; usuarios `SELLER` ingresan directo a `/pos`); la exhibición pública para clientes vivirá en una ruta dedicada futura.
 - **Flujos vigentes del MVP (`docs/specs/04-features-mvp.md`):**
+  - **Punto de Venta (`/pos` y `/pos/sales`):** Cobro rápido ACID con bloqueo pesimista `SELECT ... FOR UPDATE` ordenado por `jewelId` + `idempotencyKey` única anti-doble venta/doble cobro; descuento por unidad permitido para `ADMIN` y `SELLER` validando en servidor `unitPrice >= arrivalPrice` (sin revelar costos al `SELLER`); Patrón Estrategia para pago en Efectivo (`CASH`) y conversión de moneda (`USD` `$` oficial o `BOB` `Bs` con tipo de cambio manual `> 0` de hasta 2 decimales y total en `Bs` a 2 decimales, monto recibido y vuelto); datos de cliente obligatorios (`Nombre` y `Teléfono`) o toggle rápido `Comprador casual`; recibo imprimible correlativo `VTA-XXXX`; e historial `/pos/sales` (`SELLER` consulta sus ventas sin costos ni ganancia; `ADMIN` ve todas con utilidad y puede anular con retorno atómico de stock).
   - **Acceso y primer ingreso (`/login`, `/change-password`):** Ingreso con email y contraseña; selector de tema Claro/Oscuro, botones accesibles ver/ocultar contraseña y errores inline por campo en ambas vistas; cuentas inactivas (`is_active = false`) reciben rechazo `401 Unauthorized` y cierre inmediato de sesiones; contraseñas iniciales o restablecidas (`mustChangePassword = true`) obligan cambio de clave antes de acceder al resto de rutas.
   - **Inventario de Joyas (`/inventory`):** Búsqueda por nombre o SKU (`JOY-0001`), filtros por Categoría, Material y Estado de Stock (`Todos`, `En Stock`, `Stock Bajo`, `Agotado`), ordenamiento en servidor (`Más recientes`, `Menor stock`, `Nombre A–Z`, `Mayor precio`, `Menor precio`), alternancia persistente Cuadrícula ↔ Tabla con apertura directa en 1 click al detalle, alta/edición de pieza (foto opcional JPG/PNG/WebP máx. 15 MB convertida a WebP con opción de limpiar selección, SKU único, nombre, categoría, material, peso `> 0` en gramos, descripción opcional, precio de llegada, precio de venta con botón `RefreshCw` para restablecer la ganancia sugerida y stock; sin mostrar bloque previo de ganancia en el formulario), panel de detalle con historial de movimientos (`INITIAL_LOAD`, `RESTOCK`, `ADJUSTMENT_IN`, `ADJUSTMENT_OUT`, `CORRECTION`), vista previa del stock resultante, chips de motivo frecuente y eliminación lógica confirmada por diálogo accesible (`ADMIN`).
   - **Centro de Configuración (`/settings/*`, solo `ADMIN`):** Hub de accesos rápidos en 3 bloques (`Operación y Finanzas`, `Equipo y Accesos`, `Catálogos de Joyería`) con estados vivos, acciones directas (`?action=create`) y barra contextual superior de salto en 1 click entre módulos:
@@ -51,7 +51,7 @@ Proveer a **ALEX JOYERÍA** una aplicación web a medida, desacoplada y segura p
   - Un `SELLER` jamás recibe ni edita costos/ganancias tras la creación de la joya.
 - **Alcance futuro explícitamente abierto (por definir antes de diseñar/implementar):**
   - **Página dedicada de Mostrador:** Confirmada como ruta separada orientada a exhibición segura frente al cliente; reglas de contenido y filtros abiertos por definir.
-  - **Módulo de Ventas / POS:** Confirmado en hoja de ruta con descuento automático de stock; aún sin definir métodos de pago, numeración/formato de comprobantes, impuestos ni anulaciones o devoluciones.
+  - **Módulo de Ventas / POS (Extensión de caja):** Cobro en efectivo (`USD`/`BOB`) ya implementado; quedan para futuras fases métodos adicionales (`Tarjeta`, `QR`, `Transferencia`), facturación/impuestos y arqueos de caja.
   - **Catálogo público / Reservas online:** Confirmado como evolución futura para clientes finales; aún sin definir exposición pública de precios o stock disponible, duración de reservas ni autenticación de clientes.
   - **Multi-sucursal:** Esquema preparado internamente, pero los flujos de traslado entre tiendas y permisos por sede quedan diferidos.
 
