@@ -33,13 +33,17 @@
 erDiagram
     BRANCHES ||--o{ BRANCH_INVENTORY : "mantiene stock"
     BRANCHES ||--o{ INVENTORY_MOVEMENTS : "registra movimientos"
+    BRANCHES ||--o{ SALES : "opera ventas"
     USERS ||--o{ REFRESH_TOKENS : "posee sesiones"
     USERS ||--o{ JEWELS : "crea"
     USERS ||--o{ INVENTORY_MOVEMENTS : "ejecuta"
+    USERS ||--o{ SALES : "vende"
     CATEGORIES ||--o{ JEWELS : "clasifica"
     MATERIALS ||--o{ JEWELS : "compone"
     JEWELS ||--o{ BRANCH_INVENTORY : "tiene existencia"
     JEWELS ||--o{ INVENTORY_MOVEMENTS : "traza"
+    JEWELS ||--o{ SALE_ITEMS : "se vende en"
+    SALES ||--|{ SALE_ITEMS : "contiene"
 
     BRANCHES {
         uuid id PK
@@ -137,6 +141,51 @@ erDiagram
         integer new_stock
         varchar reason
         timestamptz created_at
+    }
+
+    SALES {
+        uuid id PK
+        uuid branch_id FK
+        uuid seller_id FK
+        varchar sale_number UK
+        uuid idempotency_key UK
+        varchar status
+        boolean is_casual_customer
+        varchar customer_name
+        varchar customer_phone
+        varchar payment_method
+        varchar payment_currency
+        numeric exchange_rate
+        numeric subtotal_amount
+        numeric discount_total_amount
+        numeric total_amount
+        numeric total_arrival_cost
+        numeric total_profit
+        numeric paid_total_amount
+        numeric amount_tendered
+        numeric change_amount
+        timestamptz voided_at
+        uuid voided_by_id FK
+        varchar void_reason
+        timestamptz created_at
+    }
+
+    SALE_ITEMS {
+        uuid id PK
+        uuid sale_id FK
+        uuid jewel_id FK
+        varchar jewel_sku
+        varchar jewel_name
+        varchar category_name
+        varchar material_name
+        numeric weight_grams
+        integer quantity
+        numeric official_unit_price
+        numeric unit_discount
+        numeric unit_price
+        numeric unit_arrival_price
+        numeric line_total
+        numeric line_profit
     }
 ```
 
@@ -282,7 +331,7 @@ CREATE TABLE inventory_movements (
     branch_id       UUID NOT NULL REFERENCES branches(id) ON DELETE RESTRICT,
     jewel_id        UUID NOT NULL REFERENCES jewels(id) ON DELETE RESTRICT,
     user_id         UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
-    type            VARCHAR(24) NOT NULL CHECK (type IN ('INITIAL_LOAD', 'RESTOCK', 'ADJUSTMENT_IN', 'ADJUSTMENT_OUT', 'CORRECTION')),
+    type            VARCHAR(24) NOT NULL CHECK (type IN ('INITIAL_LOAD', 'RESTOCK', 'ADJUSTMENT_IN', 'ADJUSTMENT_OUT', 'CORRECTION', 'SALE', 'SALE_VOID')),
     quantity_delta  INTEGER NOT NULL CHECK (quantity_delta <> 0),
     previous_stock  INTEGER NOT NULL CHECK (previous_stock >= 0),
     new_stock       INTEGER NOT NULL CHECK (new_stock >= 0),
@@ -292,6 +341,66 @@ CREATE TABLE inventory_movements (
 
 CREATE INDEX idx_inv_movements_jewel_date ON inventory_movements (jewel_id, created_at DESC);
 CREATE INDEX idx_inv_movements_branch_date ON inventory_movements (branch_id, created_at DESC);
+```
+
+### 3.9. `sales` (Cabecera Transaccional POS ACID + Idempotencia)
+```sql
+CREATE SEQUENCE IF NOT EXISTS sales_number_seq START WITH 1 INCREMENT BY 1;
+
+CREATE TABLE sales (
+    id                    UUID PRIMARY KEY,
+    branch_id             UUID NOT NULL REFERENCES branches(id) ON DELETE RESTRICT,
+    seller_id             UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    sale_number           VARCHAR(32) NOT NULL UNIQUE,
+    idempotency_key       UUID NOT NULL UNIQUE,
+    status                VARCHAR(20) NOT NULL DEFAULT 'COMPLETED' CHECK (status IN ('COMPLETED', 'VOIDED')),
+    is_casual_customer    BOOLEAN NOT NULL DEFAULT FALSE,
+    customer_name         VARCHAR(150) NOT NULL,
+    customer_phone        VARCHAR(40) NULL,
+    payment_method        VARCHAR(20) NOT NULL CHECK (payment_method IN ('CASH')),
+    payment_currency      VARCHAR(10) NOT NULL CHECK (payment_currency IN ('USD', 'BOB')),
+    exchange_rate         NUMERIC(10,2) NULL CHECK (exchange_rate IS NULL OR exchange_rate > 0),
+    subtotal_amount       NUMERIC(12,2) NOT NULL CHECK (subtotal_amount >= 0),
+    discount_total_amount NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (discount_total_amount >= 0),
+    total_amount          NUMERIC(12,2) NOT NULL CHECK (total_amount >= 0),
+    total_arrival_cost    NUMERIC(12,2) NOT NULL CHECK (total_arrival_cost >= 0),
+    total_profit          NUMERIC(12,2) NOT NULL,
+    paid_total_amount     NUMERIC(12,2) NOT NULL CHECK (paid_total_amount >= 0),
+    amount_tendered       NUMERIC(12,2) NOT NULL CHECK (amount_tendered >= 0),
+    change_amount         NUMERIC(12,2) NOT NULL CHECK (change_amount >= 0),
+    voided_at             TIMESTAMPTZ NULL,
+    voided_by_id          UUID NULL REFERENCES users(id) ON DELETE RESTRICT,
+    void_reason           VARCHAR(240) NULL,
+    created_at            TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_sales_branch_date ON sales (branch_id, created_at DESC);
+CREATE INDEX idx_sales_seller_date ON sales (seller_id, created_at DESC);
+CREATE INDEX idx_sales_status ON sales (status);
+```
+
+### 3.10. `sale_items` (Líneas Históricas de Venta)
+```sql
+CREATE TABLE sale_items (
+    id                  UUID PRIMARY KEY,
+    sale_id             UUID NOT NULL REFERENCES sales(id) ON DELETE CASCADE,
+    jewel_id            UUID NOT NULL REFERENCES jewels(id) ON DELETE RESTRICT,
+    jewel_sku           VARCHAR(40) NOT NULL,
+    jewel_name          VARCHAR(160) NOT NULL,
+    category_name       VARCHAR(80) NOT NULL,
+    material_name       VARCHAR(80) NOT NULL,
+    weight_grams        NUMERIC(10,3) NOT NULL CHECK (weight_grams > 0),
+    quantity            INTEGER NOT NULL CHECK (quantity >= 1),
+    official_unit_price NUMERIC(12,2) NOT NULL CHECK (official_unit_price >= 0),
+    unit_discount       NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (unit_discount >= 0),
+    unit_price          NUMERIC(12,2) NOT NULL CHECK (unit_price >= 0),
+    unit_arrival_price  NUMERIC(12,2) NOT NULL CHECK (unit_arrival_price >= 0),
+    line_total          NUMERIC(12,2) NOT NULL CHECK (line_total >= 0),
+    line_profit         NUMERIC(12,2) NOT NULL,
+    CHECK (unit_price >= unit_arrival_price)
+);
+
+CREATE INDEX idx_sale_items_sale ON sale_items (sale_id);
 ```
 
 ---

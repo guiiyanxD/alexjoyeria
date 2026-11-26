@@ -10,6 +10,7 @@ import { JwtAuthGuard } from './modules/auth/infrastructure/http/jwt-auth.guard'
 import { RolesGuard } from './modules/auth/infrastructure/http/roles.guard';
 import { CatalogConfigModule } from './modules/catalog-config/catalog-config.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
+import { SalesModule } from './modules/sales/sales.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { StaffModule } from './modules/staff/staff.module';
 
@@ -35,6 +36,7 @@ import { StaffModule } from './modules/staff/staff.module';
     CatalogConfigModule,
     SettingsModule,
     InventoryModule,
+    SalesModule,
   ],
   providers: [
     {

@@ -7,7 +7,24 @@ import {
   type JewelDto,
   type OperationalSettingsDto,
   type StockHealthStatus,
+  type UserRole,
 } from '@alex-joyeria/shared-schemas';
+
+export function getDefaultHomePath(role?: UserRole | string | null): string {
+  return role === 'SELLER' ? '/pos' : '/inventory';
+}
+
+export function formatBobCurrency(amount: number): string {
+  return formatCurrencyDisplay(amount, 'Bs ', 2);
+}
+
+export function formatUsdSmart(
+  amount: number,
+  settings: Pick<OperationalSettingsDto, 'currencySymbol' | 'displayDecimals'>,
+): string {
+  const decimals = Number.isInteger(amount) ? settings.displayDecimals : 2;
+  return formatCurrencyDisplay(amount, settings.currencySymbol, decimals);
+}
 
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));

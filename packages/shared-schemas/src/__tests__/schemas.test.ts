@@ -8,7 +8,9 @@ import {
   changeOwnPasswordSchema,
   computeStockStatus,
   createJewelSchema,
+  createSaleSchema,
   createStaffSchema,
+  exchangeRateSchema,
   formatCurrencyDisplay,
   JEWEL_SORT_OPTIONS,
   jewelQuerySchema,
@@ -17,7 +19,10 @@ import {
   MAX_AVATAR_IMAGE_MB,
   MAX_JEWEL_IMAGE_BYTES,
   MAX_JEWEL_IMAGE_MB,
+  roundMoney2,
+  saleQuerySchema,
   sellerUpdateJewelSchema,
+  voidSaleSchema,
   updateFinancialSettingsSchema,
   updateOperationalSettingsSchema,
   updateOwnPersonalInfoSchema,
@@ -263,5 +268,81 @@ describe('Inventory, Blind-Cost RBAC & Financial Helpers', () => {
     expect(MAX_AVATAR_IMAGE_BYTES).toBe(5 * 1024 * 1024);
     expect(MAX_JEWEL_IMAGE_MB).toBe(15);
     expect(MAX_JEWEL_IMAGE_BYTES).toBe(15 * 1024 * 1024);
+  });
+
+  it('validates POS sale contracts, 2-decimal BOB exchange rate, casual customer and duplicate lines', () => {
+    expect(roundMoney2(10.125)).toBe(10.13);
+    expect(exchangeRateSchema.safeParse(6.96).success).toBe(true);
+    expect(exchangeRateSchema.safeParse(6.965).success).toBe(false);
+    expect(exchangeRateSchema.safeParse(0).success).toBe(false);
+
+    // Casual customer allowed without name/phone
+    expect(
+      createSaleSchema.safeParse({
+        idempotencyKey: SAMPLE_UUID,
+        isCasualCustomer: true,
+        paymentMethod: 'CASH',
+        paymentCurrency: 'USD',
+        amountTendered: 450,
+        items: [{ jewelId: SAMPLE_UUID_2, quantity: 1, unitDiscount: 0 }],
+      }).success,
+    ).toBe(true);
+
+    // Non-casual customer requires name and phone
+    expect(
+      createSaleSchema.safeParse({
+        idempotencyKey: SAMPLE_UUID,
+        isCasualCustomer: false,
+        paymentMethod: 'CASH',
+        paymentCurrency: 'USD',
+        amountTendered: 450,
+        items: [{ jewelId: SAMPLE_UUID_2, quantity: 1, unitDiscount: 0 }],
+      }).success,
+    ).toBe(false);
+
+    // BOB requires exchangeRate with max 2 decimals
+    expect(
+      createSaleSchema.safeParse({
+        idempotencyKey: SAMPLE_UUID,
+        isCasualCustomer: true,
+        paymentMethod: 'CASH',
+        paymentCurrency: 'BOB',
+        amountTendered: 3500,
+        items: [{ jewelId: SAMPLE_UUID_2, quantity: 1, unitDiscount: 0 }],
+      }).success,
+    ).toBe(false);
+
+    expect(
+      createSaleSchema.safeParse({
+        idempotencyKey: SAMPLE_UUID,
+        isCasualCustomer: true,
+        paymentMethod: 'CASH',
+        paymentCurrency: 'BOB',
+        exchangeRate: 6.96,
+        amountTendered: 3500,
+        items: [{ jewelId: SAMPLE_UUID_2, quantity: 1, unitDiscount: 20 }],
+      }).success,
+    ).toBe(true);
+
+    // Duplicate jewel lines rejected
+    expect(
+      createSaleSchema.safeParse({
+        idempotencyKey: SAMPLE_UUID,
+        isCasualCustomer: true,
+        paymentMethod: 'CASH',
+        paymentCurrency: 'USD',
+        amountTendered: 900,
+        items: [
+          { jewelId: SAMPLE_UUID_2, quantity: 1, unitDiscount: 0 },
+          { jewelId: SAMPLE_UUID_2, quantity: 1, unitDiscount: 0 },
+        ],
+      }).success,
+    ).toBe(false);
+
+    expect(voidSaleSchema.safeParse({ reason: 'ok' }).success).toBe(false);
+    expect(voidSaleSchema.safeParse({ reason: 'Error de digito' }).success).toBe(
+      true,
+    );
+    expect(saleQuerySchema.parse({}).status).toBe('ALL');
   });
 });

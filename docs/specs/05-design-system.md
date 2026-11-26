@@ -112,3 +112,11 @@ Todo componente interactivo y vista de datos debe implementar:
 4. **Empty State:** Ilustración/icono vectorial consistente + mensaje claro + CTA directo (ej. *"Aún no hay joyas registradas"* -> botón *"+ Registrar primera joya"* o *"Limpiar filtros"* si hay búsqueda activa).
 5. **Error State:** Alertas inline claras con causa y acción de reintento (`role="alert"` / `aria-invalid="true"` en formularios).
 6. **Transiciones:** `150ms–200ms` funcionales sin animaciones decorativas que retrasen el trabajo.
+
+---
+
+## 6. Ergonomía Específica del Punto de Venta (`/pos` y `/pos/sales`)
+
+* **Separación entre consulta y zona de cobro:** El acceso secundario `"Historial de ventas"` se ubica en la cabecera superior derecha de `/pos`, separado espacialmente del botón primario **`Confirmar Venta`** para evitar pulsaciones accidentales en mostrador.
+* **Vista dividida responsiva:** En Desktop (`>= 1024px`), catálogo rápido a la izquierda y ticket/cobro fijo (`sticky`) a la derecha; en Tablet/Móvil (`< 1024px`), alternancia accesible entre **Catálogo** y **Ticket de cobro** con resumen persistente de ítems/total y controles `>= 44×44px`.
+* **Impresión limpia de comprobante (`VTA-XXXX`):** Modal de recibo con reglas `@media print` que ocultan la navegación y muestran únicamente el comprobante oficial de **ALEX JOYERÍA** (sin exponer nunca precios de llegada ni ganancias).

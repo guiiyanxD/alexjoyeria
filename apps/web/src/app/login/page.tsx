@@ -6,7 +6,6 @@ import { useTheme } from 'next-themes';
 import {
   Suspense,
   useEffect,
-  useMemo,
   useState,
   type FormEvent,
 } from 'react';
@@ -19,6 +18,36 @@ import { PasswordField } from '@/components/ui/password-field';
 import { ThemeToggleButton } from '@/components/ui/theme-toggle';
 import { apiRequest, ApiClientError } from '@/lib/api-client';
 import { useAuth } from '@/lib/auth-context';
+import { getDefaultHomePath } from '@/lib/utils';
+
+function resolveSafeRedirect(
+  rawRedirect: string | null,
+  fallbackPath: string,
+): string {
+  if (
+    !rawRedirect ||
+    rawRedirect === '/' ||
+    !rawRedirect.startsWith('/') ||
+    rawRedirect.startsWith('//') ||
+    rawRedirect.includes('\\') ||
+    /[\u0000-\u001f\u007f]/.test(rawRedirect)
+  ) {
+    return fallbackPath;
+  }
+  try {
+    const parsed = new URL(rawRedirect, 'https://localhost');
+    if (
+      parsed.origin !== 'https://localhost' ||
+      !parsed.pathname.startsWith('/') ||
+      parsed.pathname.startsWith('//')
+    ) {
+      return fallbackPath;
+    }
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return fallbackPath;
+  }
+}
 
 function LoginFormContent() {
   const router = useRouter();
@@ -37,30 +66,7 @@ function LoginFormContent() {
   const [submitting, setSubmitting] = useState(false);
   const [checkingRefresh, setCheckingRefresh] = useState(true);
 
-  const rawRedirect = searchParams.get('redirect_to') || '/inventory';
-  const safeRedirect = useMemo(() => {
-    if (
-      !rawRedirect.startsWith('/') ||
-      rawRedirect.startsWith('//') ||
-      rawRedirect.includes('\\') ||
-      /[\u0000-\u001f\u007f]/.test(rawRedirect)
-    ) {
-      return '/inventory';
-    }
-    try {
-      const parsed = new URL(rawRedirect, 'https://localhost');
-      if (
-        parsed.origin !== 'https://localhost' ||
-        !parsed.pathname.startsWith('/') ||
-        parsed.pathname.startsWith('//')
-      ) {
-        return '/inventory';
-      }
-      return `${parsed.pathname}${parsed.search}${parsed.hash}`;
-    } catch {
-      return '/inventory';
-    }
-  }, [rawRedirect]);
+  const rawRedirect = searchParams.get('redirect_to');
 
   useEffect(() => {
     setMounted(true);
@@ -80,7 +86,12 @@ function LoginFormContent() {
           return;
         }
         await refreshOperationalSettings();
-        router.replace(safeRedirect);
+        router.replace(
+          resolveSafeRedirect(
+            rawRedirect,
+            getDefaultHomePath(res.data.user.role),
+          ),
+        );
       } catch {
         if (!cancelled) {
           setCheckingRefresh(false);
@@ -92,7 +103,7 @@ function LoginFormContent() {
     return () => {
       cancelled = true;
     };
-  }, [safeRedirect, refreshOperationalSettings, router, setSessionUser]);
+  }, [rawRedirect, refreshOperationalSettings, router, setSessionUser]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -126,7 +137,12 @@ function LoginFormContent() {
         return;
       }
       await refreshOperationalSettings();
-      router.replace(safeRedirect);
+      router.replace(
+        resolveSafeRedirect(
+          rawRedirect,
+          getDefaultHomePath(res.data.user.role),
+        ),
+      );
     } catch (error) {
       if (error instanceof ApiClientError) {
         setErrorMsg(error.message);

@@ -38,9 +38,9 @@ export function Dialog({
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 print:static print:block print:p-0">
       <div
-        className="fixed inset-0 bg-scrim/55 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 bg-scrim/55 backdrop-blur-[2px] transition-opacity print:hidden"
         aria-hidden="true"
         onClick={onClose}
       />
@@ -55,7 +55,7 @@ export function Dialog({
           className,
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4 print:hidden">
           <div>
             <h2 id={titleId} className="text-lg font-semibold leading-snug">
               {title}
@@ -68,12 +68,12 @@ export function Dialog({
             type="button"
             onClick={onClose}
             aria-label="Cerrar ventana"
-            className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold md:h-10 md:w-10 md:min-h-[40px] md:min-w-[40px]"
+            className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold md:h-10 md:w-10 md:min-h-[40px] md:min-w-[40px] print:hidden"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        <div className="max-h-[80vh] overflow-y-auto p-5">{children}</div>
+        <div data-dialog-scroll="" className="max-h-[80vh] overflow-y-auto p-5">{children}</div>
       </div>
     </div>,
     document.body,

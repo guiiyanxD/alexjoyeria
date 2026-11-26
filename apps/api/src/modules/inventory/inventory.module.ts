@@ -12,6 +12,7 @@ import {
   UpdateJewelUseCasePort,
   UploadJewelImageUseCasePort,
 } from './application/ports/in/inventory.use-cases.port';
+import { InventorySaleStockPort } from './application/ports/in/inventory-sale-stock.port';
 import { InventoryRepositoryPort } from './application/ports/out/inventory-repository.port';
 import { CreateJewelUseCase } from './application/use-cases/create-jewel.use-case';
 import {
@@ -29,6 +30,7 @@ import {
 } from './application/use-cases/upload-and-delete-jewel.use-case';
 import { InventoryController } from './infrastructure/http/inventory.controller';
 import { DrizzleInventoryRepository } from './infrastructure/persistence/drizzle-inventory.repository';
+import { DrizzleInventorySaleStockAdapter } from './infrastructure/persistence/drizzle-inventory-sale-stock.adapter';
 
 @Module({
   imports: [CatalogConfigModule, SettingsModule, StaffModule],
@@ -37,6 +39,10 @@ import { DrizzleInventoryRepository } from './infrastructure/persistence/drizzle
     {
       provide: InventoryRepositoryPort,
       useClass: DrizzleInventoryRepository,
+    },
+    {
+      provide: InventorySaleStockPort,
+      useClass: DrizzleInventorySaleStockAdapter,
     },
     {
       provide: ListJewelsUseCasePort,
@@ -71,5 +77,6 @@ import { DrizzleInventoryRepository } from './infrastructure/persistence/drizzle
       useClass: SoftDeleteJewelUseCase,
     },
   ],
+  exports: [InventorySaleStockPort],
 })
 export class InventoryModule {}

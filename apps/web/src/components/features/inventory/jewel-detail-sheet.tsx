@@ -51,6 +51,8 @@ const MOVEMENT_LABELS: Record<InventoryMovementDto['type'], string> = {
   ADJUSTMENT_IN: 'Ajuste positivo',
   ADJUSTMENT_OUT: 'Salida',
   CORRECTION: 'Corrección',
+  SALE: 'Venta POS',
+  SALE_VOID: 'Anulación de venta',
 };
 
 const REASON_PRESETS = [
