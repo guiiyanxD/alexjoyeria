@@ -110,6 +110,7 @@ export class UpdateJewelUseCase extends UpdateJewelUseCasePort {
       arrivalPrice: role === 'ADMIN' ? nextArrival : undefined,
       salePrice: role === 'ADMIN' ? nextSale : undefined,
       profit: role === 'ADMIN' ? nextProfit : undefined,
+      isPublished: input.isPublished,
       minStockAlert:
         role === 'ADMIN' ? adminInput.minStockAlert : undefined,
     });

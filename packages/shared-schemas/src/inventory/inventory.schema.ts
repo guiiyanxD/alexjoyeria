@@ -32,6 +32,14 @@ export const STOCK_STATUS_FILTERS = [
 ] as const;
 export type StockStatusFilter = (typeof STOCK_STATUS_FILTERS)[number];
 
+export const PUBLICATION_STATUS_FILTERS = [
+  'ALL',
+  'PUBLISHED',
+  'DRAFT',
+] as const;
+export type PublicationStatusFilter =
+  (typeof PUBLICATION_STATUS_FILTERS)[number];
+
 export const JEWEL_SORT_OPTIONS = [
   'newest',
   'stock_asc',
@@ -83,6 +91,7 @@ export const createJewelSchema = z
     weightGrams: weightGramsSchema,
     arrivalPrice: moneySchema,
     salePrice: moneySchema,
+    isPublished: z.boolean().default(true),
     initialStock: z
       .number()
       .int('El stock inicial debe ser un entero')
@@ -118,6 +127,7 @@ export const adminUpdateJewelSchema = z
     weightGrams: weightGramsSchema.optional(),
     arrivalPrice: moneySchema.optional(),
     salePrice: moneySchema.optional(),
+    isPublished: z.boolean().optional(),
     minStockAlert: z
       .number()
       .int('El stock mínimo debe ser un entero')
@@ -145,6 +155,17 @@ export const sellerUpdateJewelSchema = z
     categoryId: uuidSchema.optional(),
     materialId: uuidSchema.optional(),
     weightGrams: weightGramsSchema.optional(),
+    isPublished: z.boolean().optional(),
+  })
+  .strict();
+
+export const bulkPublishJewelsSchema = z
+  .object({
+    ids: z
+      .array(uuidSchema)
+      .min(1, 'Debes seleccionar al menos una joya')
+      .max(200, 'Máximo 200 joyas por lote'),
+    isPublished: z.boolean(),
   })
   .strict();
 
@@ -189,6 +210,7 @@ export const jewelQuerySchema = paginationQuerySchema.extend({
   categoryId: uuidSchema.optional(),
   materialId: uuidSchema.optional(),
   stockStatus: z.enum(STOCK_STATUS_FILTERS).default('ALL'),
+  publicationStatus: z.enum(PUBLICATION_STATUS_FILTERS).default('ALL'),
   sortBy: z.enum(JEWEL_SORT_OPTIONS).default('newest'),
 });
 
@@ -206,6 +228,7 @@ export const jewelSellerResponseSchema = z.object({
   material: jewelRelationSummarySchema,
   weightGrams: z.number(),
   salePrice: z.number(),
+  isPublished: z.boolean(),
   imagePath: z.string().nullable(),
   stock: z.number().int(),
   minStockAlert: z.number().int().nullable(),
@@ -233,6 +256,36 @@ export const inventoryMovementResponseSchema = z.object({
     id: uuidSchema,
     fullName: z.string(),
   }),
+  createdAt: z.string(),
+});
+
+export const PUBLIC_SHOWCASE_SORT_OPTIONS = [
+  'newest',
+  'name_asc',
+  'sale_price_desc',
+  'sale_price_asc',
+] as const;
+export type PublicShowcaseSortOption =
+  (typeof PUBLIC_SHOWCASE_SORT_OPTIONS)[number];
+
+export const publicShowcaseQuerySchema = paginationQuerySchema.extend({
+  search: z.string().trim().max(100).optional(),
+  categoryId: uuidSchema.optional(),
+  materialId: uuidSchema.optional(),
+  sortBy: z.enum(PUBLIC_SHOWCASE_SORT_OPTIONS).default('newest'),
+});
+
+export const publicJewelShowcaseDtoSchema = z.object({
+  id: uuidSchema,
+  sku: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  category: jewelRelationSummarySchema,
+  material: jewelRelationSummarySchema,
+  weightGrams: z.number(),
+  salePrice: z.number(),
+  imagePath: z.string().nullable(),
+  isAvailable: z.boolean(),
   createdAt: z.string(),
 });
 
@@ -289,8 +342,11 @@ export function formatCurrencyDisplay(
 export type CreateJewelInput = z.infer<typeof createJewelSchema>;
 export type AdminUpdateJewelInput = z.infer<typeof adminUpdateJewelSchema>;
 export type SellerUpdateJewelInput = z.infer<typeof sellerUpdateJewelSchema>;
+export type BulkPublishJewelsInput = z.infer<typeof bulkPublishJewelsSchema>;
 export type AdjustStockInput = z.infer<typeof adjustStockSchema>;
 export type JewelQueryInput = z.infer<typeof jewelQuerySchema>;
+export type PublicShowcaseQueryInput = z.infer<typeof publicShowcaseQuerySchema>;
+export type PublicJewelShowcaseDto = z.infer<typeof publicJewelShowcaseDtoSchema>;
 export type JewelSellerDto = z.infer<typeof jewelSellerResponseSchema>;
 export type JewelAdminDto = z.infer<typeof jewelAdminResponseSchema>;
 export type JewelDto = JewelAdminDto | JewelSellerDto;

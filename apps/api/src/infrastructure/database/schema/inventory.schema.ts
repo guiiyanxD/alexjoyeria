@@ -1,5 +1,6 @@
 import { isNull, sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
   index,
   integer,
@@ -37,6 +38,7 @@ export const jewels = pgTable(
     salePrice: numeric('sale_price', { precision: 12, scale: 2 }).notNull(),
     profit: numeric('profit', { precision: 12, scale: 2 }).notNull(),
     imagePath: varchar('image_path', { length: 255 }),
+    isPublished: boolean('is_published').notNull().default(true),
     createdById: uuid('created_by_id')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -58,6 +60,9 @@ export const jewels = pgTable(
     index('idx_jewels_name_active')
       .on(sql`LOWER(${table.name})`)
       .where(isNull(table.deletedAt)),
+    index('idx_jewels_public_showcase')
+      .on(table.isPublished, table.categoryId, table.materialId)
+      .where(sql`${table.deletedAt} IS NULL AND ${table.isPublished} = TRUE`),
     check('chk_jewels_weight_positive', sql`${table.weightGrams} > 0`),
     check('chk_jewels_arrival_non_negative', sql`${table.arrivalPrice} >= 0`),
     check('chk_jewels_sale_non_negative', sql`${table.salePrice} >= 0`),

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   adjustStockSchema,
   adminUpdateJewelSchema,
+  bulkPublishJewelsSchema,
   calculateMarginPercent,
   calculateProfit,
   calculateSuggestedSalePrice,
@@ -19,6 +20,8 @@ import {
   MAX_AVATAR_IMAGE_MB,
   MAX_JEWEL_IMAGE_BYTES,
   MAX_JEWEL_IMAGE_MB,
+  publicJewelShowcaseDtoSchema,
+  publicShowcaseQuerySchema,
   roundMoney2,
   saleQuerySchema,
   sellerUpdateJewelSchema,
@@ -344,5 +347,76 @@ describe('Inventory, Blind-Cost RBAC & Financial Helpers', () => {
       true,
     );
     expect(saleQuerySchema.parse({}).status).toBe('ALL');
+  });
+
+  it('validates public showcase query, bulk publish and publication lifecycle schemas', () => {
+    // createJewelSchema defaults isPublished to true
+    const parsedJewel = createJewelSchema.parse({
+      name: 'Anillo de Diamante Solitario',
+      categoryId: SAMPLE_UUID,
+      materialId: SAMPLE_UUID_2,
+      weightGrams: 4.5,
+      arrivalPrice: 400,
+      salePrice: 600,
+      initialStock: 2,
+    });
+    expect(parsedJewel.isPublished).toBe(true);
+
+    // bulkPublishJewelsSchema
+    expect(
+      bulkPublishJewelsSchema.safeParse({
+        ids: [SAMPLE_UUID, SAMPLE_UUID_2],
+        isPublished: false,
+      }).success,
+    ).toBe(true);
+
+    expect(
+      bulkPublishJewelsSchema.safeParse({
+        ids: [],
+        isPublished: true,
+      }).success,
+    ).toBe(false);
+
+    // publicationStatus query filter
+    expect(jewelQuerySchema.parse({}).publicationStatus).toBe('ALL');
+    expect(
+      jewelQuerySchema.safeParse({ publicationStatus: 'PUBLISHED' }).success,
+    ).toBe(true);
+    expect(
+      jewelQuerySchema.safeParse({ publicationStatus: 'DRAFT' }).success,
+    ).toBe(true);
+    expect(
+      jewelQuerySchema.safeParse({ publicationStatus: 'INVALID' }).success,
+    ).toBe(false);
+
+    // publicShowcaseQuerySchema
+    const defaultShowcaseQuery = publicShowcaseQuerySchema.parse({});
+    expect(defaultShowcaseQuery.sortBy).toBe('newest');
+    expect(defaultShowcaseQuery.page).toBe(1);
+    expect(defaultShowcaseQuery.limit).toBe(20);
+
+    expect(
+      publicShowcaseQuerySchema.safeParse({
+        search: 'Collar',
+        categoryId: SAMPLE_UUID,
+        sortBy: 'sale_price_desc',
+      }).success,
+    ).toBe(true);
+
+    // publicJewelShowcaseDtoSchema
+    const validPublicDto = publicJewelShowcaseDtoSchema.safeParse({
+      id: SAMPLE_UUID,
+      sku: 'JOY-0001',
+      name: 'Gargantilla de Oro 18K',
+      description: 'Pieza artesanal única',
+      category: { id: SAMPLE_UUID, name: 'Collares' },
+      material: { id: SAMPLE_UUID_2, name: 'Oro 18K' },
+      weightGrams: 12.35,
+      salePrice: 1200,
+      imagePath: 'uploads/jewels/sample.webp',
+      isAvailable: true,
+      createdAt: new Date().toISOString(),
+    });
+    expect(validPublicDto.success).toBe(true);
   });
 });

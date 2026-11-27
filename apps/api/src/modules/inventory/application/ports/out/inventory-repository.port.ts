@@ -1,4 +1,7 @@
-import { JewelQueryInput } from '@alex-joyeria/shared-schemas';
+import {
+  JewelQueryInput,
+  PublicShowcaseQueryInput,
+} from '@alex-joyeria/shared-schemas';
 import {
   InventoryMovementEntity,
   MovementType,
@@ -16,6 +19,7 @@ export interface JewelPersistenceRecord {
   salePrice: number;
   profit: number;
   imagePath: string | null;
+  isPublished: boolean;
   stock: number;
   minStockAlert: number | null;
   createdById: string;
@@ -38,6 +42,7 @@ export interface CreateJewelPersistenceInput {
   arrivalPrice: number;
   salePrice: number;
   profit: number;
+  isPublished?: boolean;
   initialStock: number;
   minStockAlert: number | null;
   createdById: string;
@@ -55,6 +60,7 @@ export interface UpdateJewelPersistenceInput {
   arrivalPrice?: number;
   salePrice?: number;
   profit?: number;
+  isPublished?: boolean;
   minStockAlert?: number | null;
 }
 
@@ -116,4 +122,14 @@ export abstract class InventoryRepositoryPort {
   ): Promise<InventoryMovementEntity[]>;
 
   abstract softDelete(jewelId: string): Promise<boolean>;
+
+  abstract bulkUpdatePublicationStatus(
+    ids: string[],
+    isPublished: boolean,
+  ): Promise<number>;
+
+  abstract findPublicShowcase(
+    branchId: string,
+    query: PublicShowcaseQueryInput,
+  ): Promise<PaginatedJewelRecords>;
 }

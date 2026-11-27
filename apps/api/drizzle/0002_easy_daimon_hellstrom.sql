@@ -1,0 +1,2 @@
+ALTER TABLE "jewels" ADD COLUMN "is_published" boolean DEFAULT true NOT NULL;--> statement-breakpoint
+CREATE INDEX "idx_jewels_public_showcase" ON "jewels" USING btree ("is_published","category_id","material_id") WHERE "jewels"."deleted_at" IS NULL AND "jewels"."is_published" = TRUE;

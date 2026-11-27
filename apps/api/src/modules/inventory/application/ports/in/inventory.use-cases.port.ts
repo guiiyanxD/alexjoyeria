@@ -1,11 +1,14 @@
 import {
   AdjustStockInput,
   AdminUpdateJewelInput,
+  BulkPublishJewelsInput,
   CreateJewelInput,
   InventoryMovementDto,
   JewelDto,
   JewelQueryInput,
   PaginationMeta,
+  PublicJewelShowcaseDto,
+  PublicShowcaseQueryInput,
   SellerUpdateJewelInput,
   UserRole,
 } from '@alex-joyeria/shared-schemas';
@@ -18,6 +21,11 @@ export interface JewelListResult {
 export interface AdjustStockResult {
   jewel: JewelDto;
   movement: InventoryMovementDto;
+}
+
+export interface PublicShowcaseResult {
+  items: PublicJewelShowcaseDto[];
+  meta: PaginationMeta;
 }
 
 export abstract class ListJewelsUseCasePort {
@@ -70,4 +78,16 @@ export abstract class ListJewelMovementsUseCasePort {
 
 export abstract class SoftDeleteJewelUseCasePort {
   abstract execute(jewelId: string): Promise<{ deleted: true }>;
+}
+
+export abstract class BulkPublishJewelsUseCasePort {
+  abstract execute(
+    input: BulkPublishJewelsInput,
+  ): Promise<{ updatedCount: number }>;
+}
+
+export abstract class QueryPublicShowcaseUseCasePort {
+  abstract execute(
+    query: PublicShowcaseQueryInput,
+  ): Promise<PublicShowcaseResult>;
 }
