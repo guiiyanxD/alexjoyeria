@@ -119,7 +119,7 @@
 * Disponible para `ADMIN` y `SELLER` (este último en **escritura ciega**).
 * **Atributos del formulario:**
   1. **Fotografía principal** (opcional, 1 archivo JPG/PNG/WebP máx. **15 MB** en inventario; el avatar en `/profile` conserva máx. 5 MB; placeholder refinado si se omite).
-  2. **Código SKU** (autogenerado editable en formato `JOY-0001`, validado único).
+  2. **Código SKU** (100% autogenerado por el sistema en formato `JOY-0001`… e inmutable, sin campo de edición manual para evitar errores o inconsistencias).
   3. **Nombre de la joya** (obligatorio, ej. *Anillo Solitario Clásico*).
   4. **Categoría** (obligatorio, selector de catálogo activo).
   5. **Material** (obligatorio, selector de catálogo activo, ej. *Oro 18K*).
@@ -173,5 +173,10 @@
 
 ### 6.4. Datos del Cliente, Comprobante y Anulación (`POST /api/v1/sales/:id/void`)
 * **Cliente obligatorio o `Comprador casual`:** Por defecto `Nombre` y `Teléfono` son obligatorios antes de cobrar; al activar el botón rápido **`Comprador casual`**, el POS permite cobrar sin datos personales registrando `isCasualCustomer = true`.
-* **Comprobante imprimible (`VTA-XXXX`):** Al confirmar la venta se abre un modal con el recibo listo para imprimir (`@media print` / `window.print()`), mostrando tienda, número de ticket, fecha, vendedor, cliente, ítems con descuento, total oficial `$`, moneda pagada, tipo de cambio (si fue `Bs`), monto recibido y vuelto (sin costos ni ganancias).
+* **Comprobante imprimible (`VTA-XXXX`) Estilo Boutique Editorial:**
+  * Al confirmar la venta o consultar el historial se abre un modal con el recibo de venta optimizado para pantalla e impresión (`@media print` / `window.print()`).
+  * **Cabecera destacada:** Logotipo **ALEX JOYERÍA**, subtítulo de sucursal, **Fecha y hora de venta explícitas** (`DD/MM/YYYY, HH:mm`), N.º de Ticket (`VTA-XXXX`) y badge de estado (`Completada` / `Anulada`).
+  * **Estructura visual:** Reemplazo de marcos negros pesados por líneas divisorias punteadas sutiles (`border-dashed`), fondo de tarjeta limpio y datos claros de cliente, vendedor y forma de pago.
+  * **Jerarquía de ítems:** Nombre de la joya destacado (`text-sm font-semibold`), con SKU, material y peso en tono sutil debajo (`text-xs text-muted-foreground`), y alineación clara de cantidad, precio unitario (con descuento tachado si aplica) y subtotal.
+  * **Totales y cobro:** Total oficial `$ (USD)` destacado con jerarquía superior, bloque de Bolivianos (`Bs`) con tipo de cambio (si aplica), efectivo recibido y vuelto visible, cerrando con agradecimiento cordial: *"¡Gracias por su compra en ALEX JOYERÍA!"*.
 * **Anulación ACID (exclusiva `ADMIN`):** Bloquea la fila de `sales` con `SELECT ... FOR UPDATE`, impide doble anulación (`409 SALE_ALREADY_VOIDED`), exige motivo (`>= 3` caracteres), marca `status = 'VOIDED'` y restituye las unidades a `branch_inventory` registrando movimientos `SALE_VOID`.
