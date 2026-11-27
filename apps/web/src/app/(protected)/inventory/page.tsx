@@ -6,10 +6,13 @@ import type {
   JewelSortOption,
   MaterialDto,
   PaginationMeta,
+  PublicationStatusFilter,
   StockStatusFilter,
 } from '@alex-joyeria/shared-schemas';
 import {
+  EyeOff,
   Gem,
+  Globe,
   LayoutGrid,
   List,
   Plus,
@@ -53,8 +56,13 @@ export default function InventoryPage() {
   const [categoryId, setCategoryId] = useState('');
   const [materialId, setMaterialId] = useState('');
   const [stockStatus, setStockStatus] = useState<StockStatusFilter>('ALL');
+  const [publicationStatus, setPublicationStatus] =
+    useState<PublicationStatusFilter>('ALL');
   const [sortBy, setSortBy] = useState<JewelSortOption>('newest');
   const [page, setPage] = useState(1);
+
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkUpdating, setBulkUpdating] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -109,6 +117,9 @@ export default function InventoryPage() {
       if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim());
       if (categoryId) params.set('categoryId', categoryId);
       if (materialId) params.set('materialId', materialId);
+      if (publicationStatus !== 'ALL') {
+        params.set('publicationStatus', publicationStatus);
+      }
 
       const res = await apiRequest<JewelDto[]>(`/jewels?${params.toString()}`);
       setJewels(res.data);
@@ -124,7 +135,15 @@ export default function InventoryPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, stockStatus, sortBy, debouncedSearch, categoryId, materialId]);
+  }, [
+    page,
+    stockStatus,
+    publicationStatus,
+    sortBy,
+    debouncedSearch,
+    categoryId,
+    materialId,
+  ]);
 
   useEffect(() => {
     void loadCatalogs();
@@ -138,7 +157,8 @@ export default function InventoryPage() {
     debouncedSearch.trim() ||
       categoryId ||
       materialId ||
-      stockStatus !== 'ALL',
+      stockStatus !== 'ALL' ||
+      publicationStatus !== 'ALL',
   );
 
   const clearFilters = () => {
@@ -147,7 +167,45 @@ export default function InventoryPage() {
     setCategoryId('');
     setMaterialId('');
     setStockStatus('ALL');
+    setPublicationStatus('ALL');
+    setSelectedIds([]);
     setPage(1);
+  };
+
+  const handleToggleSelect = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
+  const handleToggleSelectAll = () => {
+    if (selectedIds.length === jewels.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(jewels.map((j) => j.id));
+    }
+  };
+
+  const handleBulkPublish = async (isPublished: boolean) => {
+    if (selectedIds.length === 0) return;
+    setBulkUpdating(true);
+    setErrorMsg(null);
+    try {
+      await apiRequest('/jewels/bulk-publish', {
+        method: 'PATCH',
+        body: JSON.stringify({ ids: selectedIds, isPublished }),
+      });
+      setSelectedIds([]);
+      await loadJewels();
+    } catch (error) {
+      setErrorMsg(
+        error instanceof ApiClientError
+          ? error.message
+          : 'Error al actualizar el estado de publicación en lote',
+      );
+    } finally {
+      setBulkUpdating(false);
+    }
   };
 
   const openCreate = () => {
@@ -225,7 +283,7 @@ export default function InventoryPage() {
       </div>
 
       {/* Barra de Búsqueda, Filtros y Ordenamiento */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-3.5 shadow-subtle sm:grid-cols-2 lg:grid-cols-6 xl:grid-cols-[1.45fr_1.25fr_1.25fr_0.9fr_1.15fr]">
+      <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-3.5 shadow-subtle sm:grid-cols-2 lg:grid-cols-6 xl:grid-cols-[1.3fr_1.1fr_1.1fr_1fr_1fr_1.1fr]">
         <div className="relative sm:col-span-2 lg:col-span-2 xl:col-span-1">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -290,6 +348,21 @@ export default function InventoryPage() {
             <option value="IN_STOCK">En stock</option>
             <option value="LOW_STOCK">Stock bajo</option>
             <option value="OUT_OF_STOCK">Agotado</option>
+          </Select>
+        </div>
+
+        <div className="lg:col-span-3 xl:col-span-1">
+          <Select
+            aria-label="Filtrar por mostrador público"
+            value={publicationStatus}
+            onChange={(e) => {
+              setPublicationStatus(e.target.value as PublicationStatusFilter);
+              setPage(1);
+            }}
+          >
+            <option value="ALL">Todo el mostrador</option>
+            <option value="PUBLISHED">Publicadas</option>
+            <option value="DRAFT">Borradores</option>
           </Select>
         </div>
 
@@ -407,8 +480,60 @@ export default function InventoryPage() {
           settings={operationalSettings}
           onSelectDetail={setDetailJewel}
           onEdit={openEdit}
+          selectedIds={selectedIds}
+          onToggleSelect={handleToggleSelect}
+          onToggleSelectAll={handleToggleSelectAll}
         />
       )}
+
+      {/* Barra Flotante de Acciones en Lote */}
+      {selectedIds.length > 0 ? (
+        <div
+          role="toolbar"
+          aria-label="Acciones masivas de inventario"
+          className="fixed bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full border border-brand-gold/40 bg-card/95 px-5 py-2.5 shadow-2xl backdrop-blur-md transition-all animate-in fade-in slide-in-from-bottom-3"
+        >
+          <div className="flex items-center gap-2 border-r border-border pr-3 text-xs font-semibold text-foreground">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-gold/20 text-brand-gold tabular-nums">
+              {selectedIds.length}
+            </span>
+            <span>
+              {selectedIds.length === 1 ? 'seleccionada' : 'seleccionadas'}
+            </span>
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => void handleBulkPublish(true)}
+            disabled={bulkUpdating}
+            className="h-8 gap-1.5 text-xs font-medium"
+          >
+            <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+            Publicar
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => void handleBulkPublish(false)}
+            disabled={bulkUpdating}
+            className="h-8 gap-1.5 text-xs font-medium"
+          >
+            <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+            Pasar a borrador
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setSelectedIds([])}
+            className="h-8 text-xs text-muted-foreground hover:text-foreground"
+          >
+            Deseleccionar
+          </Button>
+        </div>
+      ) : null}
 
       {/* Paginación */}
       {meta.totalPages > 1 ? (

@@ -289,6 +289,15 @@ export const publicJewelShowcaseDtoSchema = z.object({
   createdAt: z.string(),
 });
 
+export const publicShowcaseConfigDtoSchema = z.object({
+  storeName: z.string(),
+  currencySymbol: z.string(),
+  currencyCode: z.string(),
+  displayDecimals: z.number().int(),
+  categories: z.array(jewelRelationSummarySchema),
+  materials: z.array(jewelRelationSummarySchema),
+});
+
 export function roundWeight(value: number): number {
   return Math.round((value + Number.EPSILON) * 1000) / 1000;
 }
@@ -347,6 +356,7 @@ export type AdjustStockInput = z.infer<typeof adjustStockSchema>;
 export type JewelQueryInput = z.infer<typeof jewelQuerySchema>;
 export type PublicShowcaseQueryInput = z.infer<typeof publicShowcaseQuerySchema>;
 export type PublicJewelShowcaseDto = z.infer<typeof publicJewelShowcaseDtoSchema>;
+export type PublicShowcaseConfigDto = z.infer<typeof publicShowcaseConfigDtoSchema>;
 export type JewelSellerDto = z.infer<typeof jewelSellerResponseSchema>;
 export type JewelAdminDto = z.infer<typeof jewelAdminResponseSchema>;
 export type JewelDto = JewelAdminDto | JewelSellerDto;

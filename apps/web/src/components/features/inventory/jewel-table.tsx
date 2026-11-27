@@ -24,6 +24,9 @@ interface JewelTableProps {
   settings: OperationalSettingsDto;
   onSelectDetail: (jewel: JewelDto) => void;
   onEdit: (jewel: JewelDto) => void;
+  selectedIds?: string[];
+  onToggleSelect?: (id: string) => void;
+  onToggleSelectAll?: () => void;
 }
 
 export function JewelTable({
@@ -32,16 +35,33 @@ export function JewelTable({
   settings,
   onSelectDetail,
   onEdit,
+  selectedIds = [],
+  onToggleSelect,
+  onToggleSelectAll,
 }: JewelTableProps) {
+  const isAllSelected =
+    jewels.length > 0 && selectedIds.length === jewels.length;
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card shadow-subtle">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+        <table className="w-full min-w-[880px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-border bg-surface-subtle text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {onToggleSelect && onToggleSelectAll ? (
+                <th className="w-10 px-3 py-3 text-center">
+                  <input
+                    type="checkbox"
+                    aria-label="Seleccionar todas las joyas"
+                    checked={isAllSelected}
+                    onChange={onToggleSelectAll}
+                    className="h-4 w-4 rounded border-border text-primary focus:ring-brand-gold focus:ring-offset-background"
+                  />
+                </th>
+              ) : null}
               <th className="sticky left-0 z-10 bg-surface-subtle px-4 py-3">Joya</th>
               <th className="px-4 py-3">SKU</th>
               <th className="px-4 py-3">Categoría / Material</th>
+              <th className="px-4 py-3 text-center">Mostrador</th>
               <th className="px-4 py-3 text-right">Peso</th>
               {isAdmin ? <th className="px-4 py-3 text-right">Llegada</th> : null}
               <th className="px-4 py-3 text-right">Venta</th>
@@ -55,12 +75,31 @@ export function JewelTable({
               const stockInfo = getStockBadgeInfo(jewel.stockStatus);
               const adminData = isAdmin && isAdminJewel(jewel) ? jewel : null;
 
+              const isSelected = selectedIds.includes(jewel.id);
+
               return (
                 <tr
                   key={jewel.id}
                   onClick={() => onSelectDetail(jewel)}
-                  className="group cursor-pointer transition-colors hover:bg-surface-subtle/60"
+                  className={cn(
+                    'group cursor-pointer transition-colors hover:bg-surface-subtle/60',
+                    isSelected && 'bg-brand-gold/10 hover:bg-brand-gold/15',
+                  )}
                 >
+                  {onToggleSelect ? (
+                    <td
+                      className="w-10 px-3 py-3 text-center"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <input
+                        type="checkbox"
+                        aria-label={`Seleccionar ${jewel.name}`}
+                        checked={isSelected}
+                        onChange={() => onToggleSelect(jewel.id)}
+                        className="h-4 w-4 rounded border-border text-primary focus:ring-brand-gold focus:ring-offset-background"
+                      />
+                    </td>
+                  ) : null}
                   <td className="sticky left-0 z-10 bg-card px-4 py-3 transition-colors group-hover:bg-surface-subtle">
                     <button
                       type="button"
@@ -91,6 +130,11 @@ export function JewelTable({
                       <Badge tone="gold">{jewel.category.name}</Badge>
                       <Badge tone="neutral">{jewel.material.name}</Badge>
                     </div>
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    <Badge tone={jewel.isPublished ? 'success' : 'neutral'}>
+                      {jewel.isPublished ? 'Publicada' : 'Borrador'}
+                    </Badge>
                   </td>
                   <td className="px-4 py-3 text-right text-muted-foreground tabular-nums">
                     {formatWeightGrams(jewel.weightGrams)}
