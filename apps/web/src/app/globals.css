@@ -128,8 +128,14 @@
 }
 
 @media print {
+  @page {
+    margin: 5mm;
+    size: auto;
+  }
+
   aside,
   header,
+  nav,
   .no-print {
     display: none !important;
   }
@@ -181,13 +187,30 @@
 
   body:has(#pos-printable-receipt) [role="dialog"] {
     position: static !important;
-    max-width: 100% !important;
+    display: block !important;
+    max-width: 420px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
     border: none !important;
+    outline: none !important;
     box-shadow: none !important;
+    background: transparent !important;
   }
 
   body:has(#pos-printable-receipt) [data-dialog-scroll] {
     max-height: none !important;
     overflow: visible !important;
+    padding: 0 !important;
+    border: none !important;
+  }
+
+  #pos-printable-receipt {
+    width: 100% !important;
+    max-width: 420px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
   }
 }
