@@ -7,6 +7,7 @@ import {
   BulkPublishJewelsUseCasePort,
   CreateJewelUseCasePort,
   GetJewelByIdUseCasePort,
+  GetPublicShowcaseConfigUseCasePort,
   ListJewelMovementsUseCasePort,
   ListJewelsUseCasePort,
   QueryPublicShowcaseUseCasePort,
@@ -18,6 +19,7 @@ import { InventorySaleStockPort } from './application/ports/in/inventory-sale-st
 import { InventoryRepositoryPort } from './application/ports/out/inventory-repository.port';
 import { CreateJewelUseCase } from './application/use-cases/create-jewel.use-case';
 import { BulkPublishJewelsUseCase } from './application/use-cases/bulk-publish-jewels.use-case';
+import { GetPublicShowcaseConfigUseCase } from './application/use-cases/get-public-showcase-config.use-case';
 import { QueryPublicShowcaseUseCase } from './application/use-cases/query-public-showcase.use-case';
 import {
   GetJewelByIdUseCase,
@@ -88,6 +90,10 @@ import { DrizzleInventorySaleStockAdapter } from './infrastructure/persistence/d
     {
       provide: QueryPublicShowcaseUseCasePort,
       useClass: QueryPublicShowcaseUseCase,
+    },
+    {
+      provide: GetPublicShowcaseConfigUseCasePort,
+      useClass: GetPublicShowcaseConfigUseCase,
     },
   ],
   exports: [InventorySaleStockPort],

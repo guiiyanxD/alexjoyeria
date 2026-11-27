@@ -25,6 +25,7 @@ import {
   roundMoney2,
   saleQuerySchema,
   sellerUpdateJewelSchema,
+  togglePublishJewelSchema,
   voidSaleSchema,
   updateFinancialSettingsSchema,
   updateOperationalSettingsSchema,
@@ -375,6 +376,21 @@ describe('Inventory, Blind-Cost RBAC & Financial Helpers', () => {
         ids: [],
         isPublished: true,
       }).success,
+    ).toBe(false);
+
+    // togglePublishJewelSchema
+    expect(
+      togglePublishJewelSchema.safeParse({ isPublished: true }).success,
+    ).toBe(true);
+    expect(
+      togglePublishJewelSchema.safeParse({ isPublished: false }).success,
+    ).toBe(true);
+    expect(
+      togglePublishJewelSchema.safeParse({ isPublished: 'invalid' }).success,
+    ).toBe(false);
+    expect(
+      togglePublishJewelSchema.safeParse({ isPublished: true, unknownField: true })
+        .success,
     ).toBe(false);
 
     // publicationStatus query filter

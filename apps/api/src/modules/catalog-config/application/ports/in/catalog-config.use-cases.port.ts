@@ -32,4 +32,5 @@ export abstract class CatalogLookupPort {
     materialId: string,
   ): Promise<CatalogSelectionResult>;
   abstract getNamesMaps(): Promise<CatalogNamesMaps>;
+  abstract getActiveNamesMaps(): Promise<CatalogNamesMaps>;
 }

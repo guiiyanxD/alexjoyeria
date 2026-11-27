@@ -144,4 +144,15 @@ export class ManageCatalogUseCase
       materials: new Map(allMaterials.map((m) => [m.id, m.name])),
     };
   }
+
+  async getActiveNamesMaps(): Promise<CatalogNamesMaps> {
+    const [activeCategories, activeMaterials] = await Promise.all([
+      this.repo.findAll('category', true),
+      this.repo.findAll('material', true),
+    ]);
+    return {
+      categories: new Map(activeCategories.map((c) => [c.id, c.name])),
+      materials: new Map(activeMaterials.map((m) => [m.id, m.name])),
+    };
+  }
 }

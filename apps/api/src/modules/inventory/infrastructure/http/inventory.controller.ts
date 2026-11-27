@@ -25,9 +25,10 @@ import {
   jewelQuerySchema,
   MAX_JEWEL_IMAGE_BYTES,
   sellerUpdateJewelSchema,
+  togglePublishJewelSchema,
+  TogglePublishJewelInput,
   uuidSchema,
 } from '@alex-joyeria/shared-schemas';
-import { z } from 'zod';
 import { memoryStorage } from 'multer';
 import {
   ForbiddenDomainException,
@@ -112,12 +113,8 @@ export class InventoryController {
   async togglePublish(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', new ZodValidationPipe(uuidSchema)) id: string,
-    @Body(
-      new ZodValidationPipe(
-        z.object({ isPublished: z.boolean() }).strict(),
-      ),
-    )
-    body: { isPublished: boolean },
+    @Body(new ZodValidationPipe(togglePublishJewelSchema))
+    body: TogglePublishJewelInput,
   ): Promise<JewelDto> {
     return this.updateJewelUseCase.execute(user.role, id, {
       isPublished: body.isPublished,

@@ -169,6 +169,12 @@ export const bulkPublishJewelsSchema = z
   })
   .strict();
 
+export const togglePublishJewelSchema = z
+  .object({
+    isPublished: z.boolean(),
+  })
+  .strict();
+
 export const adjustStockSchema = z
   .object({
     type: z.enum(ADJUSTABLE_MOVEMENT_TYPES),
@@ -352,6 +358,7 @@ export type CreateJewelInput = z.infer<typeof createJewelSchema>;
 export type AdminUpdateJewelInput = z.infer<typeof adminUpdateJewelSchema>;
 export type SellerUpdateJewelInput = z.infer<typeof sellerUpdateJewelSchema>;
 export type BulkPublishJewelsInput = z.infer<typeof bulkPublishJewelsSchema>;
+export type TogglePublishJewelInput = z.infer<typeof togglePublishJewelSchema>;
 export type AdjustStockInput = z.infer<typeof adjustStockSchema>;
 export type JewelQueryInput = z.infer<typeof jewelQuerySchema>;
 export type PublicShowcaseQueryInput = z.infer<typeof publicShowcaseQuerySchema>;

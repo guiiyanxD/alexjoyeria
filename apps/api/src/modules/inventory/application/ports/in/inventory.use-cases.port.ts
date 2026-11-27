@@ -8,6 +8,7 @@ import {
   JewelQueryInput,
   PaginationMeta,
   PublicJewelShowcaseDto,
+  PublicShowcaseConfigDto,
   PublicShowcaseQueryInput,
   SellerUpdateJewelInput,
   UserRole,
@@ -90,4 +91,8 @@ export abstract class QueryPublicShowcaseUseCasePort {
   abstract execute(
     query: PublicShowcaseQueryInput,
   ): Promise<PublicShowcaseResult>;
+}
+
+export abstract class GetPublicShowcaseConfigUseCasePort {
+  abstract execute(): Promise<PublicShowcaseConfigDto>;
 }

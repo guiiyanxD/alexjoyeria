@@ -1,4 +1,3 @@
-import { PublicJewelShowcaseDto } from '@alex-joyeria/shared-schemas';
 import { ValidationDomainException } from '../../../../common/domain/domain.exception';
 
 export type JewelRole = 'ADMIN' | 'SELLER';
@@ -49,6 +48,20 @@ export interface JewelAdminProjection extends JewelSellerProjection {
   arrivalPrice: number;
   profit: number;
   marginPercent: number;
+}
+
+export interface PublicJewelShowcaseProjection {
+  id: string;
+  sku: string;
+  name: string;
+  description: string | null;
+  category: { id: string; name: string };
+  material: { id: string; name: string };
+  weightGrams: number;
+  salePrice: number;
+  imagePath: string | null;
+  isAvailable: boolean;
+  createdAt: string;
 }
 
 export type JewelProjection = JewelAdminProjection | JewelSellerProjection;
@@ -175,7 +188,15 @@ export class JewelEntity {
     return this.toSellerProjection(globalLowStockThreshold);
   }
 
-  toPublicShowcaseProjection(): PublicJewelShowcaseDto {
+  canBePublishedInShowcase(): boolean {
+    return (
+      this.props.deletedAt === null &&
+      this.props.isPublished === true &&
+      this.props.stock > 0
+    );
+  }
+
+  toPublicShowcaseProjection(): PublicJewelShowcaseProjection {
     return {
       id: this.props.id,
       sku: this.props.sku,
