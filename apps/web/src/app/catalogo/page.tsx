@@ -12,10 +12,13 @@ import {
   Copy,
   ExternalLink,
   Gem,
+  LayoutDashboard,
+  LogIn,
   MessageCircle,
   RotateCcw,
   Search,
   Sparkles,
+  Store,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -32,9 +35,11 @@ import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ThemeToggleButton } from '@/components/ui/theme-toggle';
 import { apiRequest, ApiClientError } from '@/lib/api-client';
+import { useAuth } from '@/lib/auth-context';
 import { cn, formatWeightGrams } from '@/lib/utils';
 
 export default function PublicShowcasePage() {
+  const { user, isLoading: isAuthLoading } = useAuth();
   const [config, setConfig] = useState<PublicShowcaseConfigDto>({
     storeName: 'ALEX JOYERÍA',
     currencySymbol: '$',
@@ -194,12 +199,34 @@ export default function PublicShowcasePage() {
 
           <div className="flex items-center gap-2.5">
             <ThemeToggleButton />
-            <Link
-              href="/inventory"
-              className="inline-flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3 text-xs font-medium text-foreground transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
-            >
-              <span>Acceso Personal</span>
-            </Link>
+            {isAuthLoading ? (
+              <div
+                className="h-9 w-24 animate-pulse rounded-lg border border-border bg-surface-subtle"
+                aria-hidden="true"
+              />
+            ) : user ? (
+              <Link
+                href={user.role === 'ADMIN' ? '/inventory' : '/pos'}
+                className="inline-flex min-h-[44px] md:min-h-[36px] items-center gap-2 rounded-lg border border-primary/25 bg-primary/10 px-3.5 text-xs font-semibold text-primary transition-all hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                aria-label={`Ir a ${user.role === 'ADMIN' ? 'Panel Administrativo' : 'Punto de Venta'}`}
+              >
+                {user.role === 'ADMIN' ? (
+                  <LayoutDashboard className="h-4 w-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Store className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>{user.role === 'ADMIN' ? 'Panel Administrativo' : 'Punto de Venta'}</span>
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3.5 text-xs font-semibold text-foreground transition-all hover:border-brand-gold/50 hover:bg-accent-surface hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                aria-label="Ingresar al sistema"
+              >
+                <LogIn className="h-4 w-4 shrink-0 text-brand-gold" aria-hidden="true" />
+                <span>Ingresar</span>
+              </Link>
+            )}
           </div>
         </div>
       </header>
