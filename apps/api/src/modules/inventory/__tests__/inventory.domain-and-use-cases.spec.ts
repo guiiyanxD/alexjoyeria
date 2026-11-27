@@ -1,4 +1,7 @@
-import { MAX_JEWEL_IMAGE_BYTES } from '@alex-joyeria/shared-schemas';
+import {
+  MAX_JEWEL_IMAGE_BYTES,
+  PublicShowcaseQueryInput,
+} from '@alex-joyeria/shared-schemas';
 import {
   CatalogLookupPort,
   CatalogNamesMaps,
@@ -24,6 +27,9 @@ import {
   UpdateJewelPersistenceInput,
 } from '../application/ports/out/inventory-repository.port';
 import { CreateJewelUseCase } from '../application/use-cases/create-jewel.use-case';
+import { BulkPublishJewelsUseCase } from '../application/use-cases/bulk-publish-jewels.use-case';
+import { GetPublicShowcaseConfigUseCase } from '../application/use-cases/get-public-showcase-config.use-case';
+import { QueryPublicShowcaseUseCase } from '../application/use-cases/query-public-showcase.use-case';
 import { ListJewelsUseCase } from '../application/use-cases/query-jewels.use-case';
 import { UpdateJewelUseCase } from '../application/use-cases/update-jewel.use-case';
 import { UploadJewelImageUseCase } from '../application/use-cases/upload-and-delete-jewel.use-case';
@@ -79,6 +85,7 @@ class InMemoryInventoryRepository extends InventoryRepositoryPort {
       salePrice: input.salePrice,
       profit: input.profit,
       imagePath: null,
+      isPublished: input.isPublished ?? true,
       stock: input.initialStock,
       minStockAlert: input.minStockAlert,
       createdById: input.createdById,
@@ -109,6 +116,10 @@ class InMemoryInventoryRepository extends InventoryRepositoryPort {
       arrivalPrice: input.arrivalPrice ?? existing.arrivalPrice,
       salePrice: input.salePrice ?? existing.salePrice,
       profit: input.profit ?? existing.profit,
+      isPublished:
+        input.isPublished !== undefined
+          ? input.isPublished
+          : existing.isPublished,
       minStockAlert:
         input.minStockAlert !== undefined
           ? input.minStockAlert
@@ -151,6 +162,36 @@ class InMemoryInventoryRepository extends InventoryRepositoryPort {
   async softDelete(): Promise<boolean> {
     return true;
   }
+
+  async bulkUpdatePublicationStatus(
+    ids: string[],
+    isPublished: boolean,
+  ): Promise<number> {
+    let count = 0;
+    for (const id of ids) {
+      const item = this.items.get(id);
+      if (item && item.deletedAt === null) {
+        item.isPublished = isPublished;
+        item.updatedAt = new Date();
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  async findPublicShowcase(
+    _branchId: string,
+    query: PublicShowcaseQueryInput,
+  ): Promise<PaginatedJewelRecords> {
+    let list = Array.from(this.items.values()).filter(
+      (item) => item.deletedAt === null && item.isPublished && item.stock > 0,
+    );
+    if (query.search) {
+      const q = query.search.toLowerCase();
+      list = list.filter((i) => i.name.toLowerCase().includes(q));
+    }
+    return { items: list, total: list.length };
+  }
 }
 
 class FakeBranchContext extends BranchContextPort {
@@ -191,6 +232,13 @@ class FakeCatalogLookup extends CatalogLookupPort {
       materials: new Map([['mat-1', 'Oro 18K']]),
     };
   }
+
+  async getActiveNamesMaps(): Promise<CatalogNamesMaps> {
+    return {
+      categories: new Map([['cat-1', 'Anillos']]),
+      materials: new Map([['mat-1', 'Oro 18K']]),
+    };
+  }
 }
 
 class FakeOperationalSettings extends GetOperationalSettingsUseCasePort {
@@ -224,6 +272,7 @@ describe('Inventory Domain & Blind-Cost Use Cases', () => {
           salePrice: 250,
           profit: 150,
           imagePath: null,
+          isPublished: true,
           stock: 2,
           minStockAlert: null,
           createdById: 'u1',
@@ -247,6 +296,7 @@ describe('Inventory Domain & Blind-Cost Use Cases', () => {
       salePrice: 450,
       profit: 150,
       imagePath: null,
+      isPublished: true,
       stock: 2,
       minStockAlert: null,
       createdById: 'u1',
@@ -268,6 +318,69 @@ describe('Inventory Domain & Blind-Cost Use Cases', () => {
       expect(adminView.profit).toBe(150);
       expect(adminView.marginPercent).toBe(33.33);
     }
+  });
+
+  it('evaluates canBePublishedInShowcase pure domain invariant correctly', () => {
+    const createJewelWith = (props: {
+      stock: number;
+      isPublished: boolean;
+      deletedAt: Date | null;
+    }) =>
+      new JewelEntity({
+        id: 'j-showcase',
+        sku: 'JOY-TEST',
+        name: 'Pieza de Vitrina',
+        description: null,
+        categoryId: 'cat-1',
+        categoryName: 'Anillos',
+        materialId: 'mat-1',
+        materialName: 'Oro 18K',
+        weightGrams: 5,
+        arrivalPrice: 200,
+        salePrice: 350,
+        profit: 150,
+        imagePath: null,
+        isPublished: props.isPublished,
+        stock: props.stock,
+        minStockAlert: null,
+        createdById: 'u1',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: props.deletedAt,
+      });
+
+    // Eligible: published, stock > 0, not deleted
+    const eligible = createJewelWith({
+      stock: 3,
+      isPublished: true,
+      deletedAt: null,
+    });
+    expect(eligible.canBePublishedInShowcase()).toBe(true);
+    expect(eligible.toPublicShowcaseProjection().isAvailable).toBe(true);
+
+    // Ineligible: unpublished (draft)
+    const draft = createJewelWith({
+      stock: 3,
+      isPublished: false,
+      deletedAt: null,
+    });
+    expect(draft.canBePublishedInShowcase()).toBe(false);
+
+    // Ineligible: zero stock
+    const outOfStock = createJewelWith({
+      stock: 0,
+      isPublished: true,
+      deletedAt: null,
+    });
+    expect(outOfStock.canBePublishedInShowcase()).toBe(false);
+
+    // Ineligible: soft-deleted
+    const deleted = createJewelWith({
+      stock: 5,
+      isPublished: true,
+      deletedAt: new Date(),
+    });
+    expect(deleted.canBePublishedInShowcase()).toBe(false);
   });
 
   it('forwards sortBy query and protects SELLER projection in ListJewelsUseCase', async () => {
@@ -292,6 +405,7 @@ describe('Inventory Domain & Blind-Cost Use Cases', () => {
       weightGrams: 10,
       arrivalPrice: 300,
       salePrice: 500,
+      isPublished: true,
       initialStock: 2,
     });
 
@@ -299,6 +413,7 @@ describe('Inventory Domain & Blind-Cost Use Cases', () => {
       page: 1,
       limit: 20,
       stockStatus: 'ALL',
+      publicationStatus: 'ALL',
       sortBy: 'sale_price_desc',
     });
     expect(repo.lastQuerySortBy).toBe('sale_price_desc');
@@ -309,6 +424,7 @@ describe('Inventory Domain & Blind-Cost Use Cases', () => {
       page: 1,
       limit: 20,
       stockStatus: 'ALL',
+      publicationStatus: 'ALL',
       sortBy: 'stock_asc',
     });
     expect(repo.lastQuerySortBy).toBe('stock_asc');
@@ -339,6 +455,7 @@ describe('Inventory Domain & Blind-Cost Use Cases', () => {
       weightGrams: 5.2,
       arrivalPrice: 200,
       salePrice: 380,
+      isPublished: true,
       initialStock: 4,
     });
 
@@ -411,6 +528,7 @@ describe('Inventory Domain & Blind-Cost Use Cases', () => {
       weightGrams: 7.4,
       arrivalPrice: 300,
       salePrice: 450,
+      isPublished: true,
       initialStock: 2,
     });
 
@@ -428,5 +546,104 @@ describe('Inventory Domain & Blind-Cost Use Cases', () => {
     expect(uploaded.imagePath).toBe('jewels/uploaded-image.webp');
     expect('arrivalPrice' in uploaded).toBe(false);
     expect('profit' in uploaded).toBe(false);
+  });
+
+  it('manages bulk publication and queries public showcase with zero cost leakage', async () => {
+    const repo = new InMemoryInventoryRepository();
+    const createUseCase = new CreateJewelUseCase(
+      repo,
+      new FakeBranchContext(),
+      new FakeCatalogLookup(),
+      new FakeOperationalSettings(),
+    );
+    const bulkPublishUseCase = new BulkPublishJewelsUseCase(repo);
+    const publicShowcaseUseCase = new QueryPublicShowcaseUseCase(
+      repo,
+      new FakeBranchContext(),
+      new FakeCatalogLookup(),
+    );
+
+    const j1 = await createUseCase.execute('admin-1', 'ADMIN', {
+      name: 'Anillo de Compromiso Oro Blanco',
+      categoryId: 'cat-1',
+      materialId: 'mat-1',
+      weightGrams: 3.8,
+      arrivalPrice: 400,
+      salePrice: 650,
+      isPublished: true,
+      initialStock: 3,
+    });
+
+    const j2 = await createUseCase.execute('admin-1', 'ADMIN', {
+      name: 'Dije de Zafiro',
+      categoryId: 'cat-1',
+      materialId: 'mat-1',
+      weightGrams: 2.1,
+      arrivalPrice: 150,
+      salePrice: 300,
+      isPublished: true,
+      initialStock: 1,
+    });
+
+    // Public showcase returns both available items
+    const showcaseBefore = await publicShowcaseUseCase.execute({
+      page: 1,
+      limit: 20,
+      sortBy: 'newest',
+    });
+    expect(showcaseBefore.items).toHaveLength(2);
+    expect('arrivalPrice' in showcaseBefore.items[0]!).toBe(false);
+    expect('profit' in showcaseBefore.items[0]!).toBe(false);
+    expect(showcaseBefore.items[0]!.isAvailable).toBe(true);
+
+    // Bulk unpublish j1 and j2 to draft
+    const bulkResult = await bulkPublishUseCase.execute({
+      ids: [j1.id, j2.id],
+      isPublished: false,
+    });
+    expect(bulkResult.updatedCount).toBe(2);
+
+    // Public showcase now returns 0 items because both are unpublished
+    const showcaseAfter = await publicShowcaseUseCase.execute({
+      page: 1,
+      limit: 20,
+      sortBy: 'newest',
+    });
+    expect(showcaseAfter.items).toHaveLength(0);
+
+    // Re-publish only j1
+    await bulkPublishUseCase.execute({
+      ids: [j1.id],
+      isPublished: true,
+    });
+    const showcaseRecheck = await publicShowcaseUseCase.execute({
+      page: 1,
+      limit: 20,
+      sortBy: 'newest',
+    });
+    expect(showcaseRecheck.items).toHaveLength(1);
+    expect(showcaseRecheck.items[0]!.id).toBe(j1.id);
+
+    // GetPublicShowcaseConfigUseCase test
+    const configUseCase = new GetPublicShowcaseConfigUseCase(
+      new FakeCatalogLookup(),
+      new FakeOperationalSettings(),
+    );
+    const showcaseConfig = await configUseCase.execute();
+    expect(showcaseConfig.storeName).toBe('ALEX JOYERÍA');
+    expect(showcaseConfig.currencySymbol).toBe('$');
+    expect(showcaseConfig.currencyCode).toBe('USD');
+    expect(showcaseConfig.displayDecimals).toBe(0);
+    expect(showcaseConfig.categories).toHaveLength(1);
+    expect(showcaseConfig.categories[0]).toEqual({
+      id: 'cat-1',
+      name: 'Anillos',
+    });
+    expect(showcaseConfig.materials).toHaveLength(1);
+    expect(showcaseConfig.materials[0]).toEqual({
+      id: 'mat-1',
+      name: 'Oro 18K',
+    });
+    expect('defaultProfitAmount' in showcaseConfig).toBe(false);
   });
 });

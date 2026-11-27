@@ -383,9 +383,73 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
       'Vendedor Inventario E2E',
     );
 
-    // 9. Only ADMIN can soft-delete
+    // 9. Public Showcase & Publication Lifecycle (Zero-Cost Projection, Filter & Bulk/Single Publish)
+    const publicConfigRes = await request(app.getHttpServer())
+      .get('/api/v1/public/showcase/config')
+      .expect(200);
+    expect(publicConfigRes.body.data.storeName).toBeDefined();
+    expect(publicConfigRes.body.data.currencySymbol).toBeDefined();
+    expect(Array.isArray(publicConfigRes.body.data.categories)).toBe(true);
+    expect(Array.isArray(publicConfigRes.body.data.materials)).toBe(true);
+    expect('defaultProfitAmount' in publicConfigRes.body.data).toBe(false);
+    expect('lowStockThreshold' in publicConfigRes.body.data).toBe(false);
+
+    const publicShowcaseRes = await request(app.getHttpServer())
+      .get('/api/v1/public/showcase')
+      .expect(200);
+    expect(Array.isArray(publicShowcaseRes.body.data)).toBe(true);
+    const publishedItem = publicShowcaseRes.body.data.find(
+      (item: { id: string }) => item.id === createdJewelId,
+    );
+    expect(publishedItem).toBeDefined();
+    expect('arrivalPrice' in publishedItem).toBe(false);
+    expect('profit' in publishedItem).toBe(false);
+    expect('marginPercent' in publishedItem).toBe(false);
+    expect('stock' in publishedItem).toBe(false);
+    expect(publishedItem.isAvailable).toBe(true);
+
+    // Toggle publish to draft
+    const toggleDraftRes = await sellerAgent
+      .patch(`/api/v1/jewels/${createdJewelId}/publish`)
+      .send({ isPublished: false })
+      .expect(200);
+    expect(toggleDraftRes.body.data.isPublished).toBe(false);
+
+    const showcaseAfterDraft = await request(app.getHttpServer())
+      .get('/api/v1/public/showcase')
+      .expect(200);
+    const hiddenDraftItem = showcaseAfterDraft.body.data.find(
+      (item: { id: string }) => item.id === createdJewelId,
+    );
+    expect(hiddenDraftItem).toBeUndefined();
+
+    // Bulk publish back to published
+    const bulkPublishRes = await sellerAgent
+      .patch('/api/v1/jewels/bulk-publish')
+      .send({ ids: [createdJewelId], isPublished: true })
+      .expect(200);
+    expect(bulkPublishRes.body.data.updatedCount).toBe(1);
+
+    const showcaseAfterBulk = await request(app.getHttpServer())
+      .get('/api/v1/public/showcase')
+      .expect(200);
+    const restoredItem = showcaseAfterBulk.body.data.find(
+      (item: { id: string }) => item.id === createdJewelId,
+    );
+    expect(restoredItem).toBeDefined();
+
+    // 10. Only ADMIN can soft-delete
     await sellerAgent.delete(`/api/v1/jewels/${createdJewelId}`).expect(403);
     await adminAgent.delete(`/api/v1/jewels/${createdJewelId}`).expect(200);
     await adminAgent.get(`/api/v1/jewels/${createdJewelId}`).expect(404);
+
+    // After soft-delete, item must NOT appear in public showcase
+    const showcaseAfterDelete = await request(app.getHttpServer())
+      .get('/api/v1/public/showcase')
+      .expect(200);
+    const deletedInShowcase = showcaseAfterDelete.body.data.find(
+      (item: { id: string }) => item.id === createdJewelId,
+    );
+    expect(deletedInShowcase).toBeUndefined();
   });
 });

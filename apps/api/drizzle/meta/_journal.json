@@ -15,6 +15,13 @@
       "when": 1795650890988,
       "tag": "0001_organic_red_wolf",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795754256215,
+      "tag": "0002_easy_daimon_hellstrom",
+      "breakpoints": true
     }
   ]
 }

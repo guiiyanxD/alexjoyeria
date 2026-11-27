@@ -73,6 +73,7 @@ export function JewelFormSheet({
   const [saleEditedManually, setSaleEditedManually] = useState(false);
   const [initialStock, setInitialStock] = useState('1');
   const [minStockAlert, setMinStockAlert] = useState('');
+  const [isPublished, setIsPublished] = useState(true);
 
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -112,6 +113,7 @@ export function JewelFormSheet({
           ? String(editingJewel.minStockAlert)
           : '',
       );
+      setIsPublished(editingJewel.isPublished);
       setImagePreview(getMediaUrl(editingJewel.imagePath));
     } else {
       setSku('');
@@ -125,6 +127,7 @@ export function JewelFormSheet({
       setSaleEditedManually(false);
       setInitialStock('1');
       setMinStockAlert('');
+      setIsPublished(true);
       setImagePreview(null);
     }
   }, [open, editingJewel, isAdmin]);
@@ -225,6 +228,7 @@ export function JewelFormSheet({
           weightGrams: Number(weightGrams),
           arrivalPrice: Number(arrivalPrice),
           salePrice: Number(salePrice),
+          isPublished,
           initialStock: Number(initialStock),
           minStockAlert:
             minStockAlert.trim() !== '' ? Number(minStockAlert) : null,
@@ -249,6 +253,7 @@ export function JewelFormSheet({
           weightGrams: Number(weightGrams),
           arrivalPrice: Number(arrivalPrice),
           salePrice: Number(salePrice),
+          isPublished,
           minStockAlert:
             minStockAlert.trim() !== '' ? Number(minStockAlert) : null,
         });
@@ -264,6 +269,7 @@ export function JewelFormSheet({
           categoryId,
           materialId,
           weightGrams: Number(weightGrams),
+          isPublished,
         });
 
         await apiRequest<JewelDto>(`/jewels/${activeJewel.id}`, {
@@ -575,6 +581,30 @@ export function JewelFormSheet({
             </div>
           </div>
         ) : null}
+
+        {/* Publicación en Mostrador */}
+        <div className="flex items-start gap-3 rounded-xl border border-border/80 bg-surface-subtle p-3.5 transition-colors">
+          <input
+            id="jewel-is-published"
+            type="checkbox"
+            checked={isPublished}
+            onChange={(e) => setIsPublished(e.target.checked)}
+            className="mt-1 h-4 w-4 rounded border-border text-primary focus:ring-brand-gold focus:ring-offset-background"
+          />
+          <div className="space-y-0.5">
+            <Label
+              htmlFor="jewel-is-published"
+              className="cursor-pointer text-sm font-medium text-foreground"
+            >
+              Publicar en el mostrador público de inmediato
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              {isPublished
+                ? 'Visible en la exhibición digital (/catalogo) si cuenta con existencias en tienda.'
+                : 'Se guardará como borrador; solo será visible en el inventario interno del personal.'}
+            </p>
+          </div>
+        </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
           <Button type="button" variant="secondary" onClick={onClose}>

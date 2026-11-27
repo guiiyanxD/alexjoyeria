@@ -1,0 +1,683 @@
+'use client';
+
+import {
+  formatCurrencyDisplay,
+  type PaginationMeta,
+  type PublicJewelShowcaseDto,
+  type PublicShowcaseConfigDto,
+  type PublicShowcaseSortOption,
+} from '@alex-joyeria/shared-schemas';
+import {
+  Check,
+  Copy,
+  ExternalLink,
+  Gem,
+  MessageCircle,
+  RotateCcw,
+  Search,
+  Sparkles,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
+import Link from 'next/link';
+import { useCallback, useEffect, useState } from 'react';
+import { BrandLogo } from '@/components/brand/brand-logo';
+import { JewelImage } from '@/components/features/inventory/jewel-image';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Dialog } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ThemeToggleButton } from '@/components/ui/theme-toggle';
+import { apiRequest, ApiClientError } from '@/lib/api-client';
+import { cn, formatWeightGrams } from '@/lib/utils';
+
+export default function PublicShowcasePage() {
+  const [config, setConfig] = useState<PublicShowcaseConfigDto>({
+    storeName: 'ALEX JOYERÍA',
+    currencySymbol: '$',
+    currencyCode: 'USD',
+    displayDecimals: 0,
+    categories: [],
+    materials: [],
+  });
+
+  const [items, setItems] = useState<PublicJewelShowcaseDto[]>([]);
+  const [meta, setMeta] = useState<PaginationMeta>({
+    page: 1,
+    limit: 12,
+    total: 0,
+    totalPages: 0,
+  });
+
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedMaterial, setSelectedMaterial] = useState('');
+  const [sortBy, setSortBy] = useState<PublicShowcaseSortOption>('newest');
+  const [page, setPage] = useState(1);
+
+  const [loading, setLoading] = useState(true);
+  const [loadingConfig, setLoadingConfig] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Modal de Detalle y Zoom de Alta Resolución
+  const [activeJewel, setActiveJewel] =
+    useState<PublicJewelShowcaseDto | null>(null);
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [copiedSku, setCopiedSku] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // Carga de configuración inicial del mostrador público
+  useEffect(() => {
+    let isCurrent = true;
+    const loadConfig = async () => {
+      try {
+        const res = await apiRequest<PublicShowcaseConfigDto>(
+          '/public/showcase/config',
+        );
+        if (isCurrent) {
+          setConfig(res.data);
+        }
+      } catch {
+        // Mantiene configuración base por defecto
+      } finally {
+        if (isCurrent) {
+          setLoadingConfig(false);
+        }
+      }
+    };
+    void loadConfig();
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
+
+  // Consulta de piezas públicas disponibles
+  const loadShowcase = useCallback(async () => {
+    setLoading(true);
+    setErrorMsg(null);
+    try {
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: '12',
+        sortBy,
+      });
+      if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim());
+      if (selectedCategory) params.set('categoryId', selectedCategory);
+      if (selectedMaterial) params.set('materialId', selectedMaterial);
+
+      const res = await apiRequest<PublicJewelShowcaseDto[]>(
+        `/public/showcase?${params.toString()}`,
+      );
+      setItems(res.data);
+      if (res.meta) {
+        setMeta(res.meta);
+      }
+    } catch (error) {
+      setErrorMsg(
+        error instanceof ApiClientError
+          ? error.message
+          : 'No fue posible cargar el catálogo de exhibición',
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [page, sortBy, debouncedSearch, selectedCategory, selectedMaterial]);
+
+  useEffect(() => {
+    void loadShowcase();
+  }, [loadShowcase]);
+
+  const hasActiveFilters = Boolean(
+    debouncedSearch.trim() || selectedCategory || selectedMaterial,
+  );
+
+  const clearFilters = () => {
+    setSearch('');
+    setDebouncedSearch('');
+    setSelectedCategory('');
+    setSelectedMaterial('');
+    setPage(1);
+  };
+
+  const openDetailModal = (jewel: PublicJewelShowcaseDto) => {
+    setActiveJewel(jewel);
+    setIsZoomed(false);
+    setCopiedSku(false);
+  };
+
+  const closeDetailModal = () => {
+    setActiveJewel(null);
+    setIsZoomed(false);
+    setCopiedSku(false);
+  };
+
+  const handleCopySku = async (sku: string) => {
+    try {
+      await navigator.clipboard.writeText(sku);
+      setCopiedSku(true);
+      setTimeout(() => setCopiedSku(false), 2000);
+    } catch {
+      // Ignorar fallo de portapapeles
+    }
+  };
+
+  const generateWhatsAppUrl = (jewel: PublicJewelShowcaseDto) => {
+    const text = `Hola ${config.storeName}, deseo consultar disponibilidad e información sobre la pieza "${jewel.name}" (Referencia: ${jewel.sku}).`;
+    return `https://wa.me/?text=${encodeURIComponent(text)}`;
+  };
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Barra de Navegación Pública Boutique */}
+      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <Link
+            href="/catalogo"
+            className="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+          >
+            <BrandLogo />
+            <span className="hidden text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground sm:inline-block">
+              · Mostrador de Exhibición
+            </span>
+          </Link>
+
+          <div className="flex items-center gap-2.5">
+            <ThemeToggleButton />
+            <Link
+              href="/inventory"
+              className="inline-flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3 text-xs font-medium text-foreground transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+            >
+              <span>Acceso Personal</span>
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero / Cabecera de la Exhibición */}
+      <section className="relative overflow-hidden border-b border-border/60 bg-gradient-to-b from-surface-subtle/70 via-background to-background py-10 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+          <div className="inline-flex items-center gap-2 rounded-full border border-brand-gold/40 bg-accent-surface px-3.5 py-1 text-xs font-semibold text-accent-foreground">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Colección Exclusiva {config.storeName}</span>
+          </div>
+
+          <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl">
+            Exhibición de Alta Joyería
+          </h1>
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-muted-foreground sm:text-base">
+            Explora nuestras creaciones en metales nobles y gemas selectas. Consulta
+            con nuestro equipo cualquier pieza en tiempo real.
+          </p>
+        </div>
+      </section>
+
+      {/* Barra de Filtros y Búsqueda */}
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-3 rounded-2xl border border-border/80 bg-card p-4 shadow-subtle sm:grid-cols-2 lg:grid-cols-4">
+            {/* Buscador */}
+            <div className="relative sm:col-span-2 lg:col-span-1">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                type="search"
+                placeholder="Buscar por joya o referencia..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-9"
+                aria-label="Buscar joyas por nombre o referencia"
+              />
+            </div>
+
+            {/* Categoría */}
+            <div>
+              <Select
+                aria-label="Filtrar por categoría"
+                value={selectedCategory}
+                onChange={(e) => {
+                  setSelectedCategory(e.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">Todas las categorías</option>
+                {config.categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+
+            {/* Material */}
+            <div>
+              <Select
+                aria-label="Filtrar por material"
+                value={selectedMaterial}
+                onChange={(e) => {
+                  setSelectedMaterial(e.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">Todos los materiales</option>
+                {config.materials.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+
+            {/* Ordenamiento */}
+            <div className="flex items-center gap-2">
+              <Select
+                aria-label="Ordenar joyas"
+                value={sortBy}
+                onChange={(e) => {
+                  setSortBy(e.target.value as PublicShowcaseSortOption);
+                  setPage(1);
+                }}
+              >
+                <option value="newest">Más recientes</option>
+                <option value="sale_price_asc">Menor precio</option>
+                <option value="sale_price_desc">Mayor precio</option>
+                <option value="name_asc">Nombre A–Z</option>
+              </Select>
+
+              {hasActiveFilters ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={clearFilters}
+                  aria-label="Restablecer filtros"
+                  title="Restablecer filtros"
+                  className="shrink-0"
+                >
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              ) : null}
+            </div>
+          </div>
+
+          {/* Categorías en Chips Táctiles Rápidos */}
+          {config.categories.length > 0 ? (
+            <div
+              className="flex items-center gap-2 overflow-x-auto pb-1 text-xs"
+              role="group"
+              aria-label="Filtrar por categoría"
+            >
+              <button
+                type="button"
+                aria-pressed={selectedCategory === ''}
+                onClick={() => {
+                  setSelectedCategory('');
+                  setPage(1);
+                }}
+                className={cn(
+                  'inline-flex min-h-[44px] md:min-h-[36px] items-center rounded-full border px-4 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
+                  selectedCategory === ''
+                    ? 'border-brand-gold bg-brand-gold/15 text-primary'
+                    : 'border-border bg-card text-muted-foreground hover:bg-surface-subtle hover:text-foreground',
+                )}
+              >
+                Todas las piezas
+              </button>
+              {config.categories.map((cat) => {
+                const isActive = selectedCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => {
+                      setSelectedCategory(cat.id);
+                      setPage(1);
+                    }}
+                    className={cn(
+                      'inline-flex min-h-[44px] md:min-h-[36px] shrink-0 items-center rounded-full border px-4 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
+                      isActive
+                        ? 'border-brand-gold bg-brand-gold/15 text-primary'
+                        : 'border-border bg-card text-muted-foreground hover:bg-surface-subtle hover:text-foreground',
+                    )}
+                  >
+                    {cat.name}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+        </div>
+
+        {/* Mensaje de Error */}
+        {errorMsg ? (
+          <div className="mt-6">
+            <Alert tone="error" title="No fue posible conectar con el catálogo">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span>{errorMsg}</span>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void loadShowcase()}
+                >
+                  Reintentar
+                </Button>
+              </div>
+            </Alert>
+          </div>
+        ) : null}
+
+        {/* Cuadrícula de Exhibición */}
+        <section aria-label="Catálogo de piezas de joyería" className="mt-8">
+          {loading || loadingConfig ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="overflow-hidden rounded-2xl border border-border bg-card p-4 space-y-3"
+                >
+                  <Skeleton className="aspect-[4/3] w-full rounded-xl" />
+                  <Skeleton className="h-4 w-2/3" />
+                  <Skeleton className="h-4 w-1/3" />
+                  <Skeleton className="h-6 w-1/2" />
+                </div>
+              ))}
+            </div>
+          ) : errorMsg ? null : items.length === 0 ? (
+            /* Estado Vacío */
+            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-card px-6 py-20 text-center shadow-subtle">
+              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-brand-gold/40 bg-accent-surface text-brand-gold">
+                <Gem className="h-8 w-8" aria-hidden="true" />
+              </div>
+              <h2 className="text-lg font-semibold text-foreground">
+                {hasActiveFilters
+                  ? 'No hay piezas que coincidan con tus filtros'
+                  : 'Próximamente nuevas piezas en exhibición'}
+              </h2>
+              <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+                {hasActiveFilters
+                  ? 'Prueba seleccionando otra categoría o limpiando la barra de búsqueda.'
+                  : 'Nuestros orfebres están preparando nuevas creaciones. Visítanos pronto.'}
+              </p>
+              {hasActiveFilters ? (
+                <div className="mt-6">
+                  <Button type="button" variant="secondary" onClick={clearFilters}>
+                    Restablecer filtros
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {items.map((jewel) => (
+                <article
+                  key={jewel.id}
+                  tabIndex={0}
+                  role="region"
+                  aria-label={`Joya: ${jewel.name}`}
+                  onClick={() => openDetailModal(jewel)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      openDetailModal(jewel);
+                    }
+                  }}
+                  className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-subtle transition-all duration-200 hover:-translate-y-1 hover:border-brand-gold/60 hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                >
+                  {/* Fotografía de Alta Calidad */}
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-subtle">
+                    <JewelImage
+                      imagePath={jewel.imagePath}
+                      alt={jewel.name}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      compactBadgeFrame
+                      fallbackLabel="Pieza en mostrador"
+                    />
+                    <div className="absolute right-3 top-3">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-card/90 px-2.5 py-1 text-xs font-semibold text-muted-foreground backdrop-blur-md tabular-nums">
+                        {jewel.sku}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Información Técnica y Precio */}
+                  <div className="flex flex-1 flex-col justify-between p-5">
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge tone="gold">{jewel.category.name}</Badge>
+                        <Badge tone="neutral">{jewel.material.name}</Badge>
+                      </div>
+
+                      <h3 className="line-clamp-2 text-base font-semibold text-foreground transition-colors group-hover:text-primary">
+                        {jewel.name}
+                      </h3>
+
+                      <p className="text-xs text-muted-foreground tabular-nums">
+                        Peso fino: {formatWeightGrams(jewel.weightGrams)}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 flex items-end justify-between border-t border-border/70 pt-3">
+                      <div>
+                        <span className="block text-xs uppercase tracking-wider text-muted-foreground">
+                          Precio
+                        </span>
+                        <span className="text-lg font-bold text-foreground tabular-nums">
+                          {formatCurrencyDisplay(
+                            jewel.salePrice,
+                            config.currencySymbol,
+                            config.displayDecimals,
+                          )}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openDetailModal(jewel);
+                        }}
+                        aria-label={`Ver detalles de ${jewel.name}`}
+                        className="inline-flex min-h-[44px] md:min-h-[36px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-primary transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                      >
+                        <span>Ver detalles</span>
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Paginación */}
+        {meta.totalPages > 1 ? (
+          <div className="mt-10 flex items-center justify-between border-t border-border/70 pt-5 text-xs text-muted-foreground">
+            <span className="tabular-nums">
+              Página {meta.page} de {meta.totalPages} ({meta.total} piezas en
+              exhibición)
+            </span>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                Anterior
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={page >= meta.totalPages}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                Siguiente
+              </Button>
+            </div>
+          </div>
+        ) : null}
+      </main>
+
+      {/* Modal de Detalle con Zoom y CTA WhatsApp */}
+      {activeJewel ? (
+        <Dialog
+          open={Boolean(activeJewel)}
+          onClose={closeDetailModal}
+          title={activeJewel.name}
+          description={`Referencia oficial ${activeJewel.sku} · ${activeJewel.category.name}`}
+          className="max-w-2xl"
+        >
+          <div className="space-y-6 p-1">
+            {/* Visor de Imagen con Zoom */}
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-surface-subtle">
+              <div
+                className={cn(
+                  'h-full w-full transition-transform duration-300',
+                  isZoomed
+                    ? 'scale-150 cursor-zoom-out'
+                    : 'scale-100 cursor-zoom-in',
+                )}
+                onClick={() => setIsZoomed((z) => !z)}
+                title={isZoomed ? 'Reducir zoom' : 'Click para ampliar'}
+              >
+                <JewelImage
+                  imagePath={activeJewel.imagePath}
+                  alt={activeJewel.name}
+                  className="h-full w-full object-cover"
+                  iconClassName="h-16 w-16"
+                  fallbackLabel="Fotografía no disponible"
+                />
+              </div>
+
+              {/* Botón flotante para alternar zoom */}
+              <button
+                type="button"
+                onClick={() => setIsZoomed((z) => !z)}
+                aria-label={isZoomed ? 'Reducir imagen' : 'Ampliar imagen'}
+                className="absolute bottom-3 right-3 flex h-11 w-11 min-h-[44px] min-w-[44px] md:h-9 md:w-9 md:min-h-[36px] md:min-w-[36px] items-center justify-center rounded-full border border-border/80 bg-card/90 text-foreground shadow-md backdrop-blur-md transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+              >
+                {isZoomed ? (
+                  <ZoomOut className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <ZoomIn className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+
+            {/* Ficha Técnica */}
+            <div className="grid grid-cols-2 gap-3 rounded-xl border border-border/80 bg-surface-subtle p-4 text-sm sm:grid-cols-4">
+              <div>
+                <p className="text-xs text-muted-foreground">Categoría</p>
+                <p className="font-semibold text-foreground">
+                  {activeJewel.category.name}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Material</p>
+                <p className="font-semibold text-foreground">
+                  {activeJewel.material.name}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Peso fino</p>
+                <p className="font-semibold text-foreground tabular-nums">
+                  {formatWeightGrams(activeJewel.weightGrams)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Precio Oficial</p>
+                <p className="text-base font-bold text-foreground tabular-nums">
+                  {formatCurrencyDisplay(
+                    activeJewel.salePrice,
+                    config.currencySymbol,
+                    config.displayDecimals,
+                  )}
+                </p>
+              </div>
+            </div>
+
+            {/* Descripción */}
+            {activeJewel.description ? (
+              <div className="space-y-1.5 rounded-xl border border-border/60 bg-card p-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Descripción de la pieza
+                </p>
+                <p className="whitespace-pre-line text-sm text-foreground/90">
+                  {activeJewel.description}
+                </p>
+              </div>
+            ) : null}
+
+            {/* Acciones de Contacto */}
+            <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => void handleCopySku(activeJewel.sku)}
+                className="gap-1.5 text-xs"
+              >
+                {copiedSku ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-success" />
+                    <span>¡Referencia copiada!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>Copiar referencia ({activeJewel.sku})</span>
+                  </>
+                )}
+              </Button>
+
+              <div className="flex items-center gap-2">
+                <Button type="button" variant="ghost" onClick={closeDetailModal}>
+                  Cerrar
+                </Button>
+                <a
+                  href={generateWhatsAppUrl(activeJewel)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] md:min-h-[36px] items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-subtle transition-all hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>Consultar pieza</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </Dialog>
+      ) : null}
+
+      {/* Pie de Página Boutique */}
+      <footer className="mt-16 border-t border-border/80 bg-surface-subtle/50 py-8 text-center text-xs text-muted-foreground">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <p className="font-semibold text-foreground">
+            {config.storeName} · Alta Joyería y Orfebrería
+          </p>
+          <p className="mt-1">
+            Exhibición sujeta a disponibilidad en tienda física. Precios oficiales
+            en {config.currencyCode}.
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+}

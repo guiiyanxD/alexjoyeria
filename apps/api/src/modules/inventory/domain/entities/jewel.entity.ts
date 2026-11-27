@@ -17,6 +17,7 @@ export interface JewelProps {
   salePrice: number;
   profit: number;
   imagePath: string | null;
+  isPublished: boolean;
   stock: number;
   minStockAlert: number | null;
   createdById: string;
@@ -34,6 +35,7 @@ export interface JewelSellerProjection {
   material: { id: string; name: string };
   weightGrams: number;
   salePrice: number;
+  isPublished: boolean;
   imagePath: string | null;
   stock: number;
   minStockAlert: number | null;
@@ -46,6 +48,20 @@ export interface JewelAdminProjection extends JewelSellerProjection {
   arrivalPrice: number;
   profit: number;
   marginPercent: number;
+}
+
+export interface PublicJewelShowcaseProjection {
+  id: string;
+  sku: string;
+  name: string;
+  description: string | null;
+  category: { id: string; name: string };
+  material: { id: string; name: string };
+  weightGrams: number;
+  salePrice: number;
+  imagePath: string | null;
+  isAvailable: boolean;
+  createdAt: string;
 }
 
 export type JewelProjection = JewelAdminProjection | JewelSellerProjection;
@@ -90,6 +106,10 @@ export class JewelEntity {
     return this.props.imagePath;
   }
 
+  get isPublished(): boolean {
+    return this.props.isPublished;
+  }
+
   get arrivalPrice(): number {
     return this.props.arrivalPrice;
   }
@@ -130,6 +150,7 @@ export class JewelEntity {
       },
       weightGrams: roundWeightGrams(this.props.weightGrams),
       salePrice: roundMoneyAmount(this.props.salePrice),
+      isPublished: this.props.isPublished,
       imagePath: this.props.imagePath,
       stock: this.props.stock,
       minStockAlert: this.props.minStockAlert,
@@ -165,5 +186,35 @@ export class JewelEntity {
       return this.toAdminProjection(globalLowStockThreshold);
     }
     return this.toSellerProjection(globalLowStockThreshold);
+  }
+
+  canBePublishedInShowcase(): boolean {
+    return (
+      this.props.deletedAt === null &&
+      this.props.isPublished === true &&
+      this.props.stock > 0
+    );
+  }
+
+  toPublicShowcaseProjection(): PublicJewelShowcaseProjection {
+    return {
+      id: this.props.id,
+      sku: this.props.sku,
+      name: this.props.name,
+      description: this.props.description,
+      category: {
+        id: this.props.categoryId,
+        name: this.props.categoryName,
+      },
+      material: {
+        id: this.props.materialId,
+        name: this.props.materialName,
+      },
+      weightGrams: roundWeightGrams(this.props.weightGrams),
+      salePrice: roundMoneyAmount(this.props.salePrice),
+      imagePath: this.props.imagePath,
+      isAvailable: this.props.stock > 0,
+      createdAt: this.props.createdAt.toISOString(),
+    };
   }
 }

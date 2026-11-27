@@ -1,5 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { JewelQueryInput } from '@alex-joyeria/shared-schemas';
+import {
+  JewelQueryInput,
+  PublicShowcaseQueryInput,
+} from '@alex-joyeria/shared-schemas';
 import {
   and,
   asc,
@@ -7,6 +10,7 @@ import {
   desc,
   eq,
   ilike,
+  inArray,
   isNull,
   ne,
   or,
@@ -54,6 +58,7 @@ function mapJoinedRecord(
     salePrice: Number(jewel.salePrice),
     profit: Number(jewel.profit),
     imagePath: jewel.imagePath,
+    isPublished: jewel.isPublished,
     stock: inventory?.stock ?? 0,
     minStockAlert: inventory?.minStockAlert ?? null,
     createdById: jewel.createdById,
@@ -107,6 +112,12 @@ export class DrizzleInventoryRepository extends InventoryRepositoryPort {
     }
     if (query.materialId) {
       conditions.push(eq(jewels.materialId, query.materialId));
+    }
+
+    if (query.publicationStatus === 'PUBLISHED') {
+      conditions.push(eq(jewels.isPublished, true));
+    } else if (query.publicationStatus === 'DRAFT') {
+      conditions.push(eq(jewels.isPublished, false));
     }
 
     if (query.stockStatus === 'OUT_OF_STOCK') {
@@ -256,6 +267,7 @@ export class DrizzleInventoryRepository extends InventoryRepositoryPort {
           salePrice: input.salePrice.toFixed(2),
           profit: input.profit.toFixed(2),
           imagePath: null,
+          isPublished: input.isPublished ?? true,
           createdById: input.createdById,
         })
         .returning();
@@ -319,6 +331,8 @@ export class DrizzleInventoryRepository extends InventoryRepositoryPort {
         jewelUpdates.salePrice = input.salePrice.toFixed(2);
       if (input.profit !== undefined)
         jewelUpdates.profit = input.profit.toFixed(2);
+      if (input.isPublished !== undefined)
+        jewelUpdates.isPublished = input.isPublished;
 
       const [updatedJewel] = await tx
         .update(jewels)
@@ -491,5 +505,108 @@ export class DrizzleInventoryRepository extends InventoryRepositoryPort {
       .returning({ id: jewels.id });
 
     return Boolean(updated);
+  }
+
+  async bulkUpdatePublicationStatus(
+    ids: string[],
+    isPublished: boolean,
+  ): Promise<number> {
+    if (ids.length === 0) {
+      return 0;
+    }
+
+    const updated = await this.drizzle.db
+      .update(jewels)
+      .set({
+        isPublished,
+        updatedAt: new Date(),
+      })
+      .where(and(inArray(jewels.id, ids), isNull(jewels.deletedAt)))
+      .returning({ id: jewels.id });
+
+    return updated.length;
+  }
+
+  async findPublicShowcase(
+    branchId: string,
+    query: PublicShowcaseQueryInput,
+  ): Promise<PaginatedJewelRecords> {
+    const conditions: SQL[] = [
+      isNull(jewels.deletedAt),
+      eq(jewels.isPublished, true),
+      sql`COALESCE(${branchInventory.stock}, 0) > 0`,
+    ];
+
+    if (query.search) {
+      const pattern = `%${query.search}%`;
+      const searchCond = or(
+        ilike(jewels.name, pattern),
+        ilike(jewels.sku, pattern),
+      );
+      if (searchCond) {
+        conditions.push(searchCond);
+      }
+    }
+
+    if (query.categoryId) {
+      conditions.push(eq(jewels.categoryId, query.categoryId));
+    }
+    if (query.materialId) {
+      conditions.push(eq(jewels.materialId, query.materialId));
+    }
+
+    const whereClause = and(...conditions);
+    const offset = (query.page - 1) * query.limit;
+    const orderByExpressions: Record<
+      PublicShowcaseQueryInput['sortBy'],
+      SQL[]
+    > = {
+      newest: [desc(jewels.createdAt)],
+      name_asc: [asc(jewels.name), desc(jewels.createdAt)],
+      sale_price_desc: [desc(jewels.salePrice), desc(jewels.createdAt)],
+      sale_price_asc: [asc(jewels.salePrice), desc(jewels.createdAt)],
+    };
+
+    const [rows, totalResult] = await Promise.all([
+      this.drizzle.db
+        .select({
+          jewel: jewels,
+          stock: branchInventory.stock,
+          minStockAlert: branchInventory.minStockAlert,
+        })
+        .from(jewels)
+        .innerJoin(
+          branchInventory,
+          and(
+            eq(branchInventory.jewelId, jewels.id),
+            eq(branchInventory.branchId, branchId),
+          ),
+        )
+        .where(whereClause)
+        .orderBy(...orderByExpressions[query.sortBy])
+        .limit(query.limit)
+        .offset(offset),
+      this.drizzle.db
+        .select({ total: count() })
+        .from(jewels)
+        .innerJoin(
+          branchInventory,
+          and(
+            eq(branchInventory.jewelId, jewels.id),
+            eq(branchInventory.branchId, branchId),
+          ),
+        )
+        .where(whereClause),
+    ]);
+
+    return {
+      items: rows.map((row) =>
+        mapJoinedRecord(row.jewel, {
+          stock: row.stock ?? 0,
+          minStockAlert: row.minStockAlert ?? null,
+        }),
+      ),
+      total: Number(totalResult[0]?.total ?? 0),
+    };
   }
 }

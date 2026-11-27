@@ -48,7 +48,7 @@ flowchart TD
             M_STAFF["staff (Personal, Activar/Desactivar, Perfil)"]
             M_CAT["catalog-config (Categorías & Materiales)"]
             M_SET["settings (Moneda, Ganancia Default, Umbral Stock)"]
-            M_INV["inventory (Joyas, Stock por Sede, Movimientos)"]
+            M_INV["inventory (Joyas, Stock por Sede, Movimientos, Publicación & Mostrador)"]
             M_SAL["sales (POS, Estrategias Pago/Moneda, Ventas ACID)"]
         end
     end
@@ -63,7 +63,9 @@ flowchart TD
     end
 
     Browser --> EdgeGuard --> UI
+    Customer["Cliente / Mostrador Público"] --> EdgeGuard -->|Ruta Pública /catalogo| UI
     UI -->|REST JSON + Cookies HttpOnly| Kernel
+    UI -->|GET /api/v1/public/showcase (Sin Auth)| Kernel
     Kernel --> Features
     Features --> PG
     M_INV --> Disk

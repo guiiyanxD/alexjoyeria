@@ -10,6 +10,8 @@ import {
 import {
   ArrowDownCircle,
   ArrowUpCircle,
+  EyeOff,
+  Globe,
   History,
   Pencil,
   Trash2,
@@ -101,6 +103,8 @@ export function JewelDetailSheet({
   const [reason, setReason] = useState('');
   const [adjustError, setAdjustError] = useState<string | null>(null);
   const [adjusting, setAdjusting] = useState(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
+  const [togglingPublish, setTogglingPublish] = useState(false);
 
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -132,6 +136,7 @@ export function JewelDetailSheet({
     setConfirmDelete(false);
     setDeleteError(null);
     setAdjustError(null);
+    setPublishError(null);
     setReason('');
     setQuantityInput('1');
     setMovementType('RESTOCK');
@@ -219,6 +224,27 @@ export function JewelDetailSheet({
     }
   };
 
+  const handleTogglePublish = async () => {
+    if (!jewel) return;
+    setTogglingPublish(true);
+    setPublishError(null);
+    try {
+      const res = await apiRequest<JewelDto>(`/jewels/${jewel.id}/publish`, {
+        method: 'PATCH',
+        body: JSON.stringify({ isPublished: !jewel.isPublished }),
+      });
+      onUpdated(res.data);
+    } catch (error) {
+      setPublishError(
+        error instanceof ApiClientError
+          ? error.message
+          : 'No fue posible cambiar el estado de publicación',
+      );
+    } finally {
+      setTogglingPublish(false);
+    }
+  };
+
   return (
     <>
       <Sheet
@@ -243,11 +269,38 @@ export function JewelDetailSheet({
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge tone="gold">{jewel.category.name}</Badge>
               <Badge tone="neutral">{jewel.material.name}</Badge>
+              <Badge tone={jewel.isPublished ? 'success' : 'neutral'}>
+                {jewel.isPublished ? 'Publicada' : 'Borrador'}
+              </Badge>
               <Badge tone={stockInfo.tone} className="tabular-nums">
                 Stock: {jewel.stock} · {stockInfo.label}
               </Badge>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => void handleTogglePublish()}
+                isLoading={togglingPublish}
+                title={
+                  jewel.isPublished
+                    ? 'Ocultar esta joya del mostrador público (/catalogo)'
+                    : 'Hacer visible esta joya en el mostrador público (/catalogo)'
+                }
+              >
+                {jewel.isPublished ? (
+                  <>
+                    <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                    Pasar a borrador
+                  </>
+                ) : (
+                  <>
+                    <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                    Publicar
+                  </>
+                )}
+              </Button>
               <Button
                 type="button"
                 variant="secondary"
@@ -274,6 +327,8 @@ export function JewelDetailSheet({
               ) : null}
             </div>
           </div>
+
+          {publishError ? <Alert tone="error">{publishError}</Alert> : null}
 
           {/* Atributos */}
           <div className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-surface-subtle p-4 text-sm">

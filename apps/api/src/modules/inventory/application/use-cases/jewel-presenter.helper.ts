@@ -1,4 +1,8 @@
-import { JewelDto, UserRole } from '@alex-joyeria/shared-schemas';
+import {
+  JewelDto,
+  PublicJewelShowcaseDto,
+  UserRole,
+} from '@alex-joyeria/shared-schemas';
 import {
   CatalogLookupPort,
   CatalogNamesMaps,
@@ -27,6 +31,7 @@ export function buildJewelEntity(
     salePrice: record.salePrice,
     profit: record.profit,
     imagePath: record.imagePath,
+    isPublished: record.isPublished,
     stock: record.stock,
     minStockAlert: record.minStockAlert,
     createdById: record.createdById,
@@ -49,5 +54,18 @@ export async function projectJewelsForRole(
   const names = await catalogLookup.getNamesMaps();
   return records.map((record) =>
     buildJewelEntity(record, names).toProjectionForRole(role, lowStockThreshold),
+  );
+}
+
+export async function projectJewelsForPublicShowcase(
+  records: JewelPersistenceRecord[],
+  catalogLookup: CatalogLookupPort,
+): Promise<PublicJewelShowcaseDto[]> {
+  if (records.length === 0) {
+    return [];
+  }
+  const names = await catalogLookup.getNamesMaps();
+  return records.map((record) =>
+    buildJewelEntity(record, names).toPublicShowcaseProjection(),
   );
 }

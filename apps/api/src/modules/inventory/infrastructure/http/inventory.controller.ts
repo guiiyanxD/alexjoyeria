@@ -15,6 +15,8 @@ import {
   AdjustStockInput,
   adjustStockSchema,
   adminUpdateJewelSchema,
+  BulkPublishJewelsInput,
+  bulkPublishJewelsSchema,
   CreateJewelInput,
   createJewelSchema,
   InventoryMovementDto,
@@ -23,6 +25,8 @@ import {
   jewelQuerySchema,
   MAX_JEWEL_IMAGE_BYTES,
   sellerUpdateJewelSchema,
+  togglePublishJewelSchema,
+  TogglePublishJewelInput,
   uuidSchema,
 } from '@alex-joyeria/shared-schemas';
 import { memoryStorage } from 'multer';
@@ -40,6 +44,7 @@ import { ZodValidationPipe } from '../../../../common/infrastructure/http/zod-va
 import {
   AdjustStockResult,
   AdjustStockUseCasePort,
+  BulkPublishJewelsUseCasePort,
   CreateJewelUseCasePort,
   GetJewelByIdUseCasePort,
   ListJewelMovementsUseCasePort,
@@ -68,6 +73,7 @@ export class InventoryController {
     private readonly adjustStockUseCase: AdjustStockUseCasePort,
     private readonly listJewelMovementsUseCase: ListJewelMovementsUseCasePort,
     private readonly softDeleteJewelUseCase: SoftDeleteJewelUseCasePort,
+    private readonly bulkPublishJewelsUseCase: BulkPublishJewelsUseCasePort,
   ) {}
 
   @Get()
@@ -93,6 +99,26 @@ export class InventoryController {
     @Body(new ZodValidationPipe(createJewelSchema)) input: CreateJewelInput,
   ): Promise<JewelDto> {
     return this.createJewelUseCase.execute(user.id, user.role, input);
+  }
+
+  @Patch('bulk-publish')
+  async bulkPublish(
+    @Body(new ZodValidationPipe(bulkPublishJewelsSchema))
+    input: BulkPublishJewelsInput,
+  ): Promise<{ updatedCount: number }> {
+    return this.bulkPublishJewelsUseCase.execute(input);
+  }
+
+  @Patch(':id/publish')
+  async togglePublish(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', new ZodValidationPipe(uuidSchema)) id: string,
+    @Body(new ZodValidationPipe(togglePublishJewelSchema))
+    body: TogglePublishJewelInput,
+  ): Promise<JewelDto> {
+    return this.updateJewelUseCase.execute(user.role, id, {
+      isPublished: body.isPublished,
+    });
   }
 
   @Patch(':id')

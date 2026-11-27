@@ -68,6 +68,9 @@ export function JewelGrid({
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge tone="gold">{jewel.category.name}</Badge>
                   <Badge tone="neutral">{jewel.material.name}</Badge>
+                  <Badge tone={jewel.isPublished ? 'success' : 'neutral'}>
+                    {jewel.isPublished ? 'Publicada' : 'Borrador'}
+                  </Badge>
                 </div>
                 <h3 className="line-clamp-2 text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
                   {jewel.name}
