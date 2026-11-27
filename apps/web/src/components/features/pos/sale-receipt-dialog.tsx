@@ -55,34 +55,30 @@ export function SaleReceiptDialog({
       onClose={onClose}
       title={`Comprobante de Venta ${sale.saleNumber}`}
       description={`${settings.storeName} · ${saleDateFormatted} ${saleTimeFormatted}`}
-      className="max-w-xl"
+      className="max-w-md"
     >
       <div id="pos-printable-receipt" className="space-y-4 text-xs">
-        {/* Cabecera del comprobante con Logo, Fecha y N.º de Ticket */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-border pb-3.5">
-          <div className="space-y-0.5">
-            <BrandLogo />
-            <p className="text-xs text-muted-foreground">
-              {settings.storeName} · Casa Matriz
-            </p>
+        {/* Cabecera del comprobante: Centrada y jerarquizada */}
+        <div className="flex flex-col items-center border-b border-dashed border-border pb-4 text-center">
+          <BrandLogo />
+          <p className="mt-1 text-xs text-muted-foreground">
+            {settings.storeName} · Casa Matriz
+          </p>
+          <div className="mt-3 flex items-center justify-center gap-2">
+            <span className="font-mono text-base font-bold text-foreground tabular-nums">
+              TICKET N.º {sale.saleNumber}
+            </span>
+            <Badge tone={sale.status === 'COMPLETED' ? 'success' : 'destructive'}>
+              {sale.status === 'COMPLETED' ? 'Completada' : 'Anulada'}
+            </Badge>
           </div>
-          <div className="flex flex-col items-start gap-1 sm:items-end">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-sm font-bold text-foreground tabular-nums">
-                {sale.saleNumber}
-              </span>
-              <Badge tone={sale.status === 'COMPLETED' ? 'success' : 'destructive'}>
-                {sale.status === 'COMPLETED' ? 'Completada' : 'Anulada'}
-              </Badge>
-            </div>
-            <p className="text-xs font-medium text-muted-foreground tabular-nums">
-              Fecha: {saleDateFormatted} · {saleTimeFormatted}
-            </p>
-          </div>
+          <p className="mt-1.5 text-xs font-semibold text-foreground tabular-nums">
+            Fecha: {saleDateFormatted} · Hora: {saleTimeFormatted}
+          </p>
         </div>
 
-        {/* Metadatos de la venta (Cliente y Vendedor) sin bordes pesados */}
-        <div className="grid grid-cols-1 gap-2.5 rounded-lg bg-surface-subtle/80 p-3 text-xs sm:grid-cols-2">
+        {/* Metadatos de la venta (Cliente y Vendedor) en formato limpio sin cajas */}
+        <div className="grid grid-cols-2 gap-3 border-b border-dashed border-border pb-3.5 text-xs">
           <div className="space-y-0.5">
             <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
               Cliente
@@ -94,7 +90,7 @@ export function SaleReceiptDialog({
               </p>
             ) : null}
           </div>
-          <div className="space-y-0.5 sm:text-right">
+          <div className="space-y-0.5 text-right">
             <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
               Atendido por
             </span>
@@ -112,49 +108,44 @@ export function SaleReceiptDialog({
           </div>
         ) : null}
 
-        {/* Detalle de Joyas: Nombre destacado, SKU y detalles sutiles debajo */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-dashed border-border text-muted-foreground">
-              <tr>
-                <th className="pb-2 font-medium">Descripción de la joya</th>
-                <th className="pb-2 font-medium text-right">Cant.</th>
-                <th className="pb-2 font-medium text-right">Precio unit.</th>
-                <th className="pb-2 font-medium text-right">Subtotal</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-dashed divide-border/60">
-              {sale.items.map((item) => (
-                <tr key={item.id} className="align-top">
-                  <td className="py-2.5 pr-2">
-                    <p className="text-sm font-semibold text-foreground">
+        {/* Detalle de Joyas: Layout de ticket retail con nombre destacado en grande */}
+        <div className="space-y-3.5">
+          <div className="flex items-center justify-between border-b border-dashed border-border pb-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <span>Detalle de piezas</span>
+            <span>Subtotal</span>
+          </div>
+          <div className="divide-y divide-dashed divide-border/60">
+            {sale.items.map((item) => (
+              <div key={item.id} className="space-y-1 py-2.5 first:pt-0 last:pb-0">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 space-y-0.5">
+                    {/* Nombre del ítem prominente y de mayor jerarquía */}
+                    <p className="text-base font-bold leading-snug text-foreground">
                       {item.jewelName}
                     </p>
+                    {/* SKU y características técnicas en tono sutil */}
                     <p className="text-xs text-muted-foreground tabular-nums">
-                      {item.jewelSku} · {item.materialName}
+                      SKU: <span className="font-mono">{item.jewelSku}</span> · {item.materialName}
                       {item.weightGrams ? ` · ${formatWeightGrams(item.weightGrams)}` : ''}
                     </p>
-                  </td>
-                  <td className="py-2.5 px-2 text-right font-medium text-foreground tabular-nums">
-                    {item.quantity}
-                  </td>
-                  <td className="py-2.5 px-2 text-right tabular-nums">
-                    <span className="font-medium text-foreground">
-                      {formatUsdSmart(item.unitPrice, settings)}
-                    </span>
-                    {item.unitDiscount > 0 ? (
-                      <p className="text-xs text-muted-foreground line-through">
-                        {formatUsdSmart(item.officialUnitPrice, settings)}
-                      </p>
-                    ) : null}
-                  </td>
-                  <td className="py-2.5 pl-2 text-right font-bold text-foreground tabular-nums">
+                  </div>
+                  <span className="shrink-0 text-base font-bold tabular-nums text-foreground">
                     {formatUsdSmart(item.lineTotal, settings)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
+                  <span>
+                    {item.quantity} {item.quantity === 1 ? 'unidad' : 'unidades'} × {formatUsdSmart(item.unitPrice, settings)}
+                  </span>
+                  {item.unitDiscount > 0 ? (
+                    <span className="font-medium text-success">
+                      (Desc: -{formatUsdSmart(item.unitDiscount * item.quantity, settings)})
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Totales y Liquidación */}
@@ -176,13 +167,13 @@ export function SaleReceiptDialog({
             <span className="text-sm font-bold text-foreground">
               Total Oficial ({settings.currencyCode})
             </span>
-            <span className="text-base font-bold text-foreground">
+            <span className="text-lg font-extrabold text-foreground">
               {formatUsdSmart(sale.totalAmount, settings)}
             </span>
           </div>
 
           {paidInBob && sale.exchangeRate ? (
-            <div className="my-1 space-y-1 rounded-lg bg-accent-surface/60 p-2.5">
+            <div className="my-1.5 space-y-1 rounded-lg bg-accent-surface/60 p-2.5">
               <div className="flex items-center justify-between text-xs text-accent-foreground/80">
                 <span>Tipo de cambio oficial</span>
                 <span>

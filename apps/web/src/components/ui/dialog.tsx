@@ -51,7 +51,7 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby={titleId}
         className={cn(
-          'relative z-10 w-full max-w-lg rounded-xl border border-border bg-card text-foreground shadow-elevated focus:outline-none print:border-none print:shadow-none',
+          'relative z-10 w-full max-w-lg rounded-xl border border-border bg-card text-foreground shadow-elevated focus:outline-none print:static print:m-auto print:max-w-[420px] print:border-0 print:border-none print:shadow-none print:rounded-none print:bg-transparent print:p-0',
           className,
         )}
       >
@@ -73,7 +73,7 @@ export function Dialog({
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        <div data-dialog-scroll="" className="max-h-[80vh] overflow-y-auto p-5">{children}</div>
+        <div data-dialog-scroll="" className="max-h-[80vh] overflow-y-auto p-5 print:max-h-none print:overflow-visible print:border-none print:p-0">{children}</div>
       </div>
     </div>,
     document.body,
