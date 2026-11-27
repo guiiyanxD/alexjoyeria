@@ -36,7 +36,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ThemeToggleButton } from '@/components/ui/theme-toggle';
 import { apiRequest, ApiClientError } from '@/lib/api-client';
 import { useAuth } from '@/lib/auth-context';
-import { cn, formatWeightGrams } from '@/lib/utils';
+import { cn, formatWeightGrams, getDefaultHomePath } from '@/lib/utils';
 
 export default function PublicShowcasePage() {
   const { user, isLoading: isAuthLoading } = useAuth();
@@ -206,7 +206,7 @@ export default function PublicShowcasePage() {
               />
             ) : user ? (
               <Link
-                href={user.role === 'ADMIN' ? '/inventory' : '/pos'}
+                href={getDefaultHomePath(user.role)}
                 className="inline-flex min-h-[44px] md:min-h-[36px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-brand-gold/40 bg-accent-surface px-3.5 text-xs font-semibold text-accent-foreground transition-all hover:bg-accent-surface/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
                 aria-label={`Ir a ${user.role === 'ADMIN' ? 'Panel Administrativo' : 'Punto de Venta'}`}
               >
