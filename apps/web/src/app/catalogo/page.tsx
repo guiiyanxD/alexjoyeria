@@ -201,13 +201,13 @@ export default function PublicShowcasePage() {
             <ThemeToggleButton />
             {isAuthLoading ? (
               <div
-                className="h-9 w-24 animate-pulse rounded-lg border border-border bg-surface-subtle"
+                className="h-11 w-24 md:h-9 shrink-0 animate-pulse rounded-lg border border-border bg-surface-subtle"
                 aria-hidden="true"
               />
             ) : user ? (
               <Link
                 href={user.role === 'ADMIN' ? '/inventory' : '/pos'}
-                className="inline-flex min-h-[44px] md:min-h-[36px] items-center gap-2 rounded-lg border border-primary/25 bg-primary/10 px-3.5 text-xs font-semibold text-primary transition-all hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                className="inline-flex min-h-[44px] md:min-h-[36px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-brand-gold/40 bg-accent-surface px-3.5 text-xs font-semibold text-accent-foreground transition-all hover:bg-accent-surface/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
                 aria-label={`Ir a ${user.role === 'ADMIN' ? 'Panel Administrativo' : 'Punto de Venta'}`}
               >
                 {user.role === 'ADMIN' ? (
@@ -215,12 +215,22 @@ export default function PublicShowcasePage() {
                 ) : (
                   <Store className="h-4 w-4 shrink-0" aria-hidden="true" />
                 )}
-                <span>{user.role === 'ADMIN' ? 'Panel Administrativo' : 'Punto de Venta'}</span>
+                {user.role === 'ADMIN' ? (
+                  <>
+                    <span className="sm:hidden">Panel</span>
+                    <span className="hidden sm:inline">Panel Administrativo</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="sm:hidden">POS</span>
+                    <span className="hidden sm:inline">Punto de Venta</span>
+                  </>
+                )}
               </Link>
             ) : (
               <Link
                 href="/login"
-                className="inline-flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3.5 text-xs font-semibold text-foreground transition-all hover:border-brand-gold/50 hover:bg-accent-surface hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                className="inline-flex min-h-[44px] md:min-h-[36px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3.5 text-xs font-semibold text-foreground transition-all hover:border-brand-gold/50 hover:bg-accent-surface hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
                 aria-label="Ingresar al sistema"
               >
                 <LogIn className="h-4 w-4 shrink-0 text-brand-gold" aria-hidden="true" />
