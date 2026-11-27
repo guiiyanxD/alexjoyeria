@@ -51,7 +51,7 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby={titleId}
         className={cn(
-          'relative z-10 w-full max-w-lg rounded-xl border border-border bg-card text-foreground shadow-elevated focus:outline-none',
+          'relative z-10 w-full max-w-lg rounded-xl border border-border bg-card text-foreground shadow-elevated focus:outline-none print:border-none print:shadow-none',
           className,
         )}
       >

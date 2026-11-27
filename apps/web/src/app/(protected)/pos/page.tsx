@@ -505,19 +505,20 @@ export default function PosPage() {
                   <article
                     key={jewel.id}
                     className={cn(
-                      'flex flex-col overflow-hidden rounded-xl border bg-card shadow-subtle transition-colors',
+                      'flex h-full flex-col justify-between overflow-hidden rounded-xl border bg-card shadow-subtle transition-colors',
                       inCartQty > 0
                         ? 'border-brand-gold'
                         : 'border-border',
                       jewel.stock <= 0 && 'opacity-70',
                     )}
                   >
-                    <div className="relative aspect-[16/10] w-full bg-surface-subtle">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-subtle">
                       <JewelImage
                         imagePath={jewel.imagePath}
                         alt={jewel.name}
                         className="h-full w-full object-cover"
-                        iconClassName="h-8 w-8"
+                        compactBadgeFrame
+                        fallbackLabel="Sin fotografía"
                       />
                       <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1">
                         <Badge tone={stockBadge.tone} className="tabular-nums">

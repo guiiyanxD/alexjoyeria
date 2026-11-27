@@ -217,7 +217,7 @@ export function JewelFormSheet({
 
       if (!activeJewel) {
         const payload = createJewelSchema.parse({
-          sku: sku.trim(),
+          sku: sku.trim() ? sku.trim() : undefined,
           name,
           description: description.trim() ? description.trim() : null,
           categoryId,
@@ -396,19 +396,25 @@ export function JewelFormSheet({
             />
           </div>
 
-          {(!isEditing || isAdmin) ? (
-            <div className="space-y-1.5">
-              <Label htmlFor="jewel-sku">
-                Código SKU {isEditing ? '' : '(opcional)'}
-              </Label>
-              <Input
-                id="jewel-sku"
-                placeholder="Autogenerado (JOY-0001)"
-                value={sku}
-                onChange={(e) => setSku(e.target.value.toUpperCase())}
-              />
-            </div>
-          ) : null}
+          <div className="space-y-1.5">
+            <Label htmlFor="jewel-sku">Código SKU</Label>
+            <Input
+              id="jewel-sku"
+              readOnly
+              disabled
+              value={
+                isEditing
+                  ? sku
+                  : 'Autogenerado por el sistema'
+              }
+              className="cursor-not-allowed bg-surface-subtle font-mono text-muted-foreground tabular-nums"
+            />
+            <p className="text-xs text-muted-foreground">
+              {isEditing
+                ? 'Identificador único e inmutable de la joya.'
+                : 'El código único (ej. JOY-0001) se asignará automáticamente al guardar.'}
+            </p>
+          </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="jewel-weight">Peso en gramos (g)</Label>
