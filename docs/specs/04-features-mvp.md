@@ -147,7 +147,33 @@
 
 ---
 
-## 6. Feature 5: Punto de Venta POS (`/pos`) y Ventas (`/pos/sales`)
+## 7. Feature 6: Mostrador de Exhibición (`/catalogo`) y Ciclo de Publicación de Joyas (`is_published`)
+
+### 7.1. Concepto y Alcance del Mostrador Público
+* **Ruta pública sin autenticación (`/catalogo`):** Accesible para clientes, tablets de exhibición en mostrador y visitas externas.
+* **Proyección estricta y privacidad contable:**
+  * Endpoint público de solo lectura `GET /api/v1/public/showcase` decorado con `@Public()` (bypasea JWT en NestJS y Edge Middleware).
+  * Filtro estricto en servidor: únicamente joyas con `is_published = true AND deleted_at IS NULL` que tengan existencias disponibles (`branch_inventory.stock > 0` en sede principal). Si una pieza se agota en POS o ajuste de stock, se oculta automáticamente del mostrador público.
+  * Campos proyectados: `id`, `sku`, `name`, `description`, `imagePath`, `categoryName`, `materialName`, `weightGrams`, `salePrice`, `isAvailable: true`.
+  * **Cero fuga:** Nunca se expone `arrival_price`, `profit`, `marginPercent` ni la cantidad exacta de existencias en almacén.
+* **Experiencia de Cliente en `/catalogo`:**
+  * Cabecera boutique con isotipo y logotipo oficial **ALEX JOYERÍA**, selector de tema Light/Dark y enlace discreto de retorno/acceso.
+  * Filtros interactivos por Categoría, Material y Búsqueda por nombre de joya.
+  * Tarjetas de exhibición con fotografía en relación `aspect-[4/3]`, nombre, peso (`4.5 g`), categoría/material y precio de venta formateado.
+  * **Modal de Detalle y Zoom de Alta Resolución:** Al hacer click en una pieza, se abre un diálogo modal con fotografía ampliada con zoom visual, descripción completa, atributos técnicos y botón de llamada a la acción (CTA) **`Consultar pieza`** que genera un enlace directo a WhatsApp / contacto de tienda prellenado con el nombre y referencia de la joya.
+
+### 7.2. Ciclo de Vida de Publicación en Inventario Interno (`/inventory`)
+* **Estado en Base de Datos:** Campo `is_published: boolean NOT NULL DEFAULT TRUE` en tabla `jewels`.
+* **Creación de Joya (`jewel-form-sheet.tsx`):** Checkbox visible `"Publicar en el mostrador público de inmediato"` (marcado por defecto).
+* **Detalle de Joya (`jewel-detail-sheet.tsx`):** Botón conmutable con feedback visual instantáneo para `"Publicar en mostrador"` o `"Pasar a borrador"`.
+* **Badges y Filtros en `/inventory`:**
+  * Badges semánticos en Cuadrícula y Tabla: `Publicada` (estilo oro/verde sutil) vs `Borrador` (estilo neutral/atenuado).
+  * Nuevo filtro en cabecera de inventario: `Todos`, `Publicadas`, `Borradores`.
+* **Acciones en Lote en Modo Tabla (`jewel-table.tsx`):**
+  * Checkboxes de selección múltiple por fila + checkbox maestro en cabecera para seleccionar todas las filas visibles.
+  * Barra flotante inferior de acciones masivas (`[X] piezas seleccionadas` | `Publicar seleccionadas` | `Pasar a borrador` | `Deseleccionar`).
+  * Endpoint atómico en backend: `PATCH /api/v1/jewels/bulk-publish` (`{ ids: string[], isPublished: boolean }`).
+* **Permisos:** Tanto `ADMIN` como `SELLER` pueden gestionar la publicación individual y masiva.
 
 ### 6.1. Navegación y Acceso Post-Login
 * **`Punto de Venta` (`/pos`):** Primer enlace del sidebar para `ADMIN` y `SELLER`. Al iniciar sesión, los usuarios con rol `SELLER` aterrizan directamente en `/pos` (`ADMIN` continúa entrando a `/inventory`).

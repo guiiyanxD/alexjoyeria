@@ -95,6 +95,9 @@ sequenceDiagram
 | **Joyas — Ajustar Stock** (`POST /jewels/:id/stock-movements`) | ✅ | ✅ | Transacción atómica con `SELECT ... FOR UPDATE`; nunca `stock < 0`. |
 | **Joyas — Historial de Movimientos** (`GET /jewels/:id/movements`) | ✅ | ✅ | Solo cantidades, tipo, motivo, usuario y fecha (cero costos). |
 | **Joyas — Eliminar (Soft Delete `DELETE /jewels/:id`)** | ✅ | ❌ (`403`) | Preserva integridad histórica ante errores o intentos no autorizados. |
+| **Joyas — Publicar / Despublicar individual** (`PATCH /jewels/:id/publish`) | ✅ | ✅ | Ambos roles pueden cambiar estado `is_published: boolean` en tiempo real. |
+| **Joyas — Publicar / Despublicar en Lote** (`PATCH /jewels/bulk-publish`) | ✅ | ✅ | Actualización atómica en lote validando IDs activos no eliminados. |
+| **Mostrador Público — Catálogo (`GET /api/v1/public/showcase`)** | Público | Público | Endpoint `@Public()` sin JWT. Proyección ciega estricta: solo piezas con `is_published = true AND deleted_at IS NULL AND stock > 0`. Cero exposición de costos, ganancias o stock numérico. |
 | **POS — Registrar Venta (`POST /sales`)** | ✅ | ✅ | Transacción ACID (`FOR UPDATE` ordenado por `jewel_id` + `idempotency_key` única). Ambos pueden aplicar descuento; el servidor bloquea con `422` si `unit_price < arrival_price` sin revelar nunca `arrival_price` ni `profit` en error o respuesta al `SELLER`. |
 | **POS — Consultar Ventas (`GET /sales`, `GET /sales/:id`)** | ✅ (Todas + utilidad) | ✅ (Solo propias, sin costos) | `SELLER` consulta únicamente ventas donde `seller_id === user.id` y la proyección omite costos y ganancias. |
 | **POS — Anular Venta (`POST /sales/:id/void`)** | ✅ | ❌ (`403`) | Solo `ADMIN`; bloquea `sales` con `FOR UPDATE` impidiendo doble anulación (`409`) y restituye stock en `branch_inventory` + `SALE_VOID`. |

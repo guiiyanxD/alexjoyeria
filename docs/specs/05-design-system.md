@@ -121,3 +121,16 @@ Todo componente interactivo y vista de datos debe implementar:
 * **Vista dividida responsiva:** En Desktop (`>= 1024px`), catálogo rápido a la izquierda y ticket/cobro fijo (`sticky`) a la derecha; en Tablet/Móvil (`< 1024px`), alternancia accesible entre **Catálogo** y **Ticket de cobro** con resumen persistente de ítems/total y controles `>= 44×44px`.
 * **Impresión limpia de comprobante (`VTA-XXXX`) Estilo Boutique:** Modal de recibo con reglas `@media print` que ocultan la navegación y muestran únicamente el comprobante oficial de **ALEX JOYERÍA** (sin exponer nunca precios de llegada ni ganancias), utilizando líneas punteadas sutiles (`border-dashed`) en lugar de bordes negros pesados, con fecha y hora explícitas en cabecera y jerarquía tipográfica donde el nombre de la joya prevalece sobre el SKU.
 * **Normalización de tarjetas de catálogo POS:** Contenedores de imagen con relación de aspecto estricta `aspect-[4/3]`, `overflow-hidden`, imagen `object-cover`, fallback idéntico con gema y tarjetas de altura homogénea (`h-full flex flex-col justify-between`) para evitar desniveles entre productos con o sin fotografía.
+
+---
+
+## 7. Ergonomía del Mostrador de Exhibición (`/catalogo`) y Acciones en Lote
+
+* **Mostrador Público (`/catalogo`):**
+  * Atmósfera boutique refinada: tipografía limpia, espaciado generoso, fotografías `aspect-[4/3]` con fondo neutral y bordes suaves con tokens `border-border/60`.
+  * Filtros en pills/chips táctiles `>= 44px` en móviles y tablet para navegación fluida en mostrador.
+  * Diálogo Modal de Detalle con visualizador de imagen maximizada (zoom/lightbox accesible) con foco atrapado y cierre mediante tecla `Esc` o botón de cierre con `aria-label="Cerrar vista detallada"`.
+  * Botón CTA `"Consultar pieza"` con icono de mensaje/WhatsApp para atención omnicanal inmediata.
+* **Barra Flotante de Acciones en Lote (`/inventory` modo Tabla):**
+  * Aparece anclada en la parte inferior de la pantalla (`fixed bottom-6 left-1/2 -translate-x-1/2`) con elevación `shadow-xl`, borde semántico `border-brand-gold/30`, fondo `bg-card/95 backdrop-blur-md` y z-index controlado.
+  * Muestra contador de elementos seleccionados (`X seleccionadas`), botones secundarios para `Publicar` y `Pasar a borrador`, y botón de cierre/deselección. Accesible por teclado y con contraste WCAG AA.

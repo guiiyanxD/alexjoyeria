@@ -298,6 +298,7 @@ CREATE TABLE jewels (
     sale_price     NUMERIC(12,2) NOT NULL CHECK (sale_price >= 0),
     profit         NUMERIC(12,2) NOT NULL,
     image_path     VARCHAR(255) NULL,
+    is_published   BOOLEAN NOT NULL DEFAULT TRUE,
     created_by_id  UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
     created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -307,6 +308,7 @@ CREATE TABLE jewels (
 CREATE UNIQUE INDEX uq_jewels_sku_active ON jewels (UPPER(sku)) WHERE deleted_at IS NULL;
 CREATE INDEX idx_jewels_active_filters ON jewels (category_id, material_id, created_at DESC) WHERE deleted_at IS NULL;
 CREATE INDEX idx_jewels_name_active ON jewels (LOWER(name)) WHERE deleted_at IS NULL;
+CREATE INDEX idx_jewels_public_showcase ON jewels (is_published, category_id, material_id) WHERE deleted_at IS NULL AND is_published = TRUE;
 ```
 
 ### 3.7. `branch_inventory` (Existencias por Sede)
