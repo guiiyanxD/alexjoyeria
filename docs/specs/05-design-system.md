@@ -128,6 +128,10 @@ Todo componente interactivo y vista de datos debe implementar:
 
 * **Mostrador Público (`/catalogo`):**
   * Atmósfera boutique refinada: tipografía limpia, espaciado generoso, fotografías `aspect-[4/3]` con fondo neutral y bordes suaves con tokens `border-border/60`.
+  * Cabecera con botón de acceso dinámico:
+    * Sin sesión: Botón `"Ingresar"` con ícono `LogIn`.
+    * Con sesión: Botón `"Panel Administrativo"` (ícono `LayoutDashboard`) para `ADMIN` o `"Punto de Venta"` (ícono `Store`) para `SELLER`.
+    * Estilo semántico dorado sutil (`bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 hover:text-primary`), touch targets $\ge 44\text{px}$ en mobile (`min-h-[44px] md:min-h-[36px]`) y foco visible `focus-visible:ring-2 focus-visible:ring-brand-gold`.
   * Filtros en pills/chips táctiles `>= 44px` en móviles y tablet para navegación fluida en mostrador.
   * Diálogo Modal de Detalle con visualizador de imagen maximizada (zoom/lightbox accesible) con foco atrapado y cierre mediante tecla `Esc` o botón de cierre con `aria-label="Cerrar vista detallada"`.
   * Botón CTA `"Consultar pieza"` con icono de mensaje/WhatsApp para atención omnicanal inmediata.

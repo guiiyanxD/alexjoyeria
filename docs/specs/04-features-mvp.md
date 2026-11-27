@@ -150,14 +150,21 @@
 ## 7. Feature 6: Mostrador de Exhibición (`/catalogo`) y Ciclo de Publicación de Joyas (`is_published`)
 
 ### 7.1. Concepto y Alcance del Mostrador Público
-* **Ruta pública sin autenticación (`/catalogo`):** Accesible para clientes, tablets de exhibición en mostrador y visitas externas.
+* **Ruta pública sin autenticación (`/catalogo`) y Landing Raíz (`/`):**
+  * La ruta raíz `/` redirige siempre al portal público `/catalogo` (tanto para visitantes anónimos como para usuarios logueados).
+  * Accesible para clientes, tablets de exhibición en mostrador y visitas externas.
 * **Proyección estricta y privacidad contable:**
   * Endpoint público de solo lectura `GET /api/v1/public/showcase` decorado con `@Public()` (bypasea JWT en NestJS y Edge Middleware).
   * Filtro estricto en servidor: únicamente joyas con `is_published = true AND deleted_at IS NULL` que tengan existencias disponibles (`branch_inventory.stock > 0` en sede principal). Si una pieza se agota en POS o ajuste de stock, se oculta automáticamente del mostrador público.
   * Campos proyectados: `id`, `sku`, `name`, `description`, `imagePath`, `categoryName`, `materialName`, `weightGrams`, `salePrice`, `isAvailable: true`.
   * **Cero fuga:** Nunca se expone `arrival_price`, `profit`, `marginPercent` ni la cantidad exacta de existencias en almacén.
-* **Experiencia de Cliente en `/catalogo`:**
-  * Cabecera boutique con isotipo y logotipo oficial **ALEX JOYERÍA**, selector de tema Light/Dark y enlace discreto de retorno/acceso.
+* **Experiencia de Cliente y Cabecera Dinámica en `/catalogo`:**
+  * Cabecera boutique con isotipo y logotipo oficial **ALEX JOYERÍA**, selector de tema Light/Dark.
+  * **Botón de Acceso Dinámico Condicional:**
+    * **Sin sesión activa (`user === null`):** Muestra el botón `"Ingresar"` con ícono `LogIn`, que enlaza a `/login`.
+    * **Con sesión activa (`user !== null`):** Enrutamiento inteligente por rol:
+      * Si el usuario es `ADMIN`: Muestra el botón `"Panel Administrativo"` con ícono `LayoutDashboard`, redirigiendo a `/inventory`.
+      * Si el usuario es `SELLER`: Muestra el botón `"Punto de Venta"` con ícono `Store`, redirigiendo a `/pos`.
   * Filtros interactivos por Categoría, Material y Búsqueda por nombre de joya.
   * Tarjetas de exhibición con fotografía en relación `aspect-[4/3]`, nombre, peso (`4.5 g`), categoría/material y precio de venta formateado.
   * **Modal de Detalle y Zoom de Alta Resolución:** Al hacer click en una pieza, se abre un diálogo modal con fotografía ampliada con zoom visual, descripción completa, atributos técnicos y botón de llamada a la acción (CTA) **`Consultar pieza`** que genera un enlace directo a WhatsApp / contacto de tienda prellenado con el nombre y referencia de la joya.

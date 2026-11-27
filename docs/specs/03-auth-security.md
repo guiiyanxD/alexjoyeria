@@ -116,3 +116,14 @@ sequenceDiagram
    * Nombres de archivo generados por UUIDv7 (`<uuid>.webp`), nunca usando el nombre original enviado por el cliente (prevención de Path Traversal).
    * Servido de imágenes bajo ruta autenticada o endpoint dedicado `GET /api/v1/media/...` con cabeceras `X-Content-Type-Options: nosniff` y `Cache-Control` seguro.
 4. **Rate Limiting Básico en Auth:** Protección contra fuerza bruta en `POST /api/v1/auth/login` mediante `@nestjs/throttler` (ej. máx. 10 intentos por IP cada minuto).
+
+---
+
+## 5. Rutas Públicas y Navegación Raíz (`/` y `/catalogo`)
+
+1. **Bypass Público en Edge Middleware:**
+   * Tanto la ruta raíz `/` como `/catalogo` y sus sub-recursos de solo lectura (`/api/v1/public/showcase*`, `/images/*`, `/favicon.ico`) están exentos de sesión obligatoria.
+   * La ruta raíz `/` ejecuta una redirección 307 inmediata hacia `/catalogo` tanto para usuarios anónimos como autenticados, convirtiendo el mostrador público en el portal de entrada principal.
+2. **Manejo Silencioso de Sesión en Contexto Público:**
+   * En `apps/web/src/lib/auth-context.tsx`, si la comprobación silenciosa de sesión (`GET /api/v1/auth/me`) devuelve `401 Unauthorized` mientras el usuario navega en `/catalogo` o `/`, el contexto establece `user = null` sin disparar `router.replace('/login')`.
+   * Esto permite a los clientes externos explorar libremente el catálogo, mientras que si un miembro del personal (`ADMIN` o `SELLER`) tiene una cookie de sesión válida, la cabecera del catálogo detecta su identidad y muestra el acceso directo a su área operativa (`/inventory` o `/pos`).
