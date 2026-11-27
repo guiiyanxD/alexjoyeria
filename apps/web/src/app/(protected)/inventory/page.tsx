@@ -107,6 +107,7 @@ export default function InventoryPage() {
   const loadJewels = useCallback(async () => {
     setLoading(true);
     setErrorMsg(null);
+    setSelectedIds([]);
     try {
       const params = new URLSearchParams({
         page: String(page),
@@ -491,10 +492,10 @@ export default function InventoryPage() {
         <div
           role="toolbar"
           aria-label="Acciones masivas de inventario"
-          className="fixed bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full border border-brand-gold/40 bg-card/95 px-5 py-2.5 shadow-2xl backdrop-blur-md transition-all animate-in fade-in slide-in-from-bottom-3"
+          className="fixed bottom-6 left-1/2 z-30 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-brand-gold/40 bg-card/95 px-4 py-2.5 shadow-2xl backdrop-blur-md transition-all animate-in fade-in slide-in-from-bottom-3 md:rounded-full md:gap-3"
         >
           <div className="flex items-center gap-2 border-r border-border pr-3 text-xs font-semibold text-foreground">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-gold/20 text-brand-gold tabular-nums">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full border border-brand-gold/40 bg-accent-surface text-accent-foreground text-xs font-bold tabular-nums">
               {selectedIds.length}
             </span>
             <span>
@@ -507,7 +508,7 @@ export default function InventoryPage() {
             size="sm"
             onClick={() => void handleBulkPublish(true)}
             disabled={bulkUpdating}
-            className="h-8 gap-1.5 text-xs font-medium"
+            className="min-h-[44px] md:min-h-[32px] px-3 gap-1.5 text-xs font-medium"
           >
             <Globe className="h-3.5 w-3.5" aria-hidden="true" />
             Publicar
@@ -518,7 +519,7 @@ export default function InventoryPage() {
             size="sm"
             onClick={() => void handleBulkPublish(false)}
             disabled={bulkUpdating}
-            className="h-8 gap-1.5 text-xs font-medium"
+            className="min-h-[44px] md:min-h-[32px] px-3 gap-1.5 text-xs font-medium"
           >
             <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
             Pasar a borrador
@@ -528,7 +529,7 @@ export default function InventoryPage() {
             variant="ghost"
             size="sm"
             onClick={() => setSelectedIds([])}
-            className="h-8 text-xs text-muted-foreground hover:text-foreground"
+            className="min-h-[44px] md:min-h-[32px] px-3 text-xs text-muted-foreground hover:text-foreground"
           >
             Deseleccionar
           </Button>

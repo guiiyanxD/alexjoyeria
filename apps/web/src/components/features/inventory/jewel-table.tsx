@@ -48,17 +48,19 @@ export function JewelTable({
           <thead>
             <tr className="border-b border-border bg-surface-subtle text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               {onToggleSelect && onToggleSelectAll ? (
-                <th className="w-10 px-3 py-3 text-center">
-                  <input
-                    type="checkbox"
-                    aria-label="Seleccionar todas las joyas"
-                    checked={isAllSelected}
-                    onChange={onToggleSelectAll}
-                    className="h-4 w-4 rounded border-border text-primary focus:ring-brand-gold focus:ring-offset-background"
-                  />
+                <th className="w-12 px-2 py-2 text-center">
+                  <label className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center">
+                    <input
+                      type="checkbox"
+                      aria-label="Seleccionar todas las joyas"
+                      checked={isAllSelected}
+                      onChange={onToggleSelectAll}
+                      className="h-4 w-4 rounded border-border text-primary focus:ring-brand-gold focus:ring-offset-background"
+                    />
+                  </label>
                 </th>
               ) : null}
-              <th className="sticky left-0 z-10 bg-surface-subtle px-4 py-3">Joya</th>
+              <th className="px-4 py-3">Joya</th>
               <th className="px-4 py-3">SKU</th>
               <th className="px-4 py-3">Categoría / Material</th>
               <th className="px-4 py-3 text-center">Mostrador</th>
@@ -88,19 +90,21 @@ export function JewelTable({
                 >
                   {onToggleSelect ? (
                     <td
-                      className="w-10 px-3 py-3 text-center"
+                      className="w-12 px-2 py-2 text-center"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <input
-                        type="checkbox"
-                        aria-label={`Seleccionar ${jewel.name}`}
-                        checked={isSelected}
-                        onChange={() => onToggleSelect(jewel.id)}
-                        className="h-4 w-4 rounded border-border text-primary focus:ring-brand-gold focus:ring-offset-background"
-                      />
+                      <label className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center">
+                        <input
+                          type="checkbox"
+                          aria-label={`Seleccionar ${jewel.name}`}
+                          checked={isSelected}
+                          onChange={() => onToggleSelect(jewel.id)}
+                          className="h-4 w-4 rounded border-border text-primary focus:ring-brand-gold focus:ring-offset-background"
+                        />
+                      </label>
                     </td>
                   ) : null}
-                  <td className="sticky left-0 z-10 bg-card px-4 py-3 transition-colors group-hover:bg-surface-subtle">
+                  <td className="px-4 py-3">
                     <button
                       type="button"
                       onClick={(e) => {

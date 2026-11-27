@@ -103,6 +103,7 @@ export function JewelDetailSheet({
   const [reason, setReason] = useState('');
   const [adjustError, setAdjustError] = useState<string | null>(null);
   const [adjusting, setAdjusting] = useState(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
   const [togglingPublish, setTogglingPublish] = useState(false);
 
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -135,6 +136,7 @@ export function JewelDetailSheet({
     setConfirmDelete(false);
     setDeleteError(null);
     setAdjustError(null);
+    setPublishError(null);
     setReason('');
     setQuantityInput('1');
     setMovementType('RESTOCK');
@@ -225,7 +227,7 @@ export function JewelDetailSheet({
   const handleTogglePublish = async () => {
     if (!jewel) return;
     setTogglingPublish(true);
-    setAdjustError(null);
+    setPublishError(null);
     try {
       const res = await apiRequest<JewelDto>(`/jewels/${jewel.id}/publish`, {
         method: 'PATCH',
@@ -233,7 +235,7 @@ export function JewelDetailSheet({
       });
       onUpdated(res.data);
     } catch (error) {
-      setAdjustError(
+      setPublishError(
         error instanceof ApiClientError
           ? error.message
           : 'No fue posible cambiar el estado de publicación',
@@ -325,6 +327,8 @@ export function JewelDetailSheet({
               ) : null}
             </div>
           </div>
+
+          {publishError ? <Alert tone="error">{publishError}</Alert> : null}
 
           {/* Atributos */}
           <div className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-surface-subtle p-4 text-sm">

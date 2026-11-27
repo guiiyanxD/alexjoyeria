@@ -207,7 +207,7 @@ export default function PublicShowcasePage() {
       {/* Hero / Cabecera de la Exhibición */}
       <section className="relative overflow-hidden border-b border-border/60 bg-gradient-to-b from-surface-subtle/70 via-background to-background py-10 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-brand-gold/30 bg-accent-surface px-3.5 py-1 text-xs font-semibold text-brand-gold">
+          <div className="inline-flex items-center gap-2 rounded-full border border-brand-gold/40 bg-accent-surface px-3.5 py-1 text-xs font-semibold text-accent-foreground">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Colección Exclusiva {config.storeName}</span>
           </div>
@@ -316,11 +316,12 @@ export default function PublicShowcasePage() {
           {config.categories.length > 0 ? (
             <div
               className="flex items-center gap-2 overflow-x-auto pb-1 text-xs"
-              role="tablist"
-              aria-label="Categorías rápidas"
+              role="group"
+              aria-label="Filtrar por categoría"
             >
               <button
                 type="button"
+                aria-pressed={selectedCategory === ''}
                 onClick={() => {
                   setSelectedCategory('');
                   setPage(1);
@@ -340,6 +341,7 @@ export default function PublicShowcasePage() {
                   <button
                     key={cat.id}
                     type="button"
+                    aria-pressed={isActive}
                     onClick={() => {
                       setSelectedCategory(cat.id);
                       setPage(1);
@@ -423,8 +425,17 @@ export default function PublicShowcasePage() {
               {items.map((jewel) => (
                 <article
                   key={jewel.id}
+                  tabIndex={0}
+                  role="region"
+                  aria-label={`Joya: ${jewel.name}`}
                   onClick={() => openDetailModal(jewel)}
-                  className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-subtle transition-all duration-200 hover:-translate-y-1 hover:border-brand-gold/60 hover:shadow-elevated focus-within:ring-2 focus-within:ring-brand-gold"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      openDetailModal(jewel);
+                    }
+                  }}
+                  className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-subtle transition-all duration-200 hover:-translate-y-1 hover:border-brand-gold/60 hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
                 >
                   {/* Fotografía de Alta Calidad */}
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-subtle">
@@ -473,10 +484,18 @@ export default function PublicShowcasePage() {
                         </span>
                       </div>
 
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-brand-gold group-hover:underline">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openDetailModal(jewel);
+                        }}
+                        aria-label={`Ver detalles de ${jewel.name}`}
+                        className="inline-flex min-h-[44px] md:min-h-[36px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-primary transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                      >
                         <span>Ver detalles</span>
                         <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                      </span>
+                      </button>
                     </div>
                   </div>
                 </article>
@@ -552,7 +571,7 @@ export default function PublicShowcasePage() {
                 type="button"
                 onClick={() => setIsZoomed((z) => !z)}
                 aria-label={isZoomed ? 'Reducir imagen' : 'Ampliar imagen'}
-                className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-card/90 text-foreground shadow-md backdrop-blur-md transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                className="absolute bottom-3 right-3 flex h-11 w-11 min-h-[44px] min-w-[44px] md:h-9 md:w-9 md:min-h-[36px] md:min-w-[36px] items-center justify-center rounded-full border border-border/80 bg-card/90 text-foreground shadow-md backdrop-blur-md transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
               >
                 {isZoomed ? (
                   <ZoomOut className="h-4 w-4" aria-hidden="true" />
