@@ -15,6 +15,10 @@ function getJwtKey(): Uint8Array | null {
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  if (pathname === '/') {
+    return NextResponse.redirect(new URL('/catalogo', request.url));
+  }
+
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/api/v1') ||
@@ -78,10 +82,6 @@ export async function middleware(request: NextRequest) {
 
   const defaultHome =
     verifiedPayload.role === 'SELLER' ? '/pos' : '/inventory';
-
-  if (pathname === '/') {
-    return NextResponse.redirect(new URL(defaultHome, request.url));
-  }
 
   if (!verifiedPayload.mcp && pathname === '/change-password') {
     return NextResponse.redirect(new URL(defaultHome, request.url));

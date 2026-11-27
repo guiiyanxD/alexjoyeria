@@ -69,10 +69,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     } catch (error) {
       setUser(null);
+      const isPublicPath =
+        pathname === '/' ||
+        pathname === '/catalogo' ||
+        pathname.startsWith('/catalogo/');
       if (
         error instanceof ApiClientError &&
         error.status === 401 &&
-        pathname !== '/login'
+        pathname !== '/login' &&
+        !isPublicPath
       ) {
         router.replace('/login');
       }
