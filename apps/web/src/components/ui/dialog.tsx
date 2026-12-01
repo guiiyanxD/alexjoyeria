@@ -10,7 +10,7 @@ interface DialogProps {
   open: boolean;
   onClose: () => void;
   title: string;
-  description?: string;
+  description?: ReactNode;
   children: ReactNode;
   className?: string;
   titleClassName?: string;
@@ -63,7 +63,7 @@ export function Dialog({
               {title}
             </h2>
             {description ? (
-              <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+              <div className="mt-1 text-xs text-muted-foreground">{description}</div>
             ) : null}
           </div>
           <button
