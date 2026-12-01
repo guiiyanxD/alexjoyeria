@@ -474,8 +474,8 @@ export default function PublicShowcasePage() {
                     }
                   }}
                   className={cn(
-                    'group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[28px] border border-border/80 bg-card p-4 shadow-subtle transition-all duration-300 hover:-translate-y-1 hover:border-brand-gold/60 hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
-                    index === 0 && 'gold-ring-border',
+                    'group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[28px] border bg-card p-4 shadow-subtle transition-all duration-300 hover:-translate-y-1 hover:border-brand-gold/60 hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
+                    index === 0 ? 'gold-ring-border border-transparent' : 'border-border/80',
                   )}
                 >
                   {/* Pedestal Arqueado de Joyería ("Arch Stage") */}

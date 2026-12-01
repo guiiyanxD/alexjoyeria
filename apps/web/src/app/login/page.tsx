@@ -162,7 +162,9 @@ function LoginFormContent() {
 
       <div className="relative w-full max-w-md overflow-hidden rounded-[32px] border border-border/80 bg-card p-8 shadow-elevated sm:p-10 before:pointer-events-none before:absolute before:-top-24 before:left-1/2 before:h-48 before:w-64 before:-translate-x-1/2 before:rounded-full before:bg-brand-gold/10 before:blur-3xl">
         <div className="relative mb-6 flex flex-col items-center text-center">
-          {mounted && resolvedTheme === 'dark' ? (
+          {!mounted ? (
+            <div className="mb-5 h-[102px] w-44 animate-pulse rounded-2xl border border-border/60 bg-surface-subtle" />
+          ) : resolvedTheme === 'dark' ? (
             <div className="mb-5 rounded-2xl border border-brand-gold/40 bg-surface-subtle px-6 py-4 shadow-subtle">
               <BrandLogo />
             </div>

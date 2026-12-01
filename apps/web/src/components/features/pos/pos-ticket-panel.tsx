@@ -285,6 +285,7 @@ export function PosTicketPanel({
             type="button"
             variant="ghost"
             size="sm"
+            className="min-h-[48px] md:min-h-[48px] px-3"
             onClick={() => {
               setFieldErrors({});
               onClearCart();
@@ -358,7 +359,7 @@ export function PosTicketPanel({
                       size="icon"
                       aria-label={`Quitar ${item.jewel.name} del ticket`}
                       onClick={() => onRemoveItem(item.jewel.id)}
-                      className="text-destructive hover:bg-destructive-surface hover:text-destructive shrink-0"
+                      className="min-h-[48px] min-w-[48px] md:min-h-[48px] md:min-w-[48px] text-destructive hover:bg-destructive-surface hover:text-destructive shrink-0"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </Button>
@@ -370,6 +371,7 @@ export function PosTicketPanel({
                         type="button"
                         variant="secondary"
                         size="icon"
+                        className="min-h-[48px] min-w-[48px] md:min-h-[48px] md:min-w-[48px]"
                         aria-label={`Disminuir cantidad de ${item.jewel.name}`}
                         onClick={() =>
                           onUpdateQuantity(item.jewel.id, item.quantity - 1)
@@ -384,6 +386,7 @@ export function PosTicketPanel({
                         type="button"
                         variant="secondary"
                         size="icon"
+                        className="min-h-[48px] min-w-[48px] md:min-h-[48px] md:min-w-[48px]"
                         disabled={item.quantity >= item.jewel.stock}
                         aria-label={`Aumentar cantidad de ${item.jewel.name}`}
                         onClick={() =>
@@ -467,7 +470,7 @@ export function PosTicketPanel({
               }}
               aria-pressed={isCasualCustomer}
               className={cn(
-                'inline-flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
+                'inline-flex min-h-[48px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
                 isCasualCustomer
                   ? 'border-brand-gold bg-accent-surface text-accent-foreground'
                   : 'border-border bg-card text-foreground hover:bg-background',
@@ -574,7 +577,7 @@ export function PosTicketPanel({
                   onClick={() => onPaymentMethodChange(method)}
                   aria-pressed={paymentMethod === method}
                   className={cn(
-                    'inline-flex min-h-[44px] md:min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
+                    'inline-flex min-h-[48px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
                     paymentMethod === method
                       ? 'border-brand-gold bg-accent-surface text-accent-foreground'
                       : 'border-border bg-card text-muted-foreground',
@@ -616,7 +619,7 @@ export function PosTicketPanel({
                       onPaymentCurrencyChange(currency);
                     }}
                     className={cn(
-                      'inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
+                      'inline-flex min-h-[48px] items-center justify-center rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
                       isSelected
                         ? 'border-brand-gold bg-accent-surface text-accent-foreground'
                         : 'border-border bg-card text-foreground hover:bg-background',
@@ -711,7 +714,7 @@ export function PosTicketPanel({
                         : String(paidTotal),
                     );
                   }}
-                  className="inline-flex min-h-[44px] md:min-h-[28px] items-center rounded px-2 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                  className="inline-flex min-h-[48px] items-center rounded-full px-3 text-xs font-medium text-primary hover:bg-accent-surface/50 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
                 >
                   Monto exacto
                 </button>

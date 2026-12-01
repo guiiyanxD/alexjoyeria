@@ -147,13 +147,23 @@ export function HeroFacetCanvas() {
     const resizeObserver = new ResizeObserver(() => resize());
     resizeObserver.observe(container);
 
+    const targetEl = container.parentElement ?? container;
+
     const intersectionObserver = new IntersectionObserver((entries) => {
       const entry = entries[0];
-      if (entry) isVisible = entry.isIntersecting;
+      if (!entry) return;
+      const wasVisible = isVisible;
+      isVisible = entry.isIntersecting;
+      if (!isVisible && animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = 0;
+      } else if (isVisible && !wasVisible && !prefersReducedMotion && !animFrameId) {
+        animFrameId = requestAnimationFrame(render);
+      }
     });
     intersectionObserver.observe(container);
 
-    // Mouse & Touch tracking
+    // Mouse & Touch tracking en el contenedor Hero padre (el canvas usa pointer-events-none)
     const handlePointerMove = (e: PointerEvent) => {
       const rect = container.getBoundingClientRect();
       targetX = e.clientX - rect.left;
@@ -165,12 +175,12 @@ export function HeroFacetCanvas() {
       isHovering = false;
     };
 
-    container.addEventListener('pointermove', handlePointerMove, { passive: true });
-    container.addEventListener('pointerleave', handlePointerLeave, { passive: true });
+    targetEl.addEventListener('pointermove', handlePointerMove, { passive: true });
+    targetEl.addEventListener('pointerleave', handlePointerLeave, { passive: true });
 
     function render() {
+      animFrameId = 0;
       if (!isVisible) {
-        animFrameId = requestAnimationFrame(render);
         return;
       }
 
@@ -264,7 +274,7 @@ export function HeroFacetCanvas() {
         ctx!.fillRect(0, 0, width, height);
       }
 
-      if (!prefersReducedMotion) {
+      if (isVisible && !prefersReducedMotion) {
         animFrameId = requestAnimationFrame(render);
       }
     }
@@ -272,11 +282,11 @@ export function HeroFacetCanvas() {
     animFrameId = requestAnimationFrame(render);
 
     return () => {
-      cancelAnimationFrame(animFrameId);
+      if (animFrameId) cancelAnimationFrame(animFrameId);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
-      container.removeEventListener('pointermove', handlePointerMove);
-      container.removeEventListener('pointerleave', handlePointerLeave);
+      targetEl.removeEventListener('pointermove', handlePointerMove);
+      targetEl.removeEventListener('pointerleave', handlePointerLeave);
     };
   }, [resolvedTheme]);
 

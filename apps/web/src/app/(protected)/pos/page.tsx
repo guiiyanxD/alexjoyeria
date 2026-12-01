@@ -345,7 +345,7 @@ export default function PosPage() {
         </div>
         <Link
           href="/pos/sales"
-          className="inline-flex min-h-[44px] md:min-h-[36px] items-center justify-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-medium text-foreground shadow-subtle transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-medium text-foreground shadow-subtle transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
         >
           <History className="h-4 w-4 text-primary" aria-hidden="true" />
           Historial de ventas
@@ -553,7 +553,7 @@ export default function PosPage() {
                           type="button"
                           size="sm"
                           variant={inCartQty > 0 ? 'outlineGold' : 'primary'}
-                          className="rounded-full"
+                          className="min-h-[48px] md:min-h-[48px] rounded-full px-4"
                           disabled={maxReached}
                           onClick={() => addToCart(jewel)}
                         >
