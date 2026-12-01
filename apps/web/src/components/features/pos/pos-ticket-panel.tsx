@@ -664,7 +664,7 @@ export function PosTicketPanel({
           ) : null}
 
           {/* Totales */}
-          <div className="space-y-1.5 rounded-lg border border-border bg-card p-3 text-sm tabular-nums">
+          <div className="space-y-1.5 rounded-2xl border border-border/80 bg-surface-subtle/60 p-3.5 text-sm tabular-nums">
             {discountTotalUsd > 0 ? (
               <>
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
@@ -677,14 +677,14 @@ export function PosTicketPanel({
                 </div>
               </>
             ) : null}
-            <div className="flex items-center justify-between font-semibold text-foreground">
+            <div className="flex items-center justify-between font-medium text-foreground">
               <span>Total oficial ({settings.currencyCode})</span>
-              <span>{formatUsdSmart(totalUsd, settings)}</span>
+              <span className="font-display text-lg font-medium">{formatUsdSmart(totalUsd, settings)}</span>
             </div>
             {paymentCurrency === 'BOB' ? (
-              <div className="flex items-center justify-between border-t border-border pt-1.5 text-base font-bold text-primary">
+              <div className="flex items-center justify-between border-t border-border/80 pt-1.5 text-base font-semibold text-primary">
                 <span>Total a cobrar (Bs)</span>
-                <span>
+                <span className="font-display text-xl font-medium">
                   {paidTotal !== null ? formatBobCurrency(paidTotal) : '—'}
                 </span>
               </div>
@@ -771,8 +771,9 @@ export function PosTicketPanel({
 
         <Button
           type="submit"
+          variant="goldShine"
           size="lg"
-          className="w-full"
+          className="w-full h-12 text-base font-semibold"
           disabled={
             cart.length === 0 ||
             isInsufficientCash ||

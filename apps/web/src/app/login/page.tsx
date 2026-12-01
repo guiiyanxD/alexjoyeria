@@ -160,14 +160,14 @@ function LoginFormContent() {
         <ThemeToggleButton />
       </div>
 
-      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-elevated sm:p-8">
-        <div className="mb-6 flex flex-col items-center text-center">
+      <div className="relative w-full max-w-md overflow-hidden rounded-[32px] border border-border/80 bg-card p-8 shadow-elevated sm:p-10 before:pointer-events-none before:absolute before:-top-24 before:left-1/2 before:h-48 before:w-64 before:-translate-x-1/2 before:rounded-full before:bg-brand-gold/10 before:blur-3xl">
+        <div className="relative mb-6 flex flex-col items-center text-center">
           {mounted && resolvedTheme === 'dark' ? (
-            <div className="mb-4 rounded-xl border border-brand-gold/40 bg-surface-subtle px-6 py-4 shadow-subtle">
+            <div className="mb-5 rounded-2xl border border-brand-gold/40 bg-surface-subtle px-6 py-4 shadow-subtle">
               <BrandLogo />
             </div>
           ) : (
-            <div className="mb-4 overflow-hidden rounded-xl border border-brand-gold/40 bg-card px-5 py-2.5 shadow-subtle">
+            <div className="mb-5 overflow-hidden rounded-2xl border border-brand-gold/40 bg-card px-5 py-2.5 shadow-subtle">
               <img
                 src="/images/logo.jpeg"
                 alt="ALEX JOYERÍA"
@@ -175,22 +175,22 @@ function LoginFormContent() {
               />
             </div>
           )}
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">
+          <h1 className="font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
             Acceso al Sistema
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-2 text-sm text-muted-foreground">
             Ingresa con tu correo institucional y contraseña
           </p>
         </div>
 
         {checkingRefresh ? (
           <div className="space-y-4 py-4" aria-busy="true">
-            <div className="h-11 md:h-10 w-full animate-pulse rounded-lg bg-surface-subtle" />
-            <div className="h-11 md:h-10 w-full animate-pulse rounded-lg bg-surface-subtle" />
-            <div className="h-11 w-full animate-pulse rounded-lg bg-surface-subtle" />
+            <div className="h-11 md:h-10 w-full animate-pulse rounded-2xl bg-surface-subtle" />
+            <div className="h-11 md:h-10 w-full animate-pulse rounded-2xl bg-surface-subtle" />
+            <div className="h-11 w-full animate-pulse rounded-full bg-surface-subtle" />
           </div>
         ) : (
-          <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4" noValidate>
+          <form onSubmit={(e) => void handleSubmit(e)} className="relative space-y-4" noValidate>
             {errorMsg ? <Alert tone="error">{errorMsg}</Alert> : null}
 
             <div className="space-y-1.5">
@@ -201,6 +201,7 @@ function LoginFormContent() {
                 autoComplete="email"
                 placeholder="nombre@alexjoyeria.com"
                 value={email}
+                className="rounded-2xl bg-surface-subtle/50 focus:bg-card"
                 onChange={(e) => {
                   setEmail(e.target.value);
                   if (fieldErrors.email) {
@@ -226,6 +227,7 @@ function LoginFormContent() {
                 autoComplete="current-password"
                 placeholder="••••••••"
                 value={password}
+                className="rounded-2xl bg-surface-subtle/50 focus:bg-card"
                 onChange={(e) => {
                   setPassword(e.target.value);
                   if (fieldErrors.password) {
@@ -246,8 +248,9 @@ function LoginFormContent() {
 
             <Button
               type="submit"
+              variant="goldShine"
               size="lg"
-              className="mt-2 w-full"
+              className="mt-4 w-full"
               isLoading={submitting}
             >
               Iniciar Sesión

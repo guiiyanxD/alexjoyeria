@@ -43,7 +43,7 @@ export function JewelGrid({
           <article
             key={jewel.id}
             onClick={() => onSelectDetail(jewel)}
-            className="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-card shadow-subtle transition-all duration-150 hover:border-brand-gold/60 hover:shadow-elevated focus-within:ring-2 focus-within:ring-brand-gold"
+            className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-subtle transition-all duration-200 hover:border-brand-gold/60 hover:shadow-elevated focus-within:ring-2 focus-within:ring-brand-gold"
           >
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-subtle">
               <JewelImage
@@ -86,7 +86,7 @@ export function JewelGrid({
               <div className="space-y-2 border-t border-border pt-3">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-xs text-muted-foreground">Venta</span>
-                  <span className="text-base font-bold text-foreground tabular-nums">
+                  <span className="font-display text-base font-medium text-foreground tabular-nums">
                     {formatCurrencyDisplay(
                       jewel.salePrice,
                       settings.currencySymbol,
@@ -129,7 +129,7 @@ export function JewelGrid({
                     type="button"
                     variant="secondary"
                     size="sm"
-                    className="flex-1 min-h-[44px] md:min-h-[36px]"
+                    className="flex-1 min-h-[44px] md:min-h-[36px] rounded-full"
                     onClick={(e) => {
                       e.stopPropagation();
                       onSelectDetail(jewel);

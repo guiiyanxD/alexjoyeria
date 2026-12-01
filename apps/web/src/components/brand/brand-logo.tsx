@@ -49,10 +49,10 @@ export function BrandLogo({ compact = false, className }: BrandLogoProps) {
         </svg>
       </div>
       <div className="leading-none">
-        <p className="text-base font-bold tracking-[0.14em] text-primary">
+        <p className="font-display text-lg font-medium tracking-[0.14em] text-primary">
           ALEX
         </p>
-        <p className="mt-0.5 text-xs font-semibold tracking-[0.2em] text-muted-foreground">
+        <p className="mt-0.5 text-[11px] font-semibold tracking-[0.22em] text-muted-foreground">
           JOYERÍA
         </p>
       </div>

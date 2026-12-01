@@ -42,7 +42,7 @@ export function JewelTable({
   const isAllSelected =
     jewels.length > 0 && selectedIds.length === jewels.length;
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card shadow-subtle">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-subtle">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[880px] border-collapse text-left text-sm">
           <thead>
@@ -154,7 +154,7 @@ export function JewelTable({
                         : '—'}
                     </td>
                   ) : null}
-                  <td className="px-4 py-3 text-right font-semibold text-foreground tabular-nums">
+                  <td className="px-4 py-3 text-right font-display text-sm font-medium text-foreground tabular-nums">
                     {formatCurrencyDisplay(
                       jewel.salePrice,
                       settings.currencySymbol,

@@ -80,16 +80,16 @@ export default function ChangePasswordPage() {
         <ThemeToggleButton />
       </div>
 
-      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-elevated sm:p-8">
-        <div className="mb-6 flex flex-col items-center text-center">
+      <div className="relative w-full max-w-md overflow-hidden rounded-[32px] border border-border/80 bg-card p-8 shadow-elevated sm:p-10 before:pointer-events-none before:absolute before:-top-24 before:left-1/2 before:h-48 before:w-64 before:-translate-x-1/2 before:rounded-full before:bg-brand-gold/10 before:blur-3xl">
+        <div className="relative mb-6 flex flex-col items-center text-center">
           <BrandLogo className="mb-4" />
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-brand-gold/40 bg-accent-surface text-primary">
+          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-brand-gold/40 bg-accent-surface text-primary shadow-subtle">
             <KeyRound className="h-5 w-5" aria-hidden="true" />
           </div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">
+          <h1 className="font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
             Actualiza tu contraseña inicial
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-2 text-sm text-muted-foreground">
             {user ? `Hola ${user.fullName}, ` : ''}por seguridad debes elegir
             una contraseña personal antes de ingresar.
           </p>
@@ -101,7 +101,7 @@ export default function ChangePasswordPage() {
           </span>
         </Alert>
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4" noValidate>
+        <form onSubmit={(e) => void handleSubmit(e)} className="relative space-y-4" noValidate>
           {errorMsg ? <Alert tone="error">{errorMsg}</Alert> : null}
 
           <div className="space-y-1.5">
@@ -111,6 +111,7 @@ export default function ChangePasswordPage() {
               autoComplete="new-password"
               placeholder="Mínimo 8 caracteres"
               value={newPassword}
+              className="rounded-2xl bg-surface-subtle/50 focus:bg-card"
               onChange={(e) => {
                 setNewPassword(e.target.value);
                 if (fieldErrors.newPassword) {
@@ -138,6 +139,7 @@ export default function ChangePasswordPage() {
               autoComplete="new-password"
               placeholder="Repite tu nueva contraseña"
               value={confirmPassword}
+              className="rounded-2xl bg-surface-subtle/50 focus:bg-card"
               onChange={(e) => {
                 setConfirmPassword(e.target.value);
                 if (fieldErrors.confirmPassword) {
@@ -166,6 +168,7 @@ export default function ChangePasswordPage() {
 
           <Button
             type="submit"
+            variant="goldShine"
             size="lg"
             className="w-full"
             isLoading={submitting}
@@ -176,7 +179,7 @@ export default function ChangePasswordPage() {
           <Button
             type="button"
             variant="ghost"
-            className="w-full"
+            className="w-full rounded-full"
             onClick={() => void logout()}
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />

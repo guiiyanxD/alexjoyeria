@@ -230,7 +230,7 @@ export default function InventoryPage() {
       {/* Cabecera Operativa (Sin Tarjetas KPI) */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+          <h1 className="font-display text-2xl font-medium tracking-tight text-foreground">
             Inventario de Joyas
           </h1>
           <p className="mt-1 text-sm text-muted-foreground tabular-nums">
@@ -244,14 +244,14 @@ export default function InventoryPage() {
           <div
             role="group"
             aria-label="Cambiar vista de inventario"
-            className="inline-flex rounded-lg border border-border bg-surface-subtle p-1"
+            className="inline-flex rounded-full border border-border bg-surface-subtle p-1"
           >
             <button
               type="button"
               onClick={() => handleViewChange('grid')}
               aria-pressed={viewMode === 'grid'}
               className={cn(
-                'inline-flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
+                'inline-flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
                 viewMode === 'grid'
                   ? 'bg-card text-foreground shadow-subtle'
                   : 'text-muted-foreground hover:text-foreground',
@@ -265,7 +265,7 @@ export default function InventoryPage() {
               onClick={() => handleViewChange('table')}
               aria-pressed={viewMode === 'table'}
               className={cn(
-                'inline-flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
+                'inline-flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
                 viewMode === 'table'
                   ? 'bg-card text-foreground shadow-subtle'
                   : 'text-muted-foreground hover:text-foreground',
@@ -276,7 +276,7 @@ export default function InventoryPage() {
             </button>
           </div>
 
-          <Button type="button" onClick={openCreate}>
+          <Button type="button" variant="goldShine" onClick={openCreate} className="rounded-full shadow-subtle">
             <Plus className="h-4 w-4" aria-hidden="true" />
             Nueva Joya
           </Button>
