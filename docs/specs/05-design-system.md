@@ -101,6 +101,9 @@ El diseño de **ALEX JOYERÍA** evoluciona hacia el concepto de **Oro Clásico c
   * Optimizado: se pausa fuera de pantalla (`IntersectionObserver`), limita DPR a 2 y desactiva el bucle bajo `prefers-reduced-motion` (redibujando frame estático ante `resize`).
 * **Borde Anillo de Oro Rotatorio:** Implementado con `@property --gold-angle` y gradiente cónico enmascarado para enmarcar la tarjeta insignia.
 * **Footer Boutique Integrado:** Centra el emblema SVG `BrandLogo` con acabado `.btn-gold-shine` (`--goldg` / `--on-gold`), el selector de tema (`ThemeToggleButton`) y el acceso contextual al sistema (`Ingresar` / `Panel Administrativo` / `Punto de Venta`).
+* **Pantalla de Acceso (`/login`) — Split *Atelier Glass* & Firma Monumental:**
+  * Despliega `HeroFacetCanvas` en viewport completo (`min-h-[100dvh]`) con layout asimétrico en escritorio (`lg:grid-cols-12`): tarjeta de acceso translúcida *Atelier Glass* (`rounded-[32px]`, `bg-card/90 backdrop-blur-xl`, sin logo duplicado) a la izquierda y bloque monumental **`[BrandEmblemHero SVG] Alex Joyería`** a la derecha (en móvil se apila marca arriba y formulario abajo).
+  * `BrandEmblemHero` reutiliza los destellos estelares cóncavos sin caja contenedora (`BrandEmblemShapes`), rellenos con el degradado multi-stop `--gold-stop-1..5` (`--goldg`), contorno bronce sutil (`--primary` al 32%) para nitidez sobre Light Mode, halo `--halo` y destello diagonal enmascarado (`<clipPath>`), respetando `prefers-reduced-motion`.
 
 ---
 
