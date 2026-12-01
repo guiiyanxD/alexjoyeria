@@ -219,11 +219,48 @@
   background: radial-gradient(circle at 50% 30%, var(--card) 0%, var(--surface-subtle) 100%);
 }
 
+@keyframes svg-gold-glint {
+  0%, 55% {
+    transform: translateX(-30px) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(56px) skewX(-20deg);
+  }
+}
+
+.brand-svg-shine {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .brand-svg-shine,
+.brand-svg-shine:hover {
+  transform: translateY(-2px);
+}
+
+.brand-svg-shine-beam {
+  transform: translateX(-30px) skewX(-20deg);
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: svg-gold-glint 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.group:hover .brand-svg-shine-beam,
+.brand-svg-shine:hover .brand-svg-shine-beam {
+  animation: none;
+  transform: translateX(56px) skewX(-20deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gold-ring-border::before {
     animation: none;
   }
   .btn-gold-shine::after {
+    display: none;
+  }
+  .brand-svg-shine {
+    transition: none;
+    transform: none;
+  }
+  .brand-svg-shine-beam {
     display: none;
   }
 }
