@@ -10,7 +10,6 @@ const config: Config = {
         display: ['"Bodoni Moda Variable"', '"Bodoni Moda"', 'Georgia', 'serif'],
       },
       borderRadius: {
-        'arch-stage': '200px 200px 20px 20px',
         '2.5xl': '20px',
         '3xl': '28px',
         '4xl': '32px',

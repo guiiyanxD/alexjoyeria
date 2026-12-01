@@ -214,11 +214,6 @@
   left: 140%;
 }
 
-.arch-stage {
-  border-radius: 200px 200px 20px 20px;
-  background: radial-gradient(circle at 50% 30%, var(--card) 0%, var(--surface-subtle) 100%);
-}
-
 @keyframes svg-gold-glint {
   0%, 55% {
     transform: translateX(-30px) skewX(-20deg);

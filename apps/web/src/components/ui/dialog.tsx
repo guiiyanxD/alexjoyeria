@@ -13,6 +13,7 @@ interface DialogProps {
   description?: string;
   children: ReactNode;
   className?: string;
+  titleClassName?: string;
 }
 
 export function Dialog({
@@ -22,6 +23,7 @@ export function Dialog({
   description,
   children,
   className,
+  titleClassName,
 }: DialogProps) {
   const [mounted, setMounted] = useState(false);
   const titleId = useId();
@@ -57,7 +59,7 @@ export function Dialog({
       >
         <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4 print:hidden">
           <div>
-            <h2 id={titleId} className="text-lg font-semibold leading-snug">
+            <h2 id={titleId} className={cn('text-lg font-semibold leading-snug', titleClassName)}>
               {title}
             </h2>
             {description ? (
