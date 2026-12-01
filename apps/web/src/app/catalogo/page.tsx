@@ -276,7 +276,7 @@ export default function PublicShowcasePage() {
           <button
             type="button"
             onClick={scrollToCatalog}
-            className="btn-gold-shine mt-8 inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full px-8 py-3 text-sm font-semibold shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 sm:text-base"
+            className="btn-gold-shine mt-8 inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full px-8 py-3 text-sm font-semibold shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-base"
           >
             <span>Explorar catálogo</span>
             <ArrowDown
@@ -294,6 +294,7 @@ export default function PublicShowcasePage() {
         tabIndex={-1}
         className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 focus:outline-none"
       >
+        <h2 className="sr-only">Catálogo de piezas en exhibición</h2>
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-3 rounded-2xl border border-border/80 bg-card p-4 shadow-subtle sm:grid-cols-2 lg:grid-cols-4">
             {/* Buscador */}
@@ -765,7 +766,7 @@ export default function PublicShowcasePage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <ThemeToggleButton className="rounded-full" />
+            <ThemeToggleButton className="rounded-full md:h-11 md:w-11 md:min-h-[44px] md:min-w-[44px]" />
             {isAuthLoading ? (
               <div
                 className="h-11 w-28 shrink-0 animate-pulse rounded-full border border-border bg-surface-subtle"
