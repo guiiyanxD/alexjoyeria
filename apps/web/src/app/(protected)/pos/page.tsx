@@ -335,7 +335,7 @@ export default function PosPage() {
       {/* Cabecera */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+          <h1 className="font-display text-2xl font-medium tracking-tight text-foreground">
             Punto de Venta
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -345,7 +345,7 @@ export default function PosPage() {
         </div>
         <Link
           href="/pos/sales"
-          className="inline-flex min-h-[44px] md:min-h-[36px] items-center justify-center gap-2 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-medium text-foreground shadow-subtle transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-medium text-foreground shadow-subtle transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
         >
           <History className="h-4 w-4 text-primary" aria-hidden="true" />
           Historial de ventas
@@ -505,9 +505,9 @@ export default function PosPage() {
                   <article
                     key={jewel.id}
                     className={cn(
-                      'flex h-full flex-col justify-between overflow-hidden rounded-xl border bg-card shadow-subtle transition-colors',
+                      'flex h-full flex-col justify-between overflow-hidden rounded-2xl border bg-card shadow-subtle transition-all hover:shadow-elevated',
                       inCartQty > 0
-                        ? 'border-brand-gold'
+                        ? 'border-brand-gold ring-1 ring-brand-gold/30'
                         : 'border-border',
                       jewel.stock <= 0 && 'opacity-70',
                     )}
@@ -546,13 +546,14 @@ export default function PosPage() {
                       </div>
 
                       <div className="flex items-center justify-between gap-2 pt-1">
-                        <span className="text-base font-bold text-foreground tabular-nums">
+                        <span className="font-display text-base font-medium text-foreground tabular-nums">
                           {formatUsdSmart(jewel.salePrice, operationalSettings)}
                         </span>
                         <Button
                           type="button"
                           size="sm"
                           variant={inCartQty > 0 ? 'outlineGold' : 'primary'}
+                          className="min-h-[48px] md:min-h-[48px] rounded-full px-4"
                           disabled={maxReached}
                           onClick={() => addToCart(jewel)}
                         >

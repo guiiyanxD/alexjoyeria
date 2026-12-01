@@ -6,7 +6,18 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Plus Jakarta Sans Variable"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        sans: ['"Hanken Grotesk Variable"', '"Hanken Grotesk"', 'system-ui', 'sans-serif'],
+        display: ['"Bodoni Moda Variable"', '"Bodoni Moda"', 'Georgia', 'serif'],
+      },
+      borderRadius: {
+        'arch-stage': '200px 200px 20px 20px',
+        '2.5xl': '20px',
+        '3xl': '28px',
+        '4xl': '32px',
+      },
+      backgroundImage: {
+        'gold-shine': 'var(--goldg)',
+        'gold-conic': 'conic-gradient(from var(--gold-angle, 0deg), #C98F2E, #FFF1BF, #E2AE3A, #F8E08C, #8E5F17, #FFF1BF, #C98F2E)',
       },
       colors: {
         background: 'rgb(var(--background-rgb) / <alpha-value>)',

@@ -18,6 +18,8 @@ export const buttonVariants = cva(
           'bg-destructive text-primary-foreground hover:opacity-90 active:scale-[0.99]',
         outlineGold:
           'border border-brand-gold bg-accent-surface text-accent-foreground hover:bg-surface-subtle',
+        goldShine:
+          'btn-gold-shine rounded-full font-semibold focus-visible:ring-brand-gold active:scale-[0.99]',
       },
       size: {
         sm: 'min-h-[44px] md:min-h-[36px] md:h-9 px-3 text-xs',

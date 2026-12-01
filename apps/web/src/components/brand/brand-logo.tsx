@@ -14,7 +14,7 @@ export function BrandLogo({ compact = false, className }: BrandLogoProps) {
         role="img"
         aria-label="ALEX JOYERÍA"
         className={cn(
-          'flex h-10 w-10 items-center justify-center rounded-xl border border-brand-gold/40 bg-accent-surface text-brand-gold',
+          'flex h-10 w-10 items-center justify-center rounded-xl border border-brand-gold/40 bg-accent-surface text-primary',
           className,
         )}
       >
@@ -35,7 +35,7 @@ export function BrandLogo({ compact = false, className }: BrandLogoProps) {
 
   return (
     <div className={cn('flex items-center gap-2.5 select-none', className)}>
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brand-gold/45 bg-accent-surface text-brand-gold">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brand-gold/45 bg-accent-surface text-primary">
         <svg
           viewBox="0 0 40 40"
           className="h-5 w-5"
@@ -49,10 +49,10 @@ export function BrandLogo({ compact = false, className }: BrandLogoProps) {
         </svg>
       </div>
       <div className="leading-none">
-        <p className="text-base font-bold tracking-[0.14em] text-primary">
+        <p className="font-display text-lg font-medium tracking-[0.14em] text-primary">
           ALEX
         </p>
-        <p className="mt-0.5 text-xs font-semibold tracking-[0.2em] text-muted-foreground">
+        <p className="mt-0.5 text-[11px] font-semibold tracking-[0.22em] text-muted-foreground">
           JOYERÍA
         </p>
       </div>
