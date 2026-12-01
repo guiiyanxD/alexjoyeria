@@ -8,6 +8,7 @@ import {
   type PublicShowcaseSortOption,
 } from '@alex-joyeria/shared-schemas';
 import {
+  ArrowDown,
   Check,
   Copy,
   ExternalLink,
@@ -22,9 +23,8 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BrandLogo } from '@/components/brand/brand-logo';
-import { HeroSparkles } from '@/components/brand/hero-sparkles';
 import { HeroFacetCanvas } from '@/components/features/catalogo/hero-facet-canvas';
 import { JewelImage } from '@/components/features/inventory/jewel-image';
 import { Alert } from '@/components/ui/alert';
@@ -73,6 +73,87 @@ export default function PublicShowcasePage() {
     useState<PublicJewelShowcaseDto | null>(null);
   const [isZoomed, setIsZoomed] = useState(false);
   const [copiedSku, setCopiedSku] = useState(false);
+
+  const catalogSectionRef = useRef<HTMLElement | null>(null);
+  const scrollCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      scrollCleanupRef.current?.();
+      scrollCleanupRef.current = null;
+    };
+  }, []);
+
+  const scrollToCatalog = useCallback(() => {
+    const targetEl = catalogSectionRef.current;
+    if (!targetEl) return;
+
+    scrollCleanupRef.current?.();
+    scrollCleanupRef.current = null;
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const targetTop = targetEl.getBoundingClientRect().top + window.scrollY;
+
+    if (prefersReducedMotion) {
+      window.scrollTo({ top: targetTop, behavior: 'auto' });
+      targetEl.focus({ preventScroll: true });
+      return;
+    }
+
+    const startY = window.scrollY;
+    const distance = targetTop - startY;
+    if (Math.abs(distance) < 4) {
+      targetEl.focus({ preventScroll: true });
+      return;
+    }
+
+    const durationMs = 800;
+    let startTime: number | null = null;
+    let rafId: number | null = null;
+    let active = true;
+
+    const cleanup = () => {
+      active = false;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      window.removeEventListener('wheel', cleanup);
+      window.removeEventListener('touchstart', cleanup);
+      if (scrollCleanupRef.current === cleanup) {
+        scrollCleanupRef.current = null;
+      }
+    };
+
+    scrollCleanupRef.current = cleanup;
+    window.addEventListener('wheel', cleanup, { passive: true, once: true });
+    window.addEventListener('touchstart', cleanup, { passive: true, once: true });
+
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const step = (timestamp: number) => {
+      if (!active) return;
+      if (startTime === null) startTime = timestamp;
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(elapsed / durationMs, 1);
+      const eased = easeInOutCubic(progress);
+
+      window.scrollTo(0, startY + distance * eased);
+
+      if (progress < 1) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        cleanup();
+        targetEl.focus({ preventScroll: true });
+      }
+    };
+
+    rafId = requestAnimationFrame(step);
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -184,84 +265,36 @@ export default function PublicShowcasePage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      {/* Barra de Navegación Pública Boutique */}
-      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link
-            href="/catalogo"
-            className="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
-          >
-            <BrandLogo />
-            <span className="hidden text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground sm:inline-block">
-              · Mostrador de Exhibición
-            </span>
-          </Link>
-
-          <div className="flex items-center gap-2.5">
-            <ThemeToggleButton />
-            {isAuthLoading ? (
-              <div
-                className="h-11 w-24 md:h-9 shrink-0 animate-pulse rounded-lg border border-border bg-surface-subtle"
-                aria-hidden="true"
-              />
-            ) : user ? (
-              <Link
-                href={getDefaultHomePath(user.role)}
-                className="inline-flex min-h-[44px] md:min-h-[36px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-brand-gold/40 bg-accent-surface px-3.5 text-xs font-semibold text-accent-foreground transition-all hover:bg-accent-surface/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
-                aria-label={`Ir a ${user.role === 'ADMIN' ? 'Panel Administrativo' : 'Punto de Venta'}`}
-              >
-                {user.role === 'ADMIN' ? (
-                  <LayoutDashboard className="h-4 w-4 shrink-0" aria-hidden="true" />
-                ) : (
-                  <Store className="h-4 w-4 shrink-0" aria-hidden="true" />
-                )}
-                {user.role === 'ADMIN' ? (
-                  <>
-                    <span className="sm:hidden">Panel</span>
-                    <span className="hidden sm:inline">Panel Administrativo</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="sm:hidden">POS</span>
-                    <span className="hidden sm:inline">Punto de Venta</span>
-                  </>
-                )}
-              </Link>
-            ) : (
-              <Link
-                href="/login"
-                className="inline-flex min-h-[44px] md:min-h-[36px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3.5 text-xs font-semibold text-foreground transition-all hover:border-brand-gold/50 hover:bg-accent-surface hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
-                aria-label="Ingresar al sistema"
-              >
-                <LogIn className="h-4 w-4 shrink-0 text-brand-gold" aria-hidden="true" />
-                <span>Ingresar</span>
-              </Link>
-            )}
-          </div>
-        </div>
-      </header>
-
-      {/* Hero / Cabecera de la Exhibición con Canvas de Facetas */}
-      <section className="relative overflow-hidden border-b border-border/80 bg-background py-14 sm:py-20">
+      {/* Hero Inmersivo a Viewport Completo con Canvas de Facetas */}
+      <section className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden border-b border-border/80 bg-background px-4 py-16 sm:px-6 lg:px-8">
         <HeroFacetCanvas />
-        <div className="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-brand-gold/40 bg-accent-surface/90 px-4 py-1.5 text-xs font-semibold text-accent-foreground backdrop-blur-sm shadow-subtle">
-            <HeroSparkles />
-            <span>Colección Exclusiva {config.storeName}</span>
-          </div>
-
-          <h1 className="mt-5 font-display text-4xl font-normal tracking-[-0.02em] text-foreground sm:text-5xl md:text-6xl">
+        <div className="relative mx-auto flex max-w-4xl flex-col items-center text-center">
+          <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-[-0.015em] text-foreground sm:text-5xl md:text-6xl lg:text-7xl">
             Exhibición de Alta Joyería
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Creaciones atemporales forjadas en metales nobles y gemas selectas. Consulta
-            con nuestro equipo cualquier pieza en tiempo real.
-          </p>
+
+          <button
+            type="button"
+            onClick={scrollToCatalog}
+            className="btn-gold-shine mt-8 inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full px-8 py-3 text-sm font-semibold shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-base"
+          >
+            <span>Explorar catálogo</span>
+            <ArrowDown
+              className="h-4 w-4 animate-[bounce_2.4s_ease-in-out_infinite] motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+          </button>
         </div>
       </section>
 
       {/* Barra de Filtros y Búsqueda */}
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main
+        ref={catalogSectionRef}
+        id="catalogo-exhibicion"
+        tabIndex={-1}
+        className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 focus:outline-none"
+      >
+        <h2 className="sr-only">Catálogo de piezas en exhibición</h2>
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-3 rounded-2xl border border-border/80 bg-card p-4 shadow-subtle sm:grid-cols-2 lg:grid-cols-4">
             {/* Buscador */}
@@ -712,15 +745,59 @@ export default function PublicShowcasePage() {
       ) : null}
 
       {/* Pie de Página Boutique */}
-      <footer className="mt-16 border-t border-border/80 bg-surface-subtle/50 py-8 text-center text-xs text-muted-foreground">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="font-semibold text-foreground">
-            {config.storeName} · Alta Joyería y Orfebrería
-          </p>
-          <p className="mt-1">
-            Exhibición sujeta a disponibilidad en tienda física. Precios oficiales
-            en {config.currencyCode}.
-          </p>
+      <footer className="mt-16 border-t border-border/80 bg-surface-subtle/50 py-12 text-center text-xs text-muted-foreground">
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 sm:px-6 lg:px-8">
+          <Link
+            href="/catalogo"
+            className="inline-flex items-center justify-center rounded-2xl p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+            aria-label={`Inicio ${config.storeName}`}
+          >
+            <BrandLogo />
+          </Link>
+
+          <div className="space-y-1">
+            <p className="font-semibold text-foreground">
+              {config.storeName} · Alta Joyería y Orfebrería
+            </p>
+            <p>
+              Exhibición sujeta a disponibilidad en tienda física. Precios oficiales
+              en {config.currencyCode}.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <ThemeToggleButton className="rounded-full md:h-11 md:w-11 md:min-h-[44px] md:min-w-[44px]" />
+            {isAuthLoading ? (
+              <div
+                className="h-11 w-28 shrink-0 animate-pulse rounded-full border border-border bg-surface-subtle"
+                aria-hidden="true"
+              />
+            ) : user ? (
+              <Link
+                href={getDefaultHomePath(user.role)}
+                className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-full border border-brand-gold/40 bg-accent-surface px-5 text-xs font-semibold text-accent-foreground transition-all hover:bg-accent-surface/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                aria-label={`Ir a ${user.role === 'ADMIN' ? 'Panel Administrativo' : 'Punto de Venta'}`}
+              >
+                {user.role === 'ADMIN' ? (
+                  <LayoutDashboard className="h-4 w-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Store className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  {user.role === 'ADMIN' ? 'Panel Administrativo' : 'Punto de Venta'}
+                </span>
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-full border border-border bg-card px-5 text-xs font-semibold text-foreground shadow-subtle transition-all hover:border-brand-gold/50 hover:bg-accent-surface hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                aria-label="Ingresar al sistema"
+              >
+                <LogIn className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <span>Ingresar</span>
+              </Link>
+            )}
+          </div>
         </div>
       </footer>
     </div>
