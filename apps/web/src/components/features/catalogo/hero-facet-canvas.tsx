@@ -144,7 +144,12 @@ export function HeroFacetCanvas() {
     }
 
     resize();
-    const resizeObserver = new ResizeObserver(() => resize());
+    const resizeObserver = new ResizeObserver(() => {
+      resize();
+      if (prefersReducedMotion && isVisible && !animFrameId) {
+        animFrameId = requestAnimationFrame(render);
+      }
+    });
     resizeObserver.observe(container);
 
     const targetEl = container.parentElement ?? container;
@@ -203,7 +208,7 @@ export function HeroFacetCanvas() {
 
       ctx!.clearRect(0, 0, width, height);
 
-      const beamRadius = Math.min(width, height) * 0.38;
+      const beamRadius = Math.min(width, height) * 0.42;
 
       // Dibujar cada faceta de cristal
       for (let i = 0; i < shards.length; i++) {

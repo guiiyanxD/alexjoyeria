@@ -69,10 +69,11 @@ El diseño de **ALEX JOYERÍA** evoluciona hacia el concepto de **Oro Clásico c
 
 ## 3. Tipografía
 
-1. **Titulares y Display:** **`Bodoni Moda`** (400, 500) vía `next/font/google`.
+1. **Titulares y Display:** **`Bodoni Moda`** (`400`–`700`, variable) vía `@fontsource-variable/bodoni-moda`.
    * Tracking ajustado entre `-0.015em` y `-0.025em`, interlineado compacto `0.95–1.1`.
+   * Titular principal del Hero público (`/catalogo`) en peso `700` (`font-bold`) para presencia editorial sólida sobre el lienzo facetado.
    * Los titulares se renderizan en texto plano espresso (`--text`), nunca texto dorado sobre fondo claro.
-2. **Interfaz de Usuario y Cuerpo:** **`Hanken Grotesk`** (400, 500, 600) vía `next/font/google`.
+2. **Interfaz de Usuario y Cuerpo:** **`Hanken Grotesk`** (`400`, `500`, `600`, variable) vía `@fontsource-variable/hanken-grotesk`.
    * Lectura ágil, claridad geométrica y números tabulares nativos (`tabular-nums`) para precios, pesos y SKU.
 3. **Mayúsculas y Minúsculas:** *Sentence case* natural en etiquetas y botones; se erradican los textos gritados en mayúsculas sostenidas innecesarias.
 
@@ -90,13 +91,16 @@ El diseño de **ALEX JOYERÍA** evoluciona hacia el concepto de **Oro Clásico c
 
 ## 5. Hero Interactivo en el Mostrador Público (`/catalogo`)
 
+* **Landing Inmersiva a Viewport Completo (`min-h-[100dvh]`):**
+  * La vista pública prescinde de navbar superior (`<header>`) y de banners/subtítulos en el Hero para desplegar el lienzo de facetas doradas a pantalla completa.
+  * Presenta únicamente el título `<h1>` centrado (`Bodoni Moda` `font-bold`) y el botón CTA centrado (`Explorar catálogo` con `.btn-gold-shine`), el cual realiza un scroll animado suave (*ease-in-out* ~800 ms, respetando `prefers-reduced-motion`) hacia la exhibición de joyas.
 * **Canvas 2D de Facetas de Cristal ("Flashlight on broken glass"):**
   * Malla triangulada interactiva con 5 matices de la familia dorada (champán 42°, oro 36°, ámbar 28°, cobre 18°, oro rosa 8°).
   * Haz de luz que sigue suavemente al cursor (`lerp 0.2`) iluminando las aristas e incrementando el brillo especular (`cos^6`).
   * En reposo sin cursor, oscila suavemente al 40% de intensidad; al interactuar sube al 100%.
-  * Optimizado: se pausa fuera de pantalla (`IntersectionObserver`), limita DPR a 2 y desactiva el bucle bajo `prefers-reduced-motion`.
-* **Borde Anillo de Oro Rotatorio:** Implementado con `@property --a` y gradiente cónico enmascarado para enmarcar la tarjeta insignia.
-* **Destellos de Estrella de Cuatro Puntas:** SVG vectorial con silueta cóncava y brillo suave `--halo`.
+  * Optimizado: se pausa fuera de pantalla (`IntersectionObserver`), limita DPR a 2 y desactiva el bucle bajo `prefers-reduced-motion` (redibujando frame estático ante `resize`).
+* **Borde Anillo de Oro Rotatorio:** Implementado con `@property --gold-angle` y gradiente cónico enmascarado para enmarcar la tarjeta insignia.
+* **Footer Boutique Integrado:** Centra el emblema SVG `BrandLogo` con acabado `.btn-gold-shine` (`--goldg` / `--on-gold`), el selector de tema (`ThemeToggleButton`) y el acceso contextual al sistema (`Ingresar` / `Panel Administrativo` / `Punto de Venta`).
 
 ---
 

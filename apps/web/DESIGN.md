@@ -24,13 +24,13 @@ colors:
   crimson-garnet: "#A8321F"
 typography:
   display:
-    fontFamily: "\"Bodoni Moda\", serif"
+    fontFamily: "\"Bodoni Moda Variable\", serif"
     fontSize: "2.5rem"
-    fontWeight: 500
-    lineHeight: 1.1
-    letterSpacing: "-0.02em"
+    fontWeight: 700
+    lineHeight: 1.08
+    letterSpacing: "-0.015em"
   headline:
-    fontFamily: "\"Bodoni Moda\", serif"
+    fontFamily: "\"Bodoni Moda Variable\", serif"
     fontSize: "1.75rem"
     fontWeight: 500
     lineHeight: 1.2
