@@ -609,7 +609,36 @@ export default function PublicShowcasePage() {
           open={Boolean(activeJewel)}
           onClose={closeDetailModal}
           title={activeJewel.name}
-          description={`${activeJewel.category.name} · Referencia ${activeJewel.sku}`}
+          description={
+            <div className="flex flex-wrap items-center gap-2">
+              <span>{activeJewel.category.name}</span>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={() => void handleCopySku(activeJewel.sku)}
+                aria-label={`Copiar SKU ${activeJewel.sku}`}
+                title="Copiar SKU"
+                className="inline-flex min-h-[44px] md:min-h-[32px] items-center gap-1.5 rounded-full border border-border/70 bg-surface-subtle/70 px-2.5 py-0.5 text-foreground transition-colors hover:border-brand-gold/50 hover:bg-accent-surface hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                <strong className="font-bold tracking-wide tabular-nums">
+                  {activeJewel.sku}
+                </strong>
+                {copiedSku ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
+                    <span className="text-[11px] font-medium text-success">
+                      Copiado
+                    </span>
+                  </>
+                ) : (
+                  <Copy className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                )}
+              </button>
+              <span className="sr-only" aria-live="polite">
+                {copiedSku ? `Código ${activeJewel.sku} copiado al portapapeles` : ''}
+              </span>
+            </div>
+          }
           titleClassName="font-display text-xl font-bold sm:text-2xl"
           className="max-w-3xl overflow-hidden rounded-[28px] border-border/80"
         >
@@ -618,7 +647,7 @@ export default function PublicShowcasePage() {
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-surface-subtle/60 ring-1 ring-inset ring-border/60 md:col-span-5 md:aspect-square md:max-h-[300px]">
               <div
                 className={cn(
-                  'h-full w-full transition-transform duration-300',
+                  'h-full w-full transition-transform duration-300 motion-reduce:transition-none',
                   isZoomed
                     ? 'scale-150 cursor-zoom-out'
                     : 'scale-100 cursor-zoom-in',
@@ -639,7 +668,7 @@ export default function PublicShowcasePage() {
                 type="button"
                 onClick={() => setIsZoomed((z) => !z)}
                 aria-label={isZoomed ? 'Reducir imagen' : 'Ampliar imagen'}
-                className="absolute bottom-3 right-3 flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border/80 bg-card/90 text-foreground shadow-md backdrop-blur-md transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                className="absolute bottom-3 right-3 flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border/80 bg-card/90 text-foreground shadow-md backdrop-blur-md transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {isZoomed ? (
                   <ZoomOut className="h-4 w-4" aria-hidden="true" />
@@ -652,16 +681,13 @@ export default function PublicShowcasePage() {
             {/* Columna Derecha: Precio, Ficha Técnica y Acción de Reserva */}
             <div className="flex flex-col justify-between gap-4 md:col-span-7">
               {/* Precio destacado */}
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div>
                 <span className="font-display text-3xl font-bold leading-none text-foreground tabular-nums">
                   {formatCurrencyDisplay(
                     activeJewel.salePrice,
                     config.currencySymbol,
                     config.displayDecimals,
                   )}
-                </span>
-                <span className="inline-flex items-center rounded-full border border-brand-gold/30 bg-accent-surface px-2.5 py-0.5 text-xs font-semibold text-accent-foreground tabular-nums">
-                  SKU {activeJewel.sku}
                 </span>
               </div>
 
@@ -706,46 +732,24 @@ export default function PublicShowcasePage() {
               ) : null}
 
               {/* Acciones Visibles a Primera Vista */}
-              <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border/70 pt-3.5">
+              <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-border/70 pt-3.5">
                 <Button
                   type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => void handleCopySku(activeJewel.sku)}
-                  className="min-h-[44px] rounded-full gap-1.5 text-xs"
+                  variant="ghost"
+                  className="min-h-[44px] rounded-full"
+                  onClick={closeDetailModal}
                 >
-                  {copiedSku ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
-                      <span>¡Copiado!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Copiar SKU</span>
-                    </>
-                  )}
+                  Cerrar
                 </Button>
-
-                <div className="flex flex-1 flex-wrap items-center justify-end gap-2 sm:flex-initial">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="min-h-[44px] rounded-full"
-                    onClick={closeDetailModal}
-                  >
-                    Cerrar
-                  </Button>
-                  <a
-                    href={generateWhatsAppUrl(activeJewel)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-gold-shine inline-flex min-h-[48px] flex-1 sm:flex-initial items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                  >
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    <span>Reservar</span>
-                  </a>
-                </div>
+                <a
+                  href={generateWhatsAppUrl(activeJewel)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-gold-shine inline-flex min-h-[48px] flex-1 sm:flex-initial items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>Reservar</span>
+                </a>
               </div>
             </div>
           </div>
