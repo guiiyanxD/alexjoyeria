@@ -11,7 +11,6 @@ import {
   ArrowDown,
   Check,
   Copy,
-  ExternalLink,
   Gem,
   LayoutDashboard,
   LogIn,
@@ -259,7 +258,7 @@ export default function PublicShowcasePage() {
   };
 
   const generateWhatsAppUrl = (jewel: PublicJewelShowcaseDto) => {
-    const text = `Hola ${config.storeName}, deseo consultar disponibilidad e información sobre la pieza "${jewel.name}" (Referencia: ${jewel.sku}).`;
+    const text = `Hola ${config.storeName}, deseo reservar e informarme sobre la pieza "${jewel.name}" (Referencia: ${jewel.sku}).`;
     return `https://wa.me/?text=${encodeURIComponent(text)}`;
   };
 
@@ -458,12 +457,18 @@ export default function PublicShowcasePage() {
               {Array.from({ length: 8 }).map((_, i) => (
                 <div
                   key={i}
-                  className="overflow-hidden rounded-2xl border border-border bg-card p-4 space-y-3"
+                  className="overflow-hidden rounded-[28px] border border-border/80 bg-card p-4 space-y-4"
                 >
-                  <Skeleton className="aspect-[4/3] w-full rounded-xl" />
-                  <Skeleton className="h-4 w-2/3" />
-                  <Skeleton className="h-4 w-1/3" />
-                  <Skeleton className="h-6 w-1/2" />
+                  <Skeleton className="aspect-square w-full rounded-[20px]" />
+                  <div className="flex items-center justify-between gap-2">
+                    <Skeleton className="h-7 w-24" />
+                    <Skeleton className="h-9 w-24 rounded-full" />
+                  </div>
+                  <div className="space-y-2 border-t border-border/60 pt-3">
+                    <Skeleton className="h-3 w-20" />
+                    <Skeleton className="h-5 w-3/4" />
+                    <Skeleton className="h-3.5 w-1/2" />
+                  </div>
                 </div>
               ))}
             </div>
@@ -511,8 +516,8 @@ export default function PublicShowcasePage() {
                     index === 0 ? 'gold-ring-border border-transparent' : 'border-border/80',
                   )}
                 >
-                  {/* Pedestal Arqueado de Joyería ("Arch Stage") */}
-                  <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-t-[140px] rounded-b-[16px] border border-border/40 bg-gradient-to-b from-surface-subtle/80 via-card to-surface-subtle/80 p-2">
+                  {/* Marco Galería Limpio 1:1 */}
+                  <div className="relative aspect-square w-full overflow-hidden rounded-[20px] bg-surface-subtle/60 ring-1 ring-inset ring-border/50">
                     <JewelImage
                       imagePath={jewel.imagePath}
                       alt={jewel.name}
@@ -520,61 +525,46 @@ export default function PublicShowcasePage() {
                       compactBadgeFrame
                       fallbackLabel="Pieza en mostrador"
                     />
-                    <div className="absolute right-3 top-3">
-                      <span className="inline-flex items-center rounded-full border border-border/60 bg-card/90 px-2.5 py-0.5 text-xs font-semibold text-muted-foreground backdrop-blur-md tabular-nums">
-                        {jewel.sku}
-                      </span>
-                    </div>
                   </div>
 
-                  {/* Información Técnica y Precio */}
-                  <div className="flex flex-1 flex-col justify-between pt-4">
-                    <div className="space-y-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="inline-flex items-center rounded-full border border-brand-gold/30 bg-accent-surface px-2.5 py-0.5 text-[11px] font-semibold text-accent-foreground">
-                          {jewel.category.name}
-                        </span>
-                        <span className="inline-flex items-center rounded-full border border-border/60 bg-surface-subtle px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-                          {jewel.material.name}
-                        </span>
-                      </div>
+                  {/* Primer bloque: Precio + Botón de Detalle */}
+                  <div className="flex items-center justify-between gap-3 pt-4">
+                    <span className="font-display text-2xl font-bold leading-none text-foreground tabular-nums">
+                      {formatCurrencyDisplay(
+                        jewel.salePrice,
+                        config.currencySymbol,
+                        config.displayDecimals,
+                      )}
+                    </span>
 
-                      <h3 className="line-clamp-2 font-display text-lg font-medium tracking-tight text-foreground transition-colors group-hover:text-primary">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openDetailModal(jewel);
+                      }}
+                      aria-label={`Ver detalles de ${jewel.name}`}
+                      className="inline-flex min-h-[44px] md:min-h-[36px] shrink-0 items-center justify-center rounded-full border border-border/80 bg-surface-subtle px-3.5 text-xs font-semibold text-foreground transition-all hover:border-brand-gold/50 hover:bg-accent-surface hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                    >
+                      Ver detalles
+                    </button>
+                  </div>
+
+                  {/* Jerarquía Editorial de la Joya (Sin SKU en card) */}
+                  <div className="mt-3 flex flex-1 flex-col justify-between border-t border-border/60 pt-3">
+                    <div className="space-y-1">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
+                        {jewel.category.name}
+                      </p>
+
+                      <h3 className="line-clamp-2 font-display text-lg font-bold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary">
                         {jewel.name}
                       </h3>
-
-                      <p className="text-xs text-muted-foreground tabular-nums">
-                        Peso fino: {formatWeightGrams(jewel.weightGrams)}
-                      </p>
                     </div>
 
-                    <div className="mt-4 flex items-end justify-between border-t border-border/70 pt-3">
-                      <div>
-                        <span className="block text-[11px] uppercase tracking-wider text-muted-foreground">
-                          Precio Oficial
-                        </span>
-                        <span className="font-display text-xl font-medium text-foreground tabular-nums">
-                          {formatCurrencyDisplay(
-                            jewel.salePrice,
-                            config.currencySymbol,
-                            config.displayDecimals,
-                          )}
-                        </span>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openDetailModal(jewel);
-                        }}
-                        aria-label={`Ver detalles de ${jewel.name}`}
-                        className="inline-flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-full border border-border/70 bg-surface-subtle px-3 text-xs font-semibold text-foreground transition-all hover:border-brand-gold/50 hover:bg-accent-surface hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
-                      >
-                        <span>Ver detalles</span>
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                      </button>
-                    </div>
+                    <p className="mt-2.5 text-xs text-muted-foreground tabular-nums">
+                      {jewel.material.name} · {formatWeightGrams(jewel.weightGrams)}
+                    </p>
                   </div>
                 </article>
               ))}
@@ -613,21 +603,22 @@ export default function PublicShowcasePage() {
         ) : null}
       </main>
 
-      {/* Modal de Detalle con Zoom y CTA WhatsApp */}
+      {/* Modal Estandarizado de Detalle con CTA "Reservar" Visible de Inmediato */}
       {activeJewel ? (
         <Dialog
           open={Boolean(activeJewel)}
           onClose={closeDetailModal}
           title={activeJewel.name}
-          description={`Referencia oficial ${activeJewel.sku} · ${activeJewel.category.name}`}
-          className="max-w-2xl"
+          description={`${activeJewel.category.name} · Referencia ${activeJewel.sku}`}
+          titleClassName="font-display text-xl font-bold sm:text-2xl"
+          className="max-w-3xl overflow-hidden rounded-[28px] border-border/80"
         >
-          <div className="space-y-6 p-1">
-            {/* Visor de Imagen con Pedestal Arqueado y Zoom */}
-            <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-t-[180px] rounded-b-[20px] border border-border/80 bg-gradient-to-b from-surface-subtle via-card to-surface-subtle p-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-12 md:items-start">
+            {/* Columna Izquierda: Visor Compacto con Zoom */}
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-surface-subtle/60 ring-1 ring-inset ring-border/60 md:col-span-5 md:aspect-square md:max-h-[300px]">
               <div
                 className={cn(
-                  'h-full w-full overflow-hidden rounded-t-[160px] rounded-b-[14px] transition-transform duration-300',
+                  'h-full w-full transition-transform duration-300',
                   isZoomed
                     ? 'scale-150 cursor-zoom-out'
                     : 'scale-100 cursor-zoom-in',
@@ -639,17 +630,16 @@ export default function PublicShowcasePage() {
                   imagePath={activeJewel.imagePath}
                   alt={activeJewel.name}
                   className="h-full w-full object-cover"
-                  iconClassName="h-16 w-16"
+                  iconClassName="h-14 w-14"
                   fallbackLabel="Fotografía no disponible"
                 />
               </div>
 
-              {/* Botón flotante para alternar zoom */}
               <button
                 type="button"
                 onClick={() => setIsZoomed((z) => !z)}
                 aria-label={isZoomed ? 'Reducir imagen' : 'Ampliar imagen'}
-                className="absolute bottom-4 right-4 flex h-11 w-11 min-h-[44px] min-w-[44px] md:h-9 md:w-9 md:min-h-[36px] md:min-w-[36px] items-center justify-center rounded-full border border-border/80 bg-card/90 text-foreground shadow-md backdrop-blur-md transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                className="absolute bottom-3 right-3 flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border/80 bg-card/90 text-foreground shadow-md backdrop-blur-md transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
               >
                 {isZoomed ? (
                   <ZoomOut className="h-4 w-4" aria-hidden="true" />
@@ -659,85 +649,103 @@ export default function PublicShowcasePage() {
               </button>
             </div>
 
-            {/* Ficha Técnica */}
-            <div className="grid grid-cols-2 gap-3 rounded-2xl border border-border/80 bg-surface-subtle/70 p-4 text-sm sm:grid-cols-4">
-              <div>
-                <p className="text-xs text-muted-foreground">Categoría</p>
-                <p className="font-semibold text-foreground">
-                  {activeJewel.category.name}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Material</p>
-                <p className="font-semibold text-foreground">
-                  {activeJewel.material.name}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Peso fino</p>
-                <p className="font-semibold text-foreground tabular-nums">
-                  {formatWeightGrams(activeJewel.weightGrams)}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Precio Oficial</p>
-                <p className="font-display text-xl font-medium text-foreground tabular-nums">
+            {/* Columna Derecha: Precio, Ficha Técnica y Acción de Reserva */}
+            <div className="flex flex-col justify-between gap-4 md:col-span-7">
+              {/* Precio destacado */}
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <span className="font-display text-3xl font-bold leading-none text-foreground tabular-nums">
                   {formatCurrencyDisplay(
                     activeJewel.salePrice,
                     config.currencySymbol,
                     config.displayDecimals,
                   )}
-                </p>
+                </span>
+                <span className="inline-flex items-center rounded-full border border-brand-gold/30 bg-accent-surface px-2.5 py-0.5 text-xs font-semibold text-accent-foreground tabular-nums">
+                  SKU {activeJewel.sku}
+                </span>
               </div>
-            </div>
 
-            {/* Descripción */}
-            {activeJewel.description ? (
-              <div className="space-y-1.5 rounded-2xl border border-border/60 bg-card p-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Descripción de la pieza
-                </p>
-                <p className="whitespace-pre-line text-sm text-foreground/90">
-                  {activeJewel.description}
-                </p>
+              {/* Ficha Técnica Compacta */}
+              <div className="grid grid-cols-3 gap-3 rounded-2xl border border-border/80 bg-surface-subtle/60 p-3.5 text-xs sm:text-sm">
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                    Categoría
+                  </p>
+                  <p className="mt-0.5 font-semibold text-foreground">
+                    {activeJewel.category.name}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                    Material
+                  </p>
+                  <p className="mt-0.5 font-semibold text-foreground">
+                    {activeJewel.material.name}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                    Peso
+                  </p>
+                  <p className="mt-0.5 font-semibold text-foreground tabular-nums">
+                    {formatWeightGrams(activeJewel.weightGrams)}
+                  </p>
+                </div>
               </div>
-            ) : null}
 
-            {/* Acciones de Contacto */}
-            <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => void handleCopySku(activeJewel.sku)}
-                className="rounded-full gap-1.5 text-xs"
-              >
-                {copiedSku ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-success" />
-                    <span>¡Referencia copiada!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    <span>Copiar referencia ({activeJewel.sku})</span>
-                  </>
-                )}
-              </Button>
+              {/* Descripción acotada para no desplazar acciones */}
+              {activeJewel.description ? (
+                <div className="rounded-2xl border border-border/60 bg-surface-subtle/30 p-3.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Descripción
+                  </p>
+                  <p className="mt-1 max-h-24 overflow-y-auto whitespace-pre-line text-sm leading-relaxed text-foreground/90">
+                    {activeJewel.description}
+                  </p>
+                </div>
+              ) : null}
 
-              <div className="flex items-center gap-2">
-                <Button type="button" variant="ghost" className="rounded-full" onClick={closeDetailModal}>
-                  Cerrar
-                </Button>
-                <a
-                  href={generateWhatsAppUrl(activeJewel)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-gold-shine inline-flex min-h-[44px] md:min-h-[36px] items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold shadow-subtle transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+              {/* Acciones Visibles a Primera Vista */}
+              <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border/70 pt-3.5">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void handleCopySku(activeJewel.sku)}
+                  className="min-h-[44px] rounded-full gap-1.5 text-xs"
                 >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>Consultar pieza</span>
-                </a>
+                  {copiedSku ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
+                      <span>¡Copiado!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Copiar SKU</span>
+                    </>
+                  )}
+                </Button>
+
+                <div className="flex flex-1 flex-wrap items-center justify-end gap-2 sm:flex-initial">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="min-h-[44px] rounded-full"
+                    onClick={closeDetailModal}
+                  >
+                    Cerrar
+                  </Button>
+                  <a
+                    href={generateWhatsAppUrl(activeJewel)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-gold-shine inline-flex min-h-[48px] flex-1 sm:flex-initial items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  >
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    <span>Reservar</span>
+                  </a>
+                </div>
               </div>
             </div>
           </div>

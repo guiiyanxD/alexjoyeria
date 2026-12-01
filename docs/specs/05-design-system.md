@@ -79,10 +79,11 @@ El diseño de **ALEX JOYERÍA** evoluciona hacia el concepto de **Oro Clásico c
 
 ---
 
-## 4. Formas, Radios y Pedestales Arqueados
+## 4. Formas, Radios y Contenedores de Exhibición
 
-* **Pedestal Arqueado de Joyería ("Arch Stage"):** `rounded-t-[200px] rounded-b-[20px]` con fondo radial tonal entre `--surface` y `--tint`, creando una hornacina boutique para exhibir cada pieza sin sombras grises pesadas.
-* **Tarjetas de Producto:** Radio generoso de `rounded-[28px]` a `rounded-[30px]`.
+* **Escenario Galería de Joyería (`Gallery Frame`):** `rounded-[20px]` con relación `aspect-square` en tarjetas de catálogo (y visor contenido en modal `max-h-[320px]` desktop / `aspect-[16/10]` móvil), fondo tonal suave `--surface-subtle/60` y `ring-1 ring-inset ring-border/50`, exhibiendo la fotografía íntegra sin etiquetas superpuestas.
+* **Tarjetas de Producto:** Radio generoso de `rounded-[28px]`, orden visual descendente: 1) imagen `aspect-square`, 2) fila **Precio** (`font-display`) + botón `"Ver detalles"` (sin flecha ni texto `"Precio Oficial"`), 3) categoría editorial, 4) nombre (`font-display font-bold`), 5) material + peso (SKU exclusivo del detalle modal).
+* **Modal de Detalle Horizontal (`max-w-3xl`, `rounded-[28px]`):** Disposición de 2 columnas en `md+` (visor izquierdo + ficha/precio/descripción acotada/CTA `"Reservar"` en `btn-gold-shine` a la derecha) asegurando visibilidad inmediata del botón de reserva sin scroll vertical inicial.
 * **Tarjetas de Login y Hero:** Radio amplio de `rounded-[32px]`.
 * **Campos de Entrada (Inputs):** `rounded-2xl` (16px) con altura ergonómica.
 * **Botones y Chips:** Píldora completa (`rounded-full`) o `rounded-xl`.
