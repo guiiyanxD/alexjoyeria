@@ -31,6 +31,10 @@ export const storeSettings = pgTable(
       .notNull()
       .default('150.00'),
     lowStockThreshold: integer('low_stock_threshold').notNull().default(3),
+    whatsappPhone: varchar('whatsapp_phone', { length: 20 }),
+    whatsappMessageTemplate: varchar('whatsapp_message_template', {
+      length: 500,
+    }),
     updatedAt: timestamp('updated_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -47,6 +51,10 @@ export const storeSettings = pgTable(
     check(
       'chk_store_settings_low_stock',
       sql`${table.lowStockThreshold} >= 0`,
+    ),
+    check(
+      'chk_store_settings_whatsapp_phone',
+      sql`${table.whatsappPhone} IS NULL OR ${table.whatsappPhone} ~ '^[1-9][0-9]{7,14}$'`,
     ),
   ],
 );

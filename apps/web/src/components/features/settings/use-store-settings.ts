@@ -42,6 +42,19 @@ export function useStoreSettings(loadErrorMessage: string) {
     void loadSettings();
   }, [loadSettings]);
 
+  const patchSettings = useCallback(
+    async (payload: UpdateStoreSettingsInput): Promise<StoreSettingsDto> => {
+      const res = await apiRequest<StoreSettingsDto>('/settings', {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+      setSettings(res.data);
+      await refreshOperationalSettings();
+      return res.data;
+    },
+    [refreshOperationalSettings],
+  );
+
   const savePartialSettings = useCallback(
     async (
       payload: UpdateStoreSettingsInput,
@@ -52,14 +65,9 @@ export function useStoreSettings(loadErrorMessage: string) {
       setSubmitError(null);
       setSuccessMsg(null);
       try {
-        const res = await apiRequest<StoreSettingsDto>('/settings', {
-          method: 'PATCH',
-          body: JSON.stringify(payload),
-        });
-        setSettings(res.data);
-        await refreshOperationalSettings();
+        const updated = await patchSettings(payload);
         setSuccessMsg(successFeedback);
-        return res.data;
+        return updated;
       } catch (error) {
         setSubmitError(
           error instanceof ApiClientError ? error.message : fallbackErrorMessage,
@@ -69,7 +77,7 @@ export function useStoreSettings(loadErrorMessage: string) {
         setSaving(false);
       }
     },
-    [refreshOperationalSettings],
+    [patchSettings],
   );
 
   return {
@@ -82,6 +90,7 @@ export function useStoreSettings(loadErrorMessage: string) {
     successMsg,
     setSuccessMsg,
     loadSettings,
+    patchSettings,
     savePartialSettings,
   };
 }

@@ -2,12 +2,13 @@
 
 import { updateOperationalSettingsSchema } from '@alex-joyeria/shared-schemas';
 import { Save } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { SettingsSubpageHeader } from '@/components/features/settings/settings-nav';
 import {
   parseStrictNumber,
   useStoreSettings,
 } from '@/components/features/settings/use-store-settings';
+import { WhatsappSettingsCard } from '@/components/features/settings/whatsapp-settings-card';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -26,14 +27,17 @@ export default function OperationsSettingsPage() {
     successMsg,
     setSuccessMsg,
     loadSettings,
+    patchSettings,
     savePartialSettings,
   } = useStoreSettings('No se pudieron cargar los parámetros operativos');
 
   const [storeName, setStoreName] = useState('ALEX JOYERÍA');
   const [lowStockThreshold, setLowStockThreshold] = useState('3');
+  const initializedRef = useRef(false);
 
   useEffect(() => {
-    if (!settings) return;
+    if (!settings || initializedRef.current) return;
+    initializedRef.current = true;
     setStoreName(settings.storeName);
     setLowStockThreshold(String(settings.lowStockThreshold));
   }, [settings]);
@@ -55,39 +59,37 @@ export default function OperationsSettingsPage() {
       return;
     }
 
-    await savePartialSettings(
+    const updated = await savePartialSettings(
       parsed.data,
       'Parámetros operativos actualizados correctamente.',
       'No se pudo guardar la configuración operativa',
     );
+    if (updated) {
+      setStoreName(updated.storeName);
+      setLowStockThreshold(String(updated.lowStockThreshold));
+    }
   };
 
   return (
     <div className="space-y-6">
       <SettingsSubpageHeader
         title="Parámetros Operativos"
-        description="Define la identidad de la tienda y el umbral global para alertas de reposición en inventario"
+        description="Define la identidad de la tienda, el umbral de reposición y el canal de reservas por WhatsApp del catálogo público"
       />
 
-      {submitError ? (
-        <Alert tone="error" title="No se pudo guardar">
-          {submitError}
-        </Alert>
-      ) : null}
-
-      {successMsg ? <Alert tone="success">{successMsg}</Alert> : null}
-
       {loading ? (
-        <Skeleton className="h-56 w-full rounded-xl" />
-      ) : loadError ? (
+        <div className="space-y-6">
+          <Skeleton className="h-56 w-full rounded-xl" />
+          <Skeleton className="h-72 w-full rounded-xl" />
+        </div>
+      ) : loadError || !settings ? (
         <Alert tone="error" title="Error al cargar configuración operativa">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span>{loadError}</span>
+            <span>{loadError ?? 'Configuración no disponible'}</span>
             <Button
               type="button"
               variant="secondary"
               size="sm"
-              className="min-h-[44px] sm:min-h-[36px]"
               onClick={() => void loadSettings()}
             >
               Reintentar
@@ -95,70 +97,82 @@ export default function OperationsSettingsPage() {
           </div>
         </Alert>
       ) : (
-        <Card>
-          <CardHeader>
-            <h2 className="text-base font-semibold text-foreground">
-              Identidad de Tienda y Control de Stock
-            </h2>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <form
-              onSubmit={(e) => void handleSubmit(e)}
-              className="grid grid-cols-1 gap-4 sm:grid-cols-2"
-            >
-              <div className="space-y-1.5">
-                <Label htmlFor="ops-store-name">Nombre de la tienda</Label>
-                <Input
-                  id="ops-store-name"
-                  required
-                  aria-invalid={Boolean(submitError)}
-                  value={storeName}
-                  onChange={(e) => setStoreName(e.target.value)}
-                />
-              </div>
+        <div className="space-y-6">
+          {submitError ? (
+            <Alert tone="error" title="No se pudo guardar">
+              {submitError}
+            </Alert>
+          ) : null}
 
-              <div className="space-y-1.5">
-                <Label htmlFor="ops-low-stock">
-                  Umbral global de stock bajo
-                </Label>
-                <Input
-                  id="ops-low-stock"
-                  type="number"
-                  min="0"
-                  step="1"
-                  required
-                  aria-invalid={Boolean(submitError)}
-                  value={lowStockThreshold}
-                  onChange={(e) => setLowStockThreshold(e.target.value)}
-                  className="tabular-nums"
-                />
-                <p className="text-xs text-muted-foreground">
-                  Se aplica a las piezas que no tengan una alerta mínima
-                  individual configurada.
-                </p>
-              </div>
+          {successMsg ? <Alert tone="success">{successMsg}</Alert> : null}
 
-              <div className="rounded-lg border border-border bg-surface-subtle p-3.5 text-xs text-muted-foreground sm:col-span-2">
-                <span className="font-semibold text-foreground">
-                  Sede operativa activa:
-                </span>{' '}
-                Casa Matriz (inventario único listo para futura expansión de
-                sucursales).
-              </div>
+          <Card>
+            <CardHeader>
+              <h2 className="text-base font-semibold text-foreground">
+                Identidad de Tienda y Control de Stock
+              </h2>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <form
+                onSubmit={(e) => void handleSubmit(e)}
+                className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+              >
+                <div className="space-y-1.5">
+                  <Label htmlFor="ops-store-name">Nombre de la tienda</Label>
+                  <Input
+                    id="ops-store-name"
+                    required
+                    aria-invalid={Boolean(submitError)}
+                    value={storeName}
+                    onChange={(e) => setStoreName(e.target.value)}
+                  />
+                </div>
 
-              <div className="flex justify-end pt-2 sm:col-span-2">
-                <Button
-                  type="submit"
-                  isLoading={saving}
-                  className="min-h-[44px] w-full sm:min-h-[40px] sm:w-auto"
-                >
-                  <Save className="h-4 w-4" aria-hidden="true" />
-                  Guardar Parámetros Operativos
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
+                <div className="space-y-1.5">
+                  <Label htmlFor="ops-low-stock">
+                    Umbral global de stock bajo
+                  </Label>
+                  <Input
+                    id="ops-low-stock"
+                    type="number"
+                    min="0"
+                    step="1"
+                    required
+                    aria-invalid={Boolean(submitError)}
+                    value={lowStockThreshold}
+                    onChange={(e) => setLowStockThreshold(e.target.value)}
+                    className="tabular-nums"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Se aplica a las piezas que no tengan una alerta mínima
+                    individual configurada.
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-border bg-surface-subtle p-3.5 text-xs text-muted-foreground sm:col-span-2">
+                  <span className="font-semibold text-foreground">
+                    Sede operativa activa:
+                  </span>{' '}
+                  Casa Matriz (inventario único listo para futura expansión de
+                  sucursales).
+                </div>
+
+                <div className="flex justify-end pt-2 sm:col-span-2">
+                  <Button
+                    type="submit"
+                    isLoading={saving}
+                    className="w-full sm:w-auto"
+                  >
+                    <Save className="h-4 w-4" aria-hidden="true" />
+                    Guardar Parámetros Operativos
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+
+          <WhatsappSettingsCard settings={settings} onSave={patchSettings} />
+        </div>
       )}
     </div>
   );

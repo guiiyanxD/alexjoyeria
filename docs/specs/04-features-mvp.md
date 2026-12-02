@@ -93,8 +93,12 @@
   * **Decimales mostrados en UI:** `0` por defecto (ej. `$1,250`), manteniendo almacenamiento interno `NUMERIC(12,2)`.
   * **Ganancia sugerida por defecto:** `150` (`150.00` en DB). Usada para pre-calcular el precio de venta sugerido al registrar nuevas joyas.
 * **Parámetros Operativos (`/settings/operations`):**
-  * **Nombre de tienda:** `ALEX JOYERÍA` (base única `"Casa Matriz"`).
-  * **Umbral global de stock bajo:** `3` unidades por defecto.
+  * **Identidad de Tienda y Control de Stock:**
+    * **Nombre de tienda:** `ALEX JOYERÍA` (base única `"Casa Matriz"`).
+    * **Umbral global de stock bajo:** `3` unidades por defecto.
+  * **Canal de Reservas por WhatsApp (sección independiente con guardado parcial vía `PATCH /api/v1/settings`):**
+    * **Número de celular WhatsApp:** Entrada flexible internacional (acepta `+591 71234567`, espacios, guiones o paréntesis; normaliza a 8–15 dígitos E.164 sin `+` para `wa.me/{digits}`) o vacío (`null`) para desvincular.
+    * **Plantilla de mensaje de reserva:** Texto editable (máximo 500 caracteres; si se deja vacío usa la plantilla predeterminada `Hola {storeName}, deseo reservar e informarme sobre la pieza "{jewelName}" (Referencia: {sku}).`) con soporte de variables `{storeName}`, `{jewelName}`, `{sku}`, `{price}`, `{material}`, `{category}`, `{weight}`, chips insertables, vista previa en vivo y botón para restaurar plantilla predeterminada.
 
 ### 4.2. Catálogos Normalizados Independientes (`/settings/categories` y `/settings/materials`)
 * Cada catálogo cuenta con su propia sub-ruta y CRUD aislado (con buscador/filtro por estado, creación directa `?action=create`, renombrado inline y switch de activación/desactivación `is_active` con nombre único case-insensitive).
@@ -167,7 +171,7 @@
       * Si el usuario es `SELLER`: Muestra el botón `"Punto de Venta"` con ícono `Store`, redirigiendo a `/pos`.
   * Filtros interactivos por Categoría, Material y Búsqueda por nombre de joya.
   * Tarjetas de exhibición con fotografía en relación `aspect-[4/3]`, nombre, peso (`4.5 g`), categoría/material y precio de venta formateado.
-  * **Modal de Detalle y Zoom de Alta Resolución:** Al hacer click en una pieza, se abre un diálogo modal con fotografía ampliada con zoom visual, descripción completa, atributos técnicos y botón de llamada a la acción (CTA) **`Consultar pieza`** que genera un enlace directo a WhatsApp / contacto de tienda prellenado con el nombre y referencia de la joya.
+  * **Modal de Detalle y Zoom de Alta Resolución:** Al hacer click en una pieza, se abre un diálogo modal con fotografía ampliada con zoom visual, descripción completa, atributos técnicos y botón de llamada a la acción (CTA) **`Reservar`** que genera un enlace directo a WhatsApp (`https://wa.me/{whatsappPhone}?text=...` cuando `whatsappPhone` está configurado en Parámetros Operativos, o el enlace genérico `https://wa.me/?text=...` con el SKU y datos de la joya cuando está vacío) usando la plantilla configurada en tienda. `GET /api/v1/public/showcase/config` expone `whatsappPhone` y `whatsappMessageTemplate`.
 
 ### 7.2. Ciclo de Vida de Publicación en Inventario Interno (`/inventory`)
 * **Estado en Base de Datos:** Campo `is_published: boolean NOT NULL DEFAULT TRUE` en tabla `jewels`.

@@ -22,6 +22,8 @@ const DEFAULT_OPERATIONAL_SETTINGS: OperationalSettingsDto = {
   displayDecimals: 0,
   defaultProfitAmount: 150,
   lowStockThreshold: 3,
+  whatsappPhone: null,
+  whatsappMessageTemplate: null,
 };
 
 interface AuthContextValue {

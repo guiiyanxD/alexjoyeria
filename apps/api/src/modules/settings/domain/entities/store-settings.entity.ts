@@ -11,6 +11,8 @@ export interface StoreSettingsProps {
   displayDecimals: number;
   defaultProfitAmount: number;
   lowStockThreshold: number;
+  whatsappPhone: string | null;
+  whatsappMessageTemplate: string | null;
   updatedAt: Date;
 }
 
@@ -30,6 +32,8 @@ export class StoreSettingsEntity {
       displayDecimals: this.props.displayDecimals,
       defaultProfitAmount: this.props.defaultProfitAmount,
       lowStockThreshold: this.props.lowStockThreshold,
+      whatsappPhone: this.props.whatsappPhone,
+      whatsappMessageTemplate: this.props.whatsappMessageTemplate,
       updatedAt: this.props.updatedAt.toISOString(),
     };
   }
@@ -42,6 +46,8 @@ export class StoreSettingsEntity {
       displayDecimals: this.props.displayDecimals,
       defaultProfitAmount: this.props.defaultProfitAmount,
       lowStockThreshold: this.props.lowStockThreshold,
+      whatsappPhone: this.props.whatsappPhone,
+      whatsappMessageTemplate: this.props.whatsappMessageTemplate,
     };
   }
 }

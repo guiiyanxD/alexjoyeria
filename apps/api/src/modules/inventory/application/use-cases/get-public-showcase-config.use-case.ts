@@ -5,11 +5,13 @@ import { GetOperationalSettingsUseCasePort } from '../../../settings/application
 import { GetPublicShowcaseConfigUseCasePort } from '../ports/in/inventory.use-cases.port';
 
 @Injectable()
-export class GetPublicShowcaseConfigUseCase implements GetPublicShowcaseConfigUseCasePort {
+export class GetPublicShowcaseConfigUseCase extends GetPublicShowcaseConfigUseCasePort {
   constructor(
     private readonly catalogLookup: CatalogLookupPort,
     private readonly operationalSettings: GetOperationalSettingsUseCasePort,
-  ) {}
+  ) {
+    super();
+  }
 
   async execute(): Promise<PublicShowcaseConfigDto> {
     const [settings, names] = await Promise.all([
@@ -22,6 +24,8 @@ export class GetPublicShowcaseConfigUseCase implements GetPublicShowcaseConfigUs
       currencySymbol: settings.currencySymbol,
       currencyCode: settings.currencyCode,
       displayDecimals: settings.displayDecimals,
+      whatsappPhone: settings.whatsappPhone,
+      whatsappMessageTemplate: settings.whatsappMessageTemplate,
       categories: Array.from(names.categories.entries()).map(([id, name]) => ({
         id,
         name,
