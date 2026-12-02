@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  buildWhatsappReservationUrl,
   formatCurrencyDisplay,
   type PaginationMeta,
   type PublicJewelShowcaseDto,
@@ -44,6 +45,8 @@ export default function PublicShowcasePage() {
     currencySymbol: '$',
     currencyCode: 'USD',
     displayDecimals: 0,
+    whatsappPhone: null,
+    whatsappMessageTemplate: null,
     categories: [],
     materials: [],
   });
@@ -258,8 +261,23 @@ export default function PublicShowcasePage() {
   };
 
   const generateWhatsAppUrl = (jewel: PublicJewelShowcaseDto) => {
-    const text = `Hola ${config.storeName}, deseo reservar e informarme sobre la pieza "${jewel.name}" (Referencia: ${jewel.sku}).`;
-    return `https://wa.me/?text=${encodeURIComponent(text)}`;
+    return buildWhatsappReservationUrl({
+      whatsappPhone: config.whatsappPhone,
+      template: config.whatsappMessageTemplate,
+      context: {
+        storeName: config.storeName,
+        jewelName: jewel.name,
+        sku: jewel.sku,
+        price: formatCurrencyDisplay(
+          jewel.salePrice,
+          config.currencySymbol,
+          config.displayDecimals,
+        ),
+        material: jewel.material.name,
+        category: jewel.category.name,
+        weight: formatWeightGrams(jewel.weightGrams),
+      },
+    });
   };
 
   return (

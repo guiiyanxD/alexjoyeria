@@ -19,6 +19,8 @@ function toDomain(row: StoreSettingsRow): StoreSettingsEntity {
     displayDecimals: row.displayDecimals,
     defaultProfitAmount: Number(row.defaultProfitAmount),
     lowStockThreshold: row.lowStockThreshold,
+    whatsappPhone: row.whatsappPhone ?? null,
+    whatsappMessageTemplate: row.whatsappMessageTemplate ?? null,
     updatedAt: row.updatedAt,
   });
 }
@@ -63,6 +65,12 @@ export class DrizzleStoreSettingsRepository extends StoreSettingsRepositoryPort 
     }
     if (input.lowStockThreshold !== undefined) {
       patchSet.lowStockThreshold = input.lowStockThreshold;
+    }
+    if (input.whatsappPhone !== undefined) {
+      patchSet.whatsappPhone = input.whatsappPhone;
+    }
+    if (input.whatsappMessageTemplate !== undefined) {
+      patchSet.whatsappMessageTemplate = input.whatsappMessageTemplate;
     }
 
     const [updated] = await this.drizzle.db

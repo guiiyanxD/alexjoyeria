@@ -22,6 +22,13 @@
       "when": 1795754256215,
       "tag": "0002_easy_daimon_hellstrom",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796244566523,
+      "tag": "0003_chubby_joshua_kane",
+      "breakpoints": true
     }
   ]
 }

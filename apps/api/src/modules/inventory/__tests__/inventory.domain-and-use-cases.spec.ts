@@ -250,6 +250,9 @@ class FakeOperationalSettings extends GetOperationalSettingsUseCasePort {
       displayDecimals: 0,
       defaultProfitAmount: 150,
       lowStockThreshold: 3,
+      whatsappPhone: '59171234567',
+      whatsappMessageTemplate:
+        'Hola {storeName}, deseo reservar {jewelName} ({sku}).',
     };
   }
 }
@@ -634,6 +637,10 @@ describe('Inventory Domain & Blind-Cost Use Cases', () => {
     expect(showcaseConfig.currencySymbol).toBe('$');
     expect(showcaseConfig.currencyCode).toBe('USD');
     expect(showcaseConfig.displayDecimals).toBe(0);
+    expect(showcaseConfig.whatsappPhone).toBe('59171234567');
+    expect(showcaseConfig.whatsappMessageTemplate).toBe(
+      'Hola {storeName}, deseo reservar {jewelName} ({sku}).',
+    );
     expect(showcaseConfig.categories).toHaveLength(1);
     expect(showcaseConfig.categories[0]).toEqual({
       id: 'cat-1',

@@ -2,6 +2,7 @@
 
 import {
   formatCurrencyDisplay,
+  formatWhatsappPhoneDisplay,
   type CategoryDto,
   type MaterialDto,
   type StaffMemberDto,
@@ -100,7 +101,6 @@ export default function SettingsHubPage() {
               type="button"
               variant="secondary"
               size="sm"
-              className="min-h-[44px] sm:min-h-[36px]"
               onClick={() => void loadSummary()}
             >
               Reintentar
@@ -165,7 +165,7 @@ export default function SettingsHubPage() {
                     href="/settings/finance"
                     className={cn(
                       buttonVariants({ variant: 'secondary', size: 'md' }),
-                      'min-h-[44px] w-full sm:min-h-[40px] sm:w-auto',
+                      'w-full sm:w-auto',
                     )}
                   >
                     Configurar finanzas
@@ -191,6 +191,16 @@ export default function SettingsHubPage() {
                       <Badge tone="warning">
                         Stock bajo &le; {summary.settings.lowStockThreshold} uds
                       </Badge>
+                      {summary.settings.whatsappPhone ? (
+                        <Badge tone="success">
+                          WhatsApp{' '}
+                          {formatWhatsappPhoneDisplay(
+                            summary.settings.whatsappPhone,
+                          )}
+                        </Badge>
+                      ) : (
+                        <Badge tone="neutral">WhatsApp sin vincular</Badge>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -199,7 +209,7 @@ export default function SettingsHubPage() {
                     href="/settings/operations"
                     className={cn(
                       buttonVariants({ variant: 'secondary', size: 'md' }),
-                      'min-h-[44px] w-full sm:min-h-[40px] sm:w-auto',
+                      'w-full sm:w-auto',
                     )}
                   >
                     Configurar operación
@@ -248,19 +258,13 @@ export default function SettingsHubPage() {
                 <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:pl-4">
                   <Link
                     href="/settings/staff"
-                    className={cn(
-                      buttonVariants({ variant: 'secondary', size: 'md' }),
-                      'min-h-[44px] sm:min-h-[40px]',
-                    )}
+                    className={buttonVariants({ variant: 'secondary', size: 'md' })}
                   >
                     Administrar personal
                   </Link>
                   <Link
                     href="/settings/staff?action=create"
-                    className={cn(
-                      buttonVariants({ variant: 'outlineGold', size: 'md' }),
-                      'min-h-[44px] sm:min-h-[40px]',
-                    )}
+                    className={buttonVariants({ variant: 'outlineGold', size: 'md' })}
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     Nuevo usuario
@@ -307,19 +311,13 @@ export default function SettingsHubPage() {
                 <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:pl-4">
                   <Link
                     href="/settings/categories"
-                    className={cn(
-                      buttonVariants({ variant: 'secondary', size: 'md' }),
-                      'min-h-[44px] sm:min-h-[40px]',
-                    )}
+                    className={buttonVariants({ variant: 'secondary', size: 'md' })}
                   >
                     Gestionar categorías
                   </Link>
                   <Link
                     href="/settings/categories?action=create"
-                    className={cn(
-                      buttonVariants({ variant: 'outlineGold', size: 'md' }),
-                      'min-h-[44px] sm:min-h-[40px]',
-                    )}
+                    className={buttonVariants({ variant: 'outlineGold', size: 'md' })}
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     Nueva categoría
@@ -353,19 +351,13 @@ export default function SettingsHubPage() {
                 <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:pl-4">
                   <Link
                     href="/settings/materials"
-                    className={cn(
-                      buttonVariants({ variant: 'secondary', size: 'md' }),
-                      'min-h-[44px] sm:min-h-[40px]',
-                    )}
+                    className={buttonVariants({ variant: 'secondary', size: 'md' })}
                   >
                     Gestionar materiales
                   </Link>
                   <Link
                     href="/settings/materials?action=create"
-                    className={cn(
-                      buttonVariants({ variant: 'outlineGold', size: 'md' }),
-                      'min-h-[44px] sm:min-h-[40px]',
-                    )}
+                    className={buttonVariants({ variant: 'outlineGold', size: 'md' })}
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     Nuevo material

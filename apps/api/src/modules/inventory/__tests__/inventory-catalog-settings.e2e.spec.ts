@@ -81,6 +81,9 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
               displayDecimals: initialSettingsSnapshot.displayDecimals,
               defaultProfitAmount: initialSettingsSnapshot.defaultProfitAmount,
               lowStockThreshold: initialSettingsSnapshot.lowStockThreshold,
+              whatsappPhone: initialSettingsSnapshot.whatsappPhone,
+              whatsappMessageTemplate:
+                initialSettingsSnapshot.whatsappMessageTemplate,
               updatedAt: initialSettingsSnapshot.updatedAt,
             })
             .where(eq(storeSettings.id, initialSettingsSnapshot.id));
@@ -196,6 +199,20 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
       .expect(200);
     expect(opsPatchRes.body.data.lowStockThreshold).toBe(4);
     expect(opsPatchRes.body.data.defaultProfitAmount).toBe(175);
+
+    const whatsappPatchRes = await adminAgent
+      .patch('/api/v1/settings')
+      .send({
+        whatsappPhone: '+591 7123-4567',
+        whatsappMessageTemplate:
+          'Hola {storeName}, me interesa {jewelName} ({sku})',
+      })
+      .expect(200);
+    expect(whatsappPatchRes.body.data.whatsappPhone).toBe('59171234567');
+    expect(whatsappPatchRes.body.data.whatsappMessageTemplate).toBe(
+      'Hola {storeName}, me interesa {jewelName} ({sku})',
+    );
+    expect(whatsappPatchRes.body.data.lowStockThreshold).toBe(4);
 
     // Set deterministic threshold for subsequent jewel stockStatus E2E assertions (restored in afterAll)
     await adminAgent
@@ -389,6 +406,10 @@ describe('Inventory, Catalog Config & Settings E2E (PostgreSQL + RBAC)', () => {
       .expect(200);
     expect(publicConfigRes.body.data.storeName).toBeDefined();
     expect(publicConfigRes.body.data.currencySymbol).toBeDefined();
+    expect(publicConfigRes.body.data.whatsappPhone).toBe('59171234567');
+    expect(publicConfigRes.body.data.whatsappMessageTemplate).toBe(
+      'Hola {storeName}, me interesa {jewelName} ({sku})',
+    );
     expect(Array.isArray(publicConfigRes.body.data.categories)).toBe(true);
     expect(Array.isArray(publicConfigRes.body.data.materials)).toBe(true);
     expect('defaultProfitAmount' in publicConfigRes.body.data).toBe(false);

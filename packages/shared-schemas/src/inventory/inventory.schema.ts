@@ -300,6 +300,8 @@ export const publicShowcaseConfigDtoSchema = z.object({
   currencySymbol: z.string(),
   currencyCode: z.string(),
   displayDecimals: z.number().int(),
+  whatsappPhone: z.string().nullable(),
+  whatsappMessageTemplate: z.string().nullable(),
   categories: z.array(jewelRelationSummarySchema),
   materials: z.array(jewelRelationSummarySchema),
 });

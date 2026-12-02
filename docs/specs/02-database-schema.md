@@ -86,6 +86,8 @@ erDiagram
         integer display_decimals
         numeric default_profit_amount
         integer low_stock_threshold
+        varchar whatsapp_phone
+        varchar whatsapp_message_template
         timestamptz updated_at
     }
 
@@ -250,14 +252,16 @@ CREATE INDEX idx_refresh_tokens_family ON refresh_tokens (family_id);
 ### 3.4. `store_settings` (Configuración singleton de ALEX JOYERÍA)
 ```sql
 CREATE TABLE store_settings (
-    id                    UUID PRIMARY KEY,
-    store_name            VARCHAR(120) NOT NULL DEFAULT 'ALEX JOYERÍA',
-    currency_code         VARCHAR(10) NOT NULL DEFAULT 'USD',
-    currency_symbol       VARCHAR(10) NOT NULL DEFAULT '$',
-    display_decimals      SMALLINT NOT NULL DEFAULT 0 CHECK (display_decimals BETWEEN 0 AND 2),
-    default_profit_amount NUMERIC(12,2) NOT NULL DEFAULT 150.00 CHECK (default_profit_amount >= 0),
-    low_stock_threshold   INTEGER NOT NULL DEFAULT 3 CHECK (low_stock_threshold >= 0),
-    updated_at            TIMESTAMPTZ NOT NULL DEFAULT now()
+    id                        UUID PRIMARY KEY,
+    store_name                VARCHAR(120) NOT NULL DEFAULT 'ALEX JOYERÍA',
+    currency_code             VARCHAR(10) NOT NULL DEFAULT 'USD',
+    currency_symbol           VARCHAR(10) NOT NULL DEFAULT '$',
+    display_decimals          SMALLINT NOT NULL DEFAULT 0 CHECK (display_decimals BETWEEN 0 AND 2),
+    default_profit_amount     NUMERIC(12,2) NOT NULL DEFAULT 150.00 CHECK (default_profit_amount >= 0),
+    low_stock_threshold       INTEGER NOT NULL DEFAULT 3 CHECK (low_stock_threshold >= 0),
+    whatsapp_phone            VARCHAR(20) NULL CHECK (whatsapp_phone IS NULL OR whatsapp_phone ~ '^[1-9][0-9]{7,14}$'),
+    whatsapp_message_template VARCHAR(500) NULL,
+    updated_at                TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 ```
 

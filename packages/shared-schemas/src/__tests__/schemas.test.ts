@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   adjustStockSchema,
   adminUpdateJewelSchema,
+  buildWhatsappReservationUrl,
   bulkPublishJewelsSchema,
   calculateMarginPercent,
   calculateProfit,
@@ -11,8 +12,10 @@ import {
   createJewelSchema,
   createSaleSchema,
   createStaffSchema,
+  DEFAULT_WHATSAPP_RESERVATION_TEMPLATE,
   exchangeRateSchema,
   formatCurrencyDisplay,
+  formatWhatsappPhoneDisplay,
   JEWEL_SORT_OPTIONS,
   jewelQuerySchema,
   loginSchema,
@@ -20,8 +23,11 @@ import {
   MAX_AVATAR_IMAGE_MB,
   MAX_JEWEL_IMAGE_BYTES,
   MAX_JEWEL_IMAGE_MB,
+  normalizeWhatsappPhone,
   publicJewelShowcaseDtoSchema,
+  publicShowcaseConfigDtoSchema,
   publicShowcaseQuerySchema,
+  renderWhatsappReservationMessage,
   roundMoney2,
   saleQuerySchema,
   sellerUpdateJewelSchema,
@@ -32,6 +38,7 @@ import {
   updateOwnPersonalInfoSchema,
   updateOwnProfileSchema,
   updateStoreSettingsSchema,
+  updateWhatsappSettingsSchema,
 } from '../index.js';
 
 const SAMPLE_UUID = '01936b8e-7c3a-7000-8000-000000000001';
@@ -434,5 +441,128 @@ describe('Inventory, Blind-Cost RBAC & Financial Helpers', () => {
       createdAt: new Date().toISOString(),
     });
     expect(validPublicDto.success).toBe(true);
+  });
+
+  it('normalizes WhatsApp phone, validates message templates and builds wa.me URLs with fallback', () => {
+    const parsedWhatsapp = updateWhatsappSettingsSchema.parse({
+      whatsappPhone: ' +591 (7) 123-4567 ',
+      whatsappMessageTemplate:
+        '  Hola {storeName}, quiero reservar {jewelName} ({sku}) por {price}. ',
+    });
+    expect(parsedWhatsapp.whatsappPhone).toBe('59171234567');
+    expect(parsedWhatsapp.whatsappMessageTemplate).toBe(
+      'Hola {storeName}, quiero reservar {jewelName} ({sku}) por {price}.',
+    );
+    expect(formatWhatsappPhoneDisplay(parsedWhatsapp.whatsappPhone)).toBe(
+      '+59171234567',
+    );
+
+    // Clearing to empty string normalizes to null
+    const cleared = updateWhatsappSettingsSchema.parse({
+      whatsappPhone: '   ',
+      whatsappMessageTemplate: '',
+    });
+    expect(cleared.whatsappPhone).toBeNull();
+    expect(cleared.whatsappMessageTemplate).toBeNull();
+
+    // Rejects invalid phones & templates
+    expect(
+      updateWhatsappSettingsSchema.safeParse({
+        whatsappPhone: '12345',
+        whatsappMessageTemplate: null,
+      }).success,
+    ).toBe(false);
+    expect(
+      updateWhatsappSettingsSchema.safeParse({
+        whatsappPhone: '059171234567',
+        whatsappMessageTemplate: null,
+      }).success,
+    ).toBe(false);
+    expect(
+      updateWhatsappSettingsSchema.safeParse({
+        whatsappPhone: '+591 abc12345',
+        whatsappMessageTemplate: null,
+      }).success,
+    ).toBe(false);
+    expect(
+      updateWhatsappSettingsSchema.safeParse({
+        whatsappPhone: null,
+        whatsappMessageTemplate: 'abc',
+      }).success,
+    ).toBe(false);
+    expect(
+      updateWhatsappSettingsSchema.safeParse({
+        whatsappPhone: null,
+        whatsappMessageTemplate: 'x'.repeat(501),
+      }).success,
+    ).toBe(false);
+
+    // Partial updateStoreSettingsSchema allows clearing whatsappPhone to null
+    expect(
+      updateStoreSettingsSchema.parse({ whatsappPhone: null }).whatsappPhone,
+    ).toBeNull();
+    expect(normalizeWhatsappPhone('+591 71234567')).toBe('59171234567');
+    expect(normalizeWhatsappPhone('')).toBeNull();
+
+    // Renders placeholders cleanly without double substitution and preserves unknown tokens
+    const msg = renderWhatsappReservationMessage(null, {
+      storeName: 'ALEX JOYERÍA',
+      jewelName: 'Anillo {sku}',
+      sku: 'JOY-0099',
+    });
+    expect(msg).toBe(
+      'Hola ALEX JOYERÍA, deseo reservar e informarme sobre la pieza "Anillo {sku}" (Referencia: JOY-0099).',
+    );
+    expect(
+      renderWhatsappReservationMessage('Hola {sku} {customTag}', {
+        storeName: 'ALEX JOYERÍA',
+        jewelName: 'Collar',
+        sku: 'JOY-0001',
+      }),
+    ).toBe('Hola JOY-0001 {customTag}');
+    expect(DEFAULT_WHATSAPP_RESERVATION_TEMPLATE).toContain('{sku}');
+
+    const linkedUrl = buildWhatsappReservationUrl({
+      whatsappPhone: '+591 71234567',
+      template: 'Consulta {sku} · {price} · {material} · {category} · {weight}',
+      context: {
+        storeName: 'ALEX JOYERÍA',
+        jewelName: 'Collar',
+        sku: 'JOY-0010',
+        price: '$450',
+        material: 'Oro 18K',
+        category: 'Collares',
+        weight: '5.0 g',
+      },
+    });
+    expect(linkedUrl.startsWith('https://wa.me/59171234567?text=')).toBe(true);
+    expect(decodeURIComponent(linkedUrl)).toContain(
+      'Consulta JOY-0010 · $450 · Oro 18K · Collares · 5.0 g',
+    );
+
+    const genericUrl = buildWhatsappReservationUrl({
+      whatsappPhone: null,
+      template: null,
+      context: {
+        storeName: 'ALEX JOYERÍA',
+        jewelName: 'Aretes Sol',
+        sku: 'JOY-0022',
+      },
+    });
+    expect(genericUrl.startsWith('https://wa.me/?text=')).toBe(true);
+    expect(decodeURIComponent(genericUrl)).toContain('JOY-0022');
+
+    expect(
+      publicShowcaseConfigDtoSchema.safeParse({
+        storeName: 'ALEX JOYERÍA',
+        currencySymbol: '$',
+        currencyCode: 'USD',
+        displayDecimals: 0,
+        whatsappPhone: '59171234567',
+        whatsappMessageTemplate: null,
+        categories: [],
+        materials: [],
+      }).success,
+    ).toBe(true);
   });
 });

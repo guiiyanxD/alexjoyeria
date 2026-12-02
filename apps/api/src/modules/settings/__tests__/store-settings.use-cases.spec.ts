@@ -39,6 +39,14 @@ class InMemoryStoreSettingsRepository extends StoreSettingsRepositoryPort {
       defaultProfitAmount:
         input.defaultProfitAmount ?? current.defaultProfitAmount,
       lowStockThreshold: input.lowStockThreshold ?? current.lowStockThreshold,
+      whatsappPhone:
+        input.whatsappPhone !== undefined
+          ? input.whatsappPhone
+          : current.whatsappPhone,
+      whatsappMessageTemplate:
+        input.whatsappMessageTemplate !== undefined
+          ? input.whatsappMessageTemplate
+          : current.whatsappMessageTemplate,
       updatedAt: new Date('2026-11-25T12:00:00Z'),
     });
     return this.entity;
@@ -54,6 +62,8 @@ function makeDefaultEntity(): StoreSettingsEntity {
     displayDecimals: 0,
     defaultProfitAmount: 150,
     lowStockThreshold: 3,
+    whatsappPhone: null,
+    whatsappMessageTemplate: null,
     updatedAt: new Date('2026-11-25T08:00:00Z'),
   });
 }
@@ -76,6 +86,8 @@ describe('StoreSettings Use Cases', () => {
       displayDecimals: 0,
       defaultProfitAmount: 150,
       lowStockThreshold: 3,
+      whatsappPhone: null,
+      whatsappMessageTemplate: null,
     });
   });
 
@@ -115,5 +127,23 @@ describe('StoreSettings Use Cases', () => {
     expect(afterOps.lowStockThreshold).toBe(5);
     expect(afterOps.currencyCode).toBe('EUR');
     expect(afterOps.defaultProfitAmount).toBe(210);
+
+    const afterWhatsapp = await updateUseCase.execute({
+      whatsappPhone: '59171234567',
+      whatsappMessageTemplate: 'Hola {storeName}, quiero reservar {sku}',
+    });
+    expect(afterWhatsapp.whatsappPhone).toBe('59171234567');
+    expect(afterWhatsapp.whatsappMessageTemplate).toBe(
+      'Hola {storeName}, quiero reservar {sku}',
+    );
+    expect(afterWhatsapp.storeName).toBe('ALEX JOYERÍA CENTRO');
+    expect(afterWhatsapp.lowStockThreshold).toBe(5);
+
+    const afterClearWhatsapp = await updateUseCase.execute({
+      whatsappPhone: null,
+      whatsappMessageTemplate: null,
+    });
+    expect(afterClearWhatsapp.whatsappPhone).toBeNull();
+    expect(afterClearWhatsapp.whatsappMessageTemplate).toBeNull();
   });
 });

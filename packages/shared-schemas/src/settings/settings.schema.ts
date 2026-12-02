@@ -38,6 +38,140 @@ const lowStockThresholdField = z
   .min(0, 'El umbral no puede ser negativo')
   .max(10000);
 
+export const WHATSAPP_PHONE_REGEX = /^[1-9]\d{7,14}$/;
+export const MAX_WHATSAPP_TEMPLATE_LENGTH = 500;
+export const DEFAULT_WHATSAPP_RESERVATION_TEMPLATE =
+  'Hola {storeName}, deseo reservar e informarme sobre la pieza "{jewelName}" (Referencia: {sku}).';
+
+export const WHATSAPP_TEMPLATE_PLACEHOLDERS = [
+  { key: '{storeName}', label: 'Tienda' },
+  { key: '{jewelName}', label: 'Nombre de joya' },
+  { key: '{sku}', label: 'SKU' },
+  { key: '{price}', label: 'Precio' },
+  { key: '{material}', label: 'Material' },
+  { key: '{category}', label: 'Categoría' },
+  { key: '{weight}', label: 'Peso' },
+] as const;
+
+export interface WhatsappReservationMessageContext {
+  storeName: string;
+  jewelName: string;
+  sku: string;
+  price?: string;
+  material?: string;
+  category?: string;
+  weight?: string;
+}
+
+export function sanitizeWhatsappPhoneDigits(raw: string): string {
+  return raw.trim().replace(/[\s\-().]/g, '').replace(/^\+/, '');
+}
+
+export function normalizeWhatsappPhone(
+  raw: string | null | undefined,
+): string | null {
+  if (!raw) {
+    return null;
+  }
+  const digits = sanitizeWhatsappPhoneDigits(raw);
+  if (!digits || !WHATSAPP_PHONE_REGEX.test(digits)) {
+    return null;
+  }
+  return digits;
+}
+
+export function formatWhatsappPhoneDisplay(
+  digits: string | null | undefined,
+): string {
+  const normalized = normalizeWhatsappPhone(digits);
+  return normalized ? `+${normalized}` : '';
+}
+
+export function renderWhatsappReservationMessage(
+  template: string | null | undefined,
+  context: WhatsappReservationMessageContext,
+): string {
+  const effectiveTemplate =
+    template && template.trim().length > 0
+      ? template.trim()
+      : DEFAULT_WHATSAPP_RESERVATION_TEMPLATE;
+
+  const replacements: Record<string, string> = {
+    '{storeName}': context.storeName,
+    '{jewelName}': context.jewelName,
+    '{sku}': context.sku,
+    '{price}': context.price ?? '',
+    '{material}': context.material ?? '',
+    '{category}': context.category ?? '',
+    '{weight}': context.weight ?? '',
+  };
+
+  return effectiveTemplate.replace(/\{[a-zA-Z0-9_]+\}/g, (token) =>
+    Object.hasOwn(replacements, token) ? (replacements[token] ?? '') : token,
+  );
+}
+
+export function buildWhatsappReservationUrl(params: {
+  whatsappPhone?: string | null;
+  template?: string | null;
+  context: WhatsappReservationMessageContext;
+}): string {
+  const text = renderWhatsappReservationMessage(params.template, params.context);
+  const phone = normalizeWhatsappPhone(params.whatsappPhone);
+  const encodedText = encodeURIComponent(text);
+  return phone
+    ? `https://wa.me/${phone}?text=${encodedText}`
+    : `https://wa.me/?text=${encodedText}`;
+}
+
+const whatsappPhoneField = z
+  .union([z.string(), z.null()])
+  .transform((value, ctx): string | null => {
+    if (value === null) {
+      return null;
+    }
+    const digits = sanitizeWhatsappPhoneDigits(value);
+    if (digits.length === 0) {
+      return null;
+    }
+    if (!WHATSAPP_PHONE_REGEX.test(digits)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          'Ingresa un número de WhatsApp válido con código de país (8 a 15 dígitos, ej. +591 71234567)',
+      });
+      return z.NEVER;
+    }
+    return digits;
+  });
+
+const whatsappMessageTemplateField = z
+  .union([z.string(), z.null()])
+  .transform((value, ctx): string | null => {
+    if (value === null) {
+      return null;
+    }
+    const trimmed = value.trim();
+    if (trimmed.length === 0) {
+      return null;
+    }
+    if (trimmed.length < 5) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'La plantilla de mensaje debe tener al menos 5 caracteres',
+      });
+      return z.NEVER;
+    }
+    if (trimmed.length > MAX_WHATSAPP_TEMPLATE_LENGTH) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `La plantilla no puede superar los ${MAX_WHATSAPP_TEMPLATE_LENGTH} caracteres`,
+      });
+      return z.NEVER;
+    }
+    return trimmed;
+  });
+
 export const updateFinancialSettingsSchema = z
   .object({
     currencyCode: currencyCodeField,
@@ -54,6 +188,13 @@ export const updateOperationalSettingsSchema = z
   })
   .strict();
 
+export const updateWhatsappSettingsSchema = z
+  .object({
+    whatsappPhone: whatsappPhoneField,
+    whatsappMessageTemplate: whatsappMessageTemplateField,
+  })
+  .strict();
+
 export const updateStoreSettingsSchema = z
   .object({
     storeName: storeNameField.optional(),
@@ -62,6 +203,8 @@ export const updateStoreSettingsSchema = z
     displayDecimals: displayDecimalsField.optional(),
     defaultProfitAmount: defaultProfitAmountField.optional(),
     lowStockThreshold: lowStockThresholdField.optional(),
+    whatsappPhone: whatsappPhoneField.optional(),
+    whatsappMessageTemplate: whatsappMessageTemplateField.optional(),
   })
   .strict()
   .refine(
@@ -75,6 +218,9 @@ export type UpdateFinancialSettingsInput = z.infer<
 export type UpdateOperationalSettingsInput = z.infer<
   typeof updateOperationalSettingsSchema
 >;
+export type UpdateWhatsappSettingsInput = z.infer<
+  typeof updateWhatsappSettingsSchema
+>;
 
 export const operationalSettingsSchema = z.object({
   storeName: z.string(),
@@ -83,6 +229,8 @@ export const operationalSettingsSchema = z.object({
   displayDecimals: z.number().int(),
   defaultProfitAmount: z.number(),
   lowStockThreshold: z.number().int(),
+  whatsappPhone: z.string().nullable(),
+  whatsappMessageTemplate: z.string().nullable(),
 });
 
 export const storeSettingsSchema = operationalSettingsSchema.extend({
