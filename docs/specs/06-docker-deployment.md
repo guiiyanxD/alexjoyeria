@@ -104,3 +104,30 @@ WEB_PORT=3000
 NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
 INTERNAL_API_URL=http://localhost:4000/api/v1
 ```
+
+---
+
+## 6. Pipeline CI/CD (GitHub Actions + GHCR + Dokploy)
+
+El workflow [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) automatiza la integración y despliegue continuo al hacer `push` a `main` o mediante ejecución manual (`workflow_dispatch`):
+
+1. **Detección inteligente de cambios (`changes`):** Usa `dorny/paths-filter@v3` sobre el monorepo para discriminar cambios en:
+   * `api`: `apps/api/**`, `packages/shared-schemas/**`, archivos raíz del workspace (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `turbo.json`, `.dockerignore`) y el propio workflow.
+   * `web`: `apps/web/**`, `packages/shared-schemas/**`, archivos raíz del workspace y el propio workflow.
+2. **Job `build-api`:**
+   * Levanta un contenedor de servicio `postgres:16-alpine` con healthcheck para pruebas reales de integración.
+   * Ejecuta quality gates: build/typecheck/Vitest en `@alex-joyeria/shared-schemas`, `typecheck`, migraciones Drizzle (`db:migrate`), seed idempotente (`db:seed`) y suite completa Jest (`unit + E2E`) en `@alex-joyeria/api`.
+   * Construye `./apps/api/Dockerfile` con contexto raíz (`.`), caché GHA (`scope=api`) y publica `ghcr.io/<owner>/alexjoyeria-api:latest` y `:<sha>`.
+   * Notifica al webhook de Dokploy (`secrets.DOKPLOY_API_WEBHOOK`) si está configurado.
+3. **Job `build-web`:**
+   * Ejecuta quality gates: build/typecheck/Vitest en `@alex-joyeria/shared-schemas` y `typecheck` en `@alex-joyeria/web`.
+   * Construye `./apps/web/Dockerfile` con contexto raíz (`.`), build-arg `INTERNAL_API_URL` (`${{ vars.INTERNAL_API_URL || 'http://api:4000/api/v1' }}`), caché GHA (`scope=web`) y publica `ghcr.io/<owner>/alexjoyeria-web:latest` y `:<sha>`.
+   * Notifica al webhook de Dokploy (`secrets.DOKPLOY_WEB_WEBHOOK`) si está configurado.
+
+### Secretos y Variables en GitHub Repository Settings
+
+| Tipo | Nombre | Obligatorio | Descripción |
+| :--- | :--- | :---: | :--- |
+| Secret | `DOKPLOY_API_WEBHOOK` | Opcional | URL de webhook en Dokploy para redesplegar `alexjoyeria-api`. |
+| Secret | `DOKPLOY_WEB_WEBHOOK` | Opcional | URL de webhook en Dokploy para redesplegar `alexjoyeria-web`. |
+| Variable | `INTERNAL_API_URL` | Opcional | URL interna usada por `next.config.mjs` en build-time (default `http://api:4000/api/v1`). |
