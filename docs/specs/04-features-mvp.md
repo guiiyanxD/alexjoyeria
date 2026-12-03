@@ -217,3 +217,17 @@
   * **Jerarquía de ítems:** Nombre de la joya destacado (`text-sm font-semibold`), con SKU, material y peso en tono sutil debajo (`text-xs text-muted-foreground`), y alineación clara de cantidad, precio unitario (con descuento tachado si aplica) y subtotal.
   * **Totales y cobro:** Total oficial `$ (USD)` destacado con jerarquía superior, bloque de Bolivianos (`Bs`) con tipo de cambio (si aplica), efectivo recibido y vuelto visible, cerrando con agradecimiento cordial: *"¡Gracias por su compra en ALEX JOYERÍA!"*.
 * **Anulación ACID (exclusiva `ADMIN`):** Bloquea la fila de `sales` con `SELECT ... FOR UPDATE`, impide doble anulación (`409 SALE_ALREADY_VOIDED`), exige motivo (`>= 3` caracteres), marca `status = 'VOIDED'` y restituye las unidades a `branch_inventory` registrando movimientos `SALE_VOID`.
+
+---
+
+## 8. Feature 7: Tipo de Cambio Paralelo (Integración API Wavesoft)
+
+* **Proxy seguro en servidor (`GET /api/v1/exchange-rate/parallel`):**
+  * Protegido por `JwtAuthGuard` (accesible para `ADMIN` y `SELLER`; el token `WAVESOFT_API_TOKEN` jamás se expone al navegador).
+  * Consulta `WAVESOFT_API_URL` (default `https://wavesoft.cloud/api/v1/tc`) con `Authorization: Bearer <token>`, validando la respuesta `parallel` (`buy`, `sell`, `average`, `status`, `fetchedAt`) mediante Zod.
+  * Caché en memoria con TTL de **5 minutos**, deduplicación de peticiones concurrentes, enfriamiento de refresco manual (`?refresh=true`) y fallback degradado (`stale: true`) al último snapshot válido si el servicio externo falla temporalmente.
+* **Visualización persistente en `AppShell` (expandido, colapsado y móvil):**
+  * **Sidebar expandido (`244px`) y `<Sheet>` móvil:** Tarjeta compacta `"TC Paralelo"` con **Compra**, **Venta**, **Promedio**, hora de actualización, estado y botón refrescar.
+  * **Sidebar colapsado (`72px`):** Mini-indicador dentro del rail con el promedio (`tabular-nums`) y popover interactivo lateral con Compra, Venta, Promedio, fecha y refresco manual.
+  * **Cabecera móvil (`< 768px`, menú cerrado):** Píldora compacta junto al selector de tema que abre el popover con el detalle completo.
+* **Autocompletado rápido en `/pos`:** Al elegir cobro en `Bs (BOB)`, el panel de cobro muestra botones de acceso rápido (`Usar Promedio` / `Venta`) para rellenar el campo `Tipo de cambio del día` manteniendo edición manual libre.

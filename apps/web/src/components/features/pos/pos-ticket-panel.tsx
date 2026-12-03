@@ -2,6 +2,7 @@
 
 import {
   createSaleSchema,
+  formatExchangeRateValue,
   hasAtMostTwoDecimals,
   PAYMENT_CURRENCIES,
   PAYMENT_METHODS,
@@ -19,6 +20,7 @@ import {
   RefreshCw,
   ShoppingBag,
   Trash2,
+  TrendingUp,
   UserCheck,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
@@ -27,6 +29,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useParallelExchangeRate } from '@/lib/exchange-rate-context';
 import { cn, formatBobCurrency, formatUsdSmart } from '@/lib/utils';
 
 export interface PosCartItem {
@@ -118,6 +121,8 @@ export function PosTicketPanel({
   onRefreshCatalog,
   onCheckout,
 }: PosTicketPanelProps) {
+  const { data: parallelRate } = useParallelExchangeRate();
+  const parallelQuote = parallelRate?.available ? parallelRate.parallel : null;
   const [fieldErrors, setFieldErrors] = useState<{
     customerName?: string;
     customerPhone?: string;
@@ -633,7 +638,7 @@ export function PosTicketPanel({
           </div>
 
           {paymentCurrency === 'BOB' ? (
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label htmlFor="pos-exchange-rate">
                 Tipo de cambio del día (Bs por {settings.currencySymbol}1)
               </Label>
@@ -658,6 +663,49 @@ export function PosTicketPanel({
                 }
                 className="tabular-nums"
               />
+              {parallelQuote ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onExchangeRateChange(
+                        formatExchangeRateValue(parallelQuote.average),
+                      );
+                      setFieldErrors((prev) => ({
+                        ...prev,
+                        exchangeRate: undefined,
+                      }));
+                    }}
+                    className="inline-flex min-h-[48px] items-center gap-1.5 rounded-full border border-brand-gold/45 bg-accent-surface px-3.5 py-1.5 text-xs font-medium text-accent-foreground transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background tabular-nums"
+                  >
+                    <TrendingUp
+                      className="h-3.5 w-3.5 text-primary"
+                      aria-hidden="true"
+                    />
+                    Usar TC paralelo (
+                    {formatExchangeRateValue(parallelQuote.average)})
+                    {parallelRate?.stale ? ' · Respaldo' : ''}
+                  </button>
+                  {formatExchangeRateValue(parallelQuote.sell) !==
+                  formatExchangeRateValue(parallelQuote.average) ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onExchangeRateChange(
+                          formatExchangeRateValue(parallelQuote.sell),
+                        );
+                        setFieldErrors((prev) => ({
+                          ...prev,
+                          exchangeRate: undefined,
+                        }));
+                      }}
+                      className="inline-flex min-h-[48px] items-center rounded-full border border-border bg-surface-subtle px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-brand-gold/50 hover:bg-accent-surface hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background tabular-nums"
+                    >
+                      Venta ({formatExchangeRateValue(parallelQuote.sell)})
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
               {fieldErrors.exchangeRate ? (
                 <p id="pos-rate-error" className="text-xs text-destructive">
                   {fieldErrors.exchangeRate}

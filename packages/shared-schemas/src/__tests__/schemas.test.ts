@@ -15,6 +15,7 @@ import {
   DEFAULT_WHATSAPP_RESERVATION_TEMPLATE,
   exchangeRateSchema,
   formatCurrencyDisplay,
+  formatExchangeRateValue,
   formatWhatsappPhoneDisplay,
   JEWEL_SORT_OPTIONS,
   jewelQuerySchema,
@@ -24,6 +25,8 @@ import {
   MAX_JEWEL_IMAGE_BYTES,
   MAX_JEWEL_IMAGE_MB,
   normalizeWhatsappPhone,
+  parallelExchangeRateDtoSchema,
+  parallelExchangeRateQuerySchema,
   publicJewelShowcaseDtoSchema,
   publicShowcaseConfigDtoSchema,
   publicShowcaseQuerySchema,
@@ -39,6 +42,7 @@ import {
   updateOwnProfileSchema,
   updateStoreSettingsSchema,
   updateWhatsappSettingsSchema,
+  wavesoftUpstreamResponseSchema,
 } from '../index.js';
 
 const SAMPLE_UUID = '01936b8e-7c3a-7000-8000-000000000001';
@@ -564,5 +568,72 @@ describe('Inventory, Blind-Cost RBAC & Financial Helpers', () => {
         materials: [],
       }).success,
     ).toBe(true);
+  });
+
+  it('validates Wavesoft upstream response, query and parallel exchange rate DTO contracts', () => {
+    const upstream = wavesoftUpstreamResponseSchema.safeParse({
+      date: '2026-09-26',
+      official: {
+        buy: 12.05,
+        sell: 12.05,
+        average: 12.05,
+        status: 'UPDATED',
+        fetchedAt: '2026-09-27T00:32:10.000Z',
+      },
+      parallel: {
+        buy: 13.1,
+        sell: 13.25,
+        average: 13.18,
+        status: 'UPDATED',
+        fetchedAt: '2026-09-27T00:32:11.000Z',
+      },
+    });
+    expect(upstream.success).toBe(true);
+
+    expect(
+      wavesoftUpstreamResponseSchema.safeParse({
+        date: '2026-09-26',
+        parallel: {
+          buy: -1,
+          sell: 13.25,
+          average: 13.18,
+          status: 'UPDATED',
+          fetchedAt: '2026-09-27T00:32:11.000Z',
+        },
+      }).success,
+    ).toBe(false);
+
+    expect(parallelExchangeRateQuerySchema.parse({}).refresh).toBeUndefined();
+    expect(
+      parallelExchangeRateQuerySchema.parse({ refresh: 'true' }).refresh,
+    ).toBe('true');
+    expect(
+      parallelExchangeRateQuerySchema.safeParse({
+        refresh: 'true',
+        extra: '1',
+      }).success,
+    ).toBe(false);
+
+    expect(
+      parallelExchangeRateDtoSchema.safeParse({
+        available: true,
+        configured: true,
+        stale: false,
+        cached: false,
+        reason: 'OK',
+        date: '2026-09-26',
+        parallel: {
+          buy: 13.1,
+          sell: 13.25,
+          average: 13.18,
+          status: 'UPDATED',
+          fetchedAt: '2026-09-27T00:32:11.000Z',
+        },
+        lastCheckedAt: '2026-09-27T00:32:12.000Z',
+      }).success,
+    ).toBe(true);
+
+    expect(formatExchangeRateValue(13.1)).toBe('13.10');
+    expect(formatExchangeRateValue(13.184)).toBe('13.18');
   });
 });

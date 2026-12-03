@@ -61,6 +61,8 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@alexjoyeria.com}
       ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-AdminJoyeria2026!}
       ADMIN_FULL_NAME: ${ADMIN_FULL_NAME:-Administrador Principal}
+      WAVESOFT_API_URL: ${WAVESOFT_API_URL:-https://wavesoft.cloud/api/v1/tc}
+      WAVESOFT_API_TOKEN: ${WAVESOFT_API_TOKEN:-}
     volumes:
       - alexjoyeria_uploads_data:/data/uploads
     healthcheck:

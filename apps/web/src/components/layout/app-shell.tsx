@@ -17,6 +17,7 @@ import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { useEffect, useState, type ReactNode } from 'react';
 import { BrandLogo } from '@/components/brand/brand-logo';
+import { ParallelRateWidget } from '@/components/layout/parallel-rate-widget';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Sheet } from '@/components/ui/sheet';
@@ -66,7 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   const renderNavLinks = (isCompact: boolean, onSelect?: () => void) => (
-    <nav className="flex-1 space-y-1 px-2.5 py-4" aria-label="Navegación principal">
+    <nav className="min-h-0 flex-1 overflow-y-auto space-y-1 px-2.5 py-4" aria-label="Navegación principal">
       {visibleNavItems.map((item) => {
         const Icon = item.icon;
         const isActive =
@@ -193,7 +194,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Desktop & Tablet Sidebar */}
       <aside
         className={cn(
-          'hidden md:flex md:flex-col md:sticky md:top-0 md:h-screen border-r border-border bg-surface-subtle transition-[width] duration-200 print:hidden',
+          'hidden md:flex md:flex-col md:sticky md:top-0 md:z-40 md:h-screen border-r border-border bg-surface-subtle transition-[width] duration-200 print:hidden',
           collapsed ? 'w-[72px]' : 'w-[244px]',
         )}
       >
@@ -235,13 +236,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         ) : null}
 
         {renderNavLinks(collapsed)}
+        <ParallelRateWidget mode={collapsed ? 'rail' : 'expanded'} />
         {renderUserFooter(collapsed)}
       </aside>
 
       {/* Mobile Header + Main Workspace */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur-sm md:hidden print:hidden">
-          <div className="flex items-center gap-2">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-border bg-card/95 px-3 backdrop-blur-sm sm:px-4 md:hidden print:hidden">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             <Button
               type="button"
               variant="ghost"
@@ -254,20 +256,23 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Button>
             <BrandLogo />
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="min-h-[44px] min-w-[44px]"
-            onClick={toggleTheme}
-            aria-label="Cambiar tema claro u oscuro"
-          >
-            {mounted && resolvedTheme === 'dark' ? (
-              <Sun className="h-5 w-5 text-brand-gold" />
-            ) : (
-              <Moon className="h-5 w-5 text-primary" />
-            )}
-          </Button>
+          <div className="flex items-center gap-1.5">
+            <ParallelRateWidget mode="mobile-header" />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="min-h-[44px] min-w-[44px]"
+              onClick={toggleTheme}
+              aria-label="Cambiar tema claro u oscuro"
+            >
+              {mounted && resolvedTheme === 'dark' ? (
+                <Sun className="h-5 w-5 text-brand-gold" />
+              ) : (
+                <Moon className="h-5 w-5 text-primary" />
+              )}
+            </Button>
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
@@ -287,7 +292,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         <div className="flex h-full flex-col justify-between">
           {renderNavLinks(false, () => setMobileNavOpen(false))}
-          {renderUserFooter(false)}
+          <div>
+            <ParallelRateWidget mode="expanded" />
+            {renderUserFooter(false)}
+          </div>
         </div>
       </Sheet>
     </div>
