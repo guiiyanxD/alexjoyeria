@@ -125,6 +125,7 @@ joyeria/
 | `settings` | Configuración global de la tienda (moneda, 0 decimales UI, ganancia sugerida `$150`, umbral de stock bajo). | `StoreSettings` | Repositorio Drizzle |
 | `inventory` | Gestión integral de joyas (SKU, foto WebP, peso, precios, ganancia en servidor, escritura ciega `SELLER`, stock por sede e historial inmutable). | `Jewel`, `BranchInventory`, `InventoryMovement` | `MediaStoragePort` (`sharp` + disk), `BranchContextPort`, `SettingsReaderPort`, `InventorySaleStockPort` |
 | `sales` | Punto de venta POS ACID (`FOR UPDATE` ordenado + `idempotencyKey`), descuentos protegidos, estrategias de pago (`CASH`) y moneda (`$`/`Bs`), historial y anulación `ADMIN`. | `Sale`, `SaleItem` | `InventorySaleStockPort`, `BranchContextPort`, `PaymentMethodStrategy`, `CurrencyConversionStrategy` |
+| `exchange-rate` | Proxy seguro y caché TTL (5 min) del tipo de cambio paralelo (`parallel`) desde la API externa Wavesoft para visualización en el shell privado y autocompletado rápido en POS. | `ParallelExchangeRateSnapshot` | `ParallelExchangeRateGatewayPort` (`WavesoftExchangeRateAdapter`) |
 
 ### Regla de Oro de Comunicación Inter-Módulos
 1. Un módulo **NUNCA** importa repositorios, esquemas Drizzle ni modelos internos de otro módulo.

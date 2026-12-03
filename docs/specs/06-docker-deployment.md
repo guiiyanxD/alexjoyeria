@@ -99,6 +99,10 @@ ADMIN_EMAIL=admin@alexjoyeria.com
 ADMIN_INITIAL_PASSWORD=ChangeMe123!
 ADMIN_FULL_NAME=Administrador Principal
 
+# Integración Wavesoft (Tipo de cambio paralelo - opcional hasta configurar token)
+WAVESOFT_API_URL=https://wavesoft.cloud/api/v1/tc
+WAVESOFT_API_TOKEN=
+
 # Frontend Next.js
 WEB_PORT=3000
 NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
